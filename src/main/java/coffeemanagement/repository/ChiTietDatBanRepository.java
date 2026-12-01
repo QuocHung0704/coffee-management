@@ -1,0 +1,23 @@
+package coffeemanagement.repository;
+
+import coffeemanagement.entity.ChiTietDatBan;
+import coffeemanagement.entity.HoaDon;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
+
+import java.util.List;
+
+public interface ChiTietDatBanRepository extends JpaRepository<ChiTietDatBan, ChiTietDatBan.Id> {
+
+    @Query("""
+            select ct.hoaDon from ChiTietDatBan ct
+            where ct.ban.maBan = :maBan and ct.hoaDon.trangThai = :trangThai
+            order by ct.hoaDon.ngayGio desc
+            """)
+    List<HoaDon> findHoaDonCuaBan(@Param("maBan") String maBan, @Param("trangThai") String trangThai);
+
+    List<ChiTietDatBan> findByHoaDonMaHoaDonOrderByNgayGioDatBanAsc(String maHoaDon);
+
+    boolean existsByBanMaBan(String maBan);
+}
