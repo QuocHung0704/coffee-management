@@ -28,6 +28,7 @@ Templates: `src/main/resources/templates/<module>/list.html|form.html`, layout c
 - Giao diện, thông báo, validation message: tiếng Việt có dấu.
 - Code KHÔNG viết comment/Javadoc. Đặt tên rõ ràng thay cho comment.
 - Commit message tiếng Việt, ngắn: 1 tiêu đề + vài gạch đầu dòng ý chính.
+- Git: nhánh mặc định `main`, không commit thẳng vào `main`. Tạo nhánh `feature/<ten>` (hoặc `fix/<ten>`, `docs/<ten>`) → commit → push nhánh → merge vào `main` (`git merge --no-ff`) → push `main`.
 - Không đọc/ghi `application-local.properties` (chứa mật khẩu DB).
 
 ## Module mẫu
