@@ -9,8 +9,13 @@ import org.springframework.data.repository.query.Param;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 public interface HoaDonRepository extends JpaRepository<HoaDon, String> {
+
+    long countByTrangThai(String trangThai);
+
+    List<HoaDon> findTop10ByOrderByNgayGioDesc();
 
     @Query("""
             select h from HoaDon h
