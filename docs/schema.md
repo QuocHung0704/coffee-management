@@ -1,6 +1,6 @@
 # Schema DB `QuanLyNhaHang` (SQL Server)
 
-Cập nhật: 2026-12-03, sau migration 001. Nguồn chuẩn là DB; sửa schema thì cập nhật file này (skill `/db-inspect`).
+Cập nhật: 2026-12-03, sau migration 003. Nguồn chuẩn là DB; sửa schema thì cập nhật file này (skill `/db-inspect`).
 
 Ký hiệu: `PK` khóa chính · `→BANG` khóa ngoại · `!` NOT NULL · `nv` = nvarchar (cần `@Nationalized`) · `v` = varchar · `dec` = decimal(18,2)
 
@@ -17,8 +17,8 @@ Ký hiệu: `PK` khóa chính · `→BANG` khóa ngoại · `!` NOT NULL · `nv`
 ## Nhân sự
 | Bảng → Entity | Cột |
 |---|---|
-| TAIKHOAN → `TaiKhoan` | MaTaiKhoan v20 PK · TenDangNhap v50! UNIQUE · SoDienThoai v15 · QuyenHan nv50 · Anh nv255 · MatKhau v255! (BCrypt) |
-| NHANVIEN → `NhanVien` | MaNhanVien v20 PK · MaChucVu →CHUCVU! · MaTaiKhoan →TAIKHOAN! · HoVaTen nv100! · DiaChi nv255 · SoDienThoai v15 |
+| TAIKHOAN → `TaiKhoan` | MaTaiKhoan v20 PK · TenDangNhap v50! UNIQUE · SoDienThoai v15 · QuyenHan nv50 · Anh nv255 · MatKhau v255! (BCrypt) · TrangThai nv50! (mặc định `Hoạt động`) |
+| NHANVIEN → `NhanVien` | MaNhanVien v20 PK · MaChucVu →CHUCVU (NULL = chưa phân chức vụ) · MaTaiKhoan →TAIKHOAN! · HoVaTen nv100! · DiaChi nv255 · SoDienThoai v15 |
 | CHITIEU → `ChiTieu` | MaChiTieu v20 PK · MaTaiKhoan →TAIKHOAN! · SoTien dec! · TaiKhoanChi nv100 (nguồn tiền) · NgayChi date · KhoanChi nv100 (nội dung) |
 
 ## Bán hàng

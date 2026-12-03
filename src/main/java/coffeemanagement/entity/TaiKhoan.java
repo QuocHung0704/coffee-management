@@ -29,4 +29,8 @@ public class TaiKhoan {
 
     @Column(name = "MatKhau", length = 255, nullable = false)
     private String matKhau;
+
+    @Nationalized
+    @Column(name = "TrangThai", length = 50, nullable = false)
+    private String trangThai;
 }

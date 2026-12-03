@@ -20,12 +20,8 @@
             </div>
 
             <!--/*/
-            <div th:if="${error != null or param.error != null}" class="alert alert-danger py-2" role="alert">
-                <i class="bi bi-exclamation-triangle me-1"></i>
-                <span th:text="${error != null} ? ${error} : 'Sai tên đăng nhập hoặc mật khẩu.'"></span>
-            </div>
-            <div th:if="${param.logout != null}" class="alert alert-success py-2" role="alert">
-                <i class="bi bi-check-circle me-1"></i>Bạn đã đăng xuất.
+            <div th:if="${success != null}" class="alert alert-success py-2 small" role="alert">
+                <i class="bi bi-check-circle me-1"></i><span th:text="${success}"></span>
             </div>
             /*/-->
 
@@ -35,54 +31,86 @@
                     <div class="input-group has-validation">
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
                         <input type="text" id="username" name="username" class="form-control"
-                               th:value="${username}" maxlength="50" required autofocus>
+                               th:value="${username}" maxlength="50" autofocus>
                         <div class="invalid-feedback">Vui lòng nhập tên đăng nhập.</div>
                     </div>
                 </div>
-                <div class="mb-4">
+                <div class="mb-2">
                     <label for="password" class="form-label">Mật khẩu</label>
                     <div class="input-group has-validation">
                         <span class="input-group-text"><i class="bi bi-lock"></i></span>
-                        <input type="password" id="password" name="password" class="form-control"
-                               maxlength="255" required>
+                        <input type="password" id="password" name="password" class="form-control" maxlength="255">
                         <button type="button" id="togglePassword" class="btn btn-outline-secondary" tabindex="-1">
                             <i class="bi bi-eye"></i>
                         </button>
                         <div class="invalid-feedback">Vui lòng nhập mật khẩu.</div>
                     </div>
+                    <!--/*/
+                    <div th:if="${error != null}" id="loginError" class="text-danger small mt-1">
+                        <i class="bi bi-exclamation-circle me-1"></i>
+                        <span th:text="${error}"></span>
+                    </div>
+                    /*/-->
+                </div>
+                <div class="text-end mb-3">
+                    <a href="#" id="forgotPasswordLink" class="small text-decoration-none">Quên mật khẩu?</a>
                 </div>
                 <button type="submit" class="btn w-100 text-white" style="background-color: #6f4e37;">
                     <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
                 </button>
+                <div class="text-center mt-3 small">
+                    Chưa có tài khoản?
+                    <a th:href="@{/dang-ky}" class="text-decoration-none">Đăng ký</a>
+                </div>
             </form>
         </div>
     </div>
 
     <script>
-        document.getElementById('loginForm').addEventListener('submit', function (event) {
-            const username = document.getElementById('username');
-            const password = document.getElementById('password');
-            username.value = username.value.trim();
-            username.setCustomValidity(username.value === '' ? 'invalid' : '');
-            password.setCustomValidity(password.value.trim() === '' ? 'invalid' : '');
-            if (!this.checkValidity()) {
-                event.preventDefault();
-                event.stopPropagation();
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+
+        function validateRequired(input) {
+            const isEmpty = input.value.trim() === '';
+            input.classList.toggle('is-invalid', isEmpty);
+            return !isEmpty;
+        }
+
+        function hideServerError() {
+            const serverError = document.getElementById('loginError');
+            if (serverError) {
+                serverError.remove();
             }
-            this.classList.add('was-validated');
+        }
+
+        loginForm.addEventListener('submit', function (event) {
+            usernameInput.value = usernameInput.value.trim();
+            const isUsernameValid = validateRequired(usernameInput);
+            const isPasswordValid = validateRequired(passwordInput);
+            if (!isUsernameValid || !isPasswordValid) {
+                event.preventDefault();
+                hideServerError();
+            }
         });
 
-        ['username', 'password'].forEach(function (id) {
-            document.getElementById(id).addEventListener('input', function () {
-                this.setCustomValidity(this.value.trim() === '' ? 'invalid' : '');
+        [usernameInput, passwordInput].forEach(function (input) {
+            input.addEventListener('input', function () {
+                if (input.classList.contains('is-invalid')) {
+                    validateRequired(input);
+                }
+                hideServerError();
             });
         });
 
+        document.getElementById('forgotPasswordLink').addEventListener('click', function (event) {
+            event.preventDefault();
+        });
+
         document.getElementById('togglePassword').addEventListener('click', function () {
-            const password = document.getElementById('password');
-            const hien = password.type === 'password';
-            password.type = hien ? 'text' : 'password';
-            this.querySelector('i').className = hien ? 'bi bi-eye-slash' : 'bi bi-eye';
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            this.querySelector('i').className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
         });
     </script>
 </body>
