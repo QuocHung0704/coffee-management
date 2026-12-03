@@ -44,10 +44,7 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
         if (thieuMatKhau) {
             return "Vui lòng nhập mật khẩu.";
         }
-        if (exception instanceof DisabledException) {
-            return "Tài khoản đang chờ Quản lý duyệt, vui lòng thử lại sau.";
-        }
-        if (exception instanceof LockedException) {
+        if (exception instanceof DisabledException || exception instanceof LockedException) {
             return "Tài khoản đã bị khóa, vui lòng liên hệ Quản lý.";
         }
         return "Sai tên đăng nhập hoặc mật khẩu.";
