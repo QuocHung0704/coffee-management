@@ -11,4 +11,6 @@ public interface ThucDonRepository extends JpaRepository<ThucDon, String> {
 
     @Query("select t from ThucDon t where t.trangThai is null or t.trangThai = :conMon order by t.tenMon")
     List<ThucDon> findDangBan(@Param("conMon") String conMon);
+
+    boolean existsByNhanVienMaNhanVien(String maNhanVien);
 }

@@ -67,6 +67,113 @@ body {
     font-weight: 700;
 }
 
+.section-box {
+    border: 1px solid #ced4da;
+    border-radius: .5rem;
+    padding: 1rem 1.25rem 1.25rem;
+    background-color: #eef4fb;
+}
+
+.section-box > legend {
+    float: none;
+    width: auto;
+    padding: 0 .5rem;
+    margin-bottom: .5rem;
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+.table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    border: 1px solid #adb5bd;
+    background-color: #adb5bd;
+    gap: 1px;
+}
+
+.table-tile {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 96px;
+    border: 0;
+    padding: .75rem .5rem;
+    font-weight: 600;
+    transition: filter .15s, box-shadow .15s;
+}
+
+.table-tile:hover {
+    filter: brightness(.95);
+}
+
+.table-tile.selected {
+    box-shadow: inset 0 0 0 3px #0d6efd;
+    position: relative;
+    z-index: 1;
+}
+
+.table-tile-name {
+    font-size: 1rem;
+}
+
+.table-tile-status {
+    font-size: .8rem;
+    font-weight: 500;
+}
+
+.table-tile-code {
+    font-size: .7rem;
+    font-weight: 400;
+    opacity: .7;
+}
+
+.table-tile-empty {
+    background-color: #eef1ee;
+    color: #212529;
+}
+
+.table-tile-busy {
+    background-color: #b9bbb8;
+    color: #212529;
+}
+
+.table-tile-booked {
+    background-color: #ffe8a1;
+    color: #212529;
+}
+
+.legend-dot {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 1px solid #adb5bd;
+    vertical-align: -2px;
+    margin-right: .35rem;
+}
+
+.tile-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+}
+
+.avatar-box {
+    width: 180px;
+    height: 180px;
+    object-fit: cover;
+    background-color: #5c5f63;
+    border-radius: .25rem;
+}
+
+.avatar-thumb {
+    width: 40px;
+    height: 40px;
+    object-fit: cover;
+    border-radius: 50%;
+    background-color: #dee2e6;
+}
+
 .login-page {
     min-height: 100vh;
     background: linear-gradient(135deg, #6f4e37 0%, #3e2a1f 100%);

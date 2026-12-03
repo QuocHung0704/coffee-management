@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title th:text="${editMode} ? 'Chỉnh sửa nhân viên' : 'Thêm nhân viên'">Thêm nhân viên</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <fieldset class="section-box">
+        <legend th:text="${editMode} ? 'Chỉnh sửa nhân viên' : 'Thêm nhân viên'">Thêm nhân viên</legend>
+
+        <form id="nhanVienForm" th:action="@{/admin/nhan-vien/save}" th:object="${form}" method="post"
+              enctype="multipart/form-data" novalidate>
+            <input type="hidden" name="editMode" th:value="${editMode}">
+            <input type="hidden" th:field="*{maNhanVien}">
+
+            <div class="row g-4">
+                <div class="col-lg-8">
+                    <div class="row mb-3 align-items-start">
+                        <label for="hoVaTen" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Họ và tên:</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="hoVaTen" th:field="*{hoVaTen}" class="form-control" maxlength="100"
+                                   th:classappend="${#fields.hasErrors('hoVaTen')} ? 'is-invalid'"
+                                   data-required-message="Vui lòng nhập họ và tên">
+                            <div class="invalid-feedback" th:errors="*{hoVaTen}">Vui lòng nhập họ và tên</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-start">
+                        <label for="diaChi" class="col-sm-3 col-form-label">Địa chỉ:</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="diaChi" th:field="*{diaChi}" class="form-control" maxlength="255"
+                                   th:classappend="${#fields.hasErrors('diaChi')} ? 'is-invalid'">
+                            <div class="invalid-feedback" th:errors="*{diaChi}">Địa chỉ tối đa 255 ký tự</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-start">
+                        <label for="maChucVu" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Chức vụ:</label>
+                        <div class="col-sm-4">
+                            <select id="maChucVu" th:field="*{maChucVu}" class="form-select"
+                                    th:classappend="${#fields.hasErrors('maChucVu')} ? 'is-invalid'"
+                                    data-required-message="Vui lòng chọn chức vụ">
+                                <option value="">-- Chức vụ --</option>
+                                <option th:each="cv : ${dsChucVu}" th:value="${cv.maChucVu}" th:text="${cv.tenChucVu}"
+                                        th:data-luong="${cv.luong}">Pha chế</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{maChucVu}">Vui lòng chọn chức vụ</div>
+                        </div>
+                        <label for="luong" class="col-sm-2 col-form-label text-sm-end">Lương:</label>
+                        <div class="col-sm-3">
+                            <input type="text" id="luong" class="form-control bg-secondary-subtle" readonly tabindex="-1">
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-start">
+                        <label for="soDienThoai" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Số điện thoại:</label>
+                        <div class="col-sm-9">
+                            <input type="tel" id="soDienThoai" th:field="*{soDienThoai}" class="form-control" maxlength="10"
+                                   th:classappend="${#fields.hasErrors('soDienThoai')} ? 'is-invalid'"
+                                   data-required-message="Vui lòng nhập số điện thoại">
+                            <div class="invalid-feedback" th:errors="*{soDienThoai}">Vui lòng nhập số điện thoại</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-start">
+                        <label for="tenDangNhap" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Tên đăng nhập:</label>
+                        <div class="col-sm-9">
+                            <input type="text" id="tenDangNhap" th:field="*{tenDangNhap}" class="form-control" maxlength="50"
+                                   th:classappend="${#fields.hasErrors('tenDangNhap')} ? 'is-invalid'"
+                                   data-required-message="Vui lòng nhập tên đăng nhập" autocomplete="off">
+                            <div class="invalid-feedback" th:errors="*{tenDangNhap}">Vui lòng nhập tên đăng nhập</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-start">
+                        <label for="matKhau" class="col-sm-3 col-form-label">
+                            <span class="text-danger" th:unless="${editMode}">*</span>
+                            <span th:text="${editMode} ? 'Mật khẩu mới:' : 'Mật khẩu:'">Mật khẩu:</span>
+                        </label>
+                        <div class="col-sm-9">
+                            <input type="password" id="matKhau" th:field="*{matKhau}" class="form-control" maxlength="100"
+                                   th:classappend="${#fields.hasErrors('matKhau')} ? 'is-invalid'"
+                                   th:data-required-message="${editMode} ? null : 'Vui lòng nhập mật khẩu'"
+                                   autocomplete="new-password">
+                            <div class="invalid-feedback" th:errors="*{matKhau}">Vui lòng nhập mật khẩu</div>
+                            <div class="form-text" th:if="${editMode}">Để trống nếu không đổi mật khẩu.</div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-start">
+                        <label for="quyenHan" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Quyền:</label>
+                        <div class="col-sm-4">
+                            <select id="quyenHan" th:field="*{quyenHan}" class="form-select">
+                                <option th:value="${quyenNhanVien}">Nhân viên</option>
+                                <option th:value="${quyenQuanLy}">Quản lý</option>
+                            </select>
+                        </div>
+                        <label for="trangThai" class="col-sm-2 col-form-label text-sm-end">Trạng thái:</label>
+                        <div class="col-sm-3">
+                            <select id="trangThai" th:field="*{trangThai}" class="form-select">
+                                <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}">Hoạt động</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-lg-4 d-flex flex-column align-items-center">
+                    <img id="avatarPreview" class="avatar-box mb-2" alt="Ảnh nhân viên"
+                         th:src="${anhHienTai != null} ? @{'/uploads/' + ${anhHienTai}} : @{/images/avatar-default.svg}"
+                         src="/images/avatar-default.svg"
+                         onerror="this.onerror=null; this.src=this.dataset.fallback"
+                         th:data-fallback="@{/images/avatar-default.svg}">
+                    <input type="file" id="anh" name="anh" accept="image/jpeg,image/png,image/webp,image/gif" class="d-none">
+                    <button type="button" id="changeAvatarButton" class="btn btn-light border">Thay đổi....</button>
+                    <div class="form-text text-center">JPG, PNG, WEBP hoặc GIF, tối đa 2MB.</div>
+                    <div class="text-danger small d-none" id="avatarError"></div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-center gap-3 mt-3">
+                <button type="submit" class="btn btn-light border px-4" th:text="${editMode} ? 'Lưu' : 'Thêm'">Thêm</button>
+                <a th:href="@{/admin/nhan-vien}" class="btn btn-light border px-4">Hủy</a>
+            </div>
+
+            <p class="text-danger mt-4 mb-0">(*) : Các trường bắt buộc nhập</p>
+        </form>
+    </fieldset>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        const nhanVienForm = document.getElementById('nhanVienForm');
+        const requiredInputs = nhanVienForm.querySelectorAll('[data-required-message]');
+        const positionSelect = document.getElementById('maChucVu');
+        const salaryInput = document.getElementById('luong');
+        const avatarInput = document.getElementById('anh');
+        const avatarPreview = document.getElementById('avatarPreview');
+        const avatarError = document.getElementById('avatarError');
+        const maxAvatarSize = 2 * 1024 * 1024;
+        const allowedAvatarTypes = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+
+        function formatCurrency(value) {
+            return Number(value).toLocaleString('vi-VN') + ' đ';
+        }
+
+        function updateSalary() {
+            const selectedOption = positionSelect.options[positionSelect.selectedIndex];
+            salaryInput.value = selectedOption && selectedOption.dataset.luong
+                ? formatCurrency(selectedOption.dataset.luong)
+                : '';
+        }
+
+        function getErrorMessage(input) {
+            const value = input.value.trim();
+            if (value === '' && input.dataset.requiredMessage) {
+                return input.dataset.requiredMessage;
+            }
+            if (input.id === 'soDienThoai' && value !== '' && !/^0\d{9}$/.test(value)) {
+                return 'Số điện thoại gồm 10 chữ số, bắt đầu bằng 0';
+            }
+            if (input.id === 'tenDangNhap' && value !== '' && !/^[A-Za-z0-9_.]{4,50}$/.test(value)) {
+                return 'Tên đăng nhập từ 4 đến 50 ký tự, chỉ gồm chữ không dấu, số, dấu _ và dấu .';
+            }
+            if (input.id === 'matKhau' && input.value !== '' && input.value.length < 6) {
+                return 'Mật khẩu từ 6 đến 100 ký tự';
+            }
+            return '';
+        }
+
+        function validateInput(input) {
+            const message = getErrorMessage(input);
+            input.classList.toggle('is-invalid', message !== '');
+            if (message !== '') {
+                input.parentElement.querySelector('.invalid-feedback').textContent = message;
+            }
+            return message === '';
+        }
+
+        const validatedInputs = Array.from(requiredInputs);
+        const passwordInput = document.getElementById('matKhau');
+        if (!validatedInputs.includes(passwordInput)) {
+            validatedInputs.push(passwordInput);
+        }
+
+        nhanVienForm.addEventListener('submit', function (event) {
+            let isFormValid = true;
+            validatedInputs.forEach(function (input) {
+                if (!validateInput(input)) {
+                    isFormValid = false;
+                }
+            });
+            if (!isFormValid) {
+                event.preventDefault();
+            }
+        });
+
+        validatedInputs.forEach(function (input) {
+            input.addEventListener('input', function () {
+                if (input.classList.contains('is-invalid')) {
+                    validateInput(input);
+                }
+            });
+        });
+
+        positionSelect.addEventListener('change', updateSalary);
+        updateSalary();
+
+        document.getElementById('changeAvatarButton').addEventListener('click', function () {
+            avatarInput.click();
+        });
+
+        avatarInput.addEventListener('change', function () {
+            const file = avatarInput.files[0];
+            avatarError.classList.add('d-none');
+            if (!file) {
+                return;
+            }
+            let message = '';
+            if (!allowedAvatarTypes.includes(file.type)) {
+                message = 'Ảnh chỉ nhận định dạng JPG, PNG, WEBP hoặc GIF.';
+            } else if (file.size > maxAvatarSize) {
+                message = 'Ảnh tối đa 2MB.';
+            }
+            if (message !== '') {
+                avatarInput.value = '';
+                avatarError.textContent = message;
+                avatarError.classList.remove('d-none');
+                return;
+            }
+            avatarPreview.src = URL.createObjectURL(file);
+        });
+    </script>
+</th:block>
+</body>
+</html>

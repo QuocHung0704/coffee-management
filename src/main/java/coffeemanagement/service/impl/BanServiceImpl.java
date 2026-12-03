@@ -1,0 +1,84 @@
+package coffeemanagement.service.impl;
+
+import coffeemanagement.constant.TrangThaiBan;
+import coffeemanagement.constant.TrangThaiHoaDon;
+import coffeemanagement.dto.BanForm;
+import coffeemanagement.entity.Ban;
+import coffeemanagement.exception.BusinessException;
+import coffeemanagement.exception.NotFoundException;
+import coffeemanagement.repository.BanRepository;
+import coffeemanagement.repository.ChiTietDatBanRepository;
+import coffeemanagement.service.BanService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
+
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class BanServiceImpl implements BanService {
+
+    private final BanRepository banRepository;
+    private final ChiTietDatBanRepository chiTietDatBanRepository;
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Ban> search(String keyword, String trangThai) {
+        String tuKhoa = StringUtils.hasText(keyword) ? keyword.trim() : null;
+        String loc = StringUtils.hasText(trangThai) ? trangThai : null;
+        return banRepository.search(tuKhoa, loc);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Ban findById(String maBan) {
+        return banRepository.findById(maBan)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy bàn " + maBan));
+    }
+
+    @Override
+    @Transactional
+    public Ban create(BanForm form) {
+        String maBan = form.getMaBan().trim().toUpperCase();
+        if (banRepository.existsById(maBan)) {
+            throw new BusinessException("Mã bàn " + maBan + " đã tồn tại.");
+        }
+        kiemTraTrangThai(form.getTrangThai());
+        Ban ban = new Ban(maBan, form.getTenBan().trim(), form.getTrangThai());
+        return banRepository.save(ban);
+    }
+
+    @Override
+    @Transactional
+    public Ban update(String maBan, BanForm form) {
+        Ban ban = findById(maBan);
+        kiemTraTrangThai(form.getTrangThai());
+        boolean dangCoHoaDonMo = !chiTietDatBanRepository
+                .findHoaDonCuaBan(maBan, TrangThaiHoaDon.CHUA_THANH_TOAN).isEmpty();
+        if (dangCoHoaDonMo && !TrangThaiBan.CO_KHACH.equals(form.getTrangThai())) {
+            throw new BusinessException("Bàn " + maBan + " đang có hóa đơn chưa thanh toán, phải giữ trạng thái "
+                    + TrangThaiBan.CO_KHACH + ".");
+        }
+        ban.setTenBan(form.getTenBan().trim());
+        ban.setTrangThai(form.getTrangThai());
+        return ban;
+    }
+
+    @Override
+    @Transactional
+    public void delete(String maBan) {
+        Ban ban = findById(maBan);
+        if (chiTietDatBanRepository.existsByBanMaBan(maBan)) {
+            throw new BusinessException("Không thể xóa bàn " + maBan + " vì đã có lịch sử hóa đơn.");
+        }
+        banRepository.delete(ban);
+    }
+
+    private void kiemTraTrangThai(String trangThai) {
+        if (!TrangThaiBan.ALL.contains(trangThai)) {
+            throw new BusinessException("Trạng thái bàn không hợp lệ.");
+        }
+    }
+}

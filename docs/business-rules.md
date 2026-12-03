@@ -16,13 +16,15 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 | THUCDON.TrangThai | `Còn món` · `Hết món` (NULL = Còn món) |
 | KHUYENMAI.TrangThai | `Đang áp dụng` · `Ngừng áp dụng` |
 | KHUYENMAI.LoaiKhuyenMai | `Phần trăm` · `Tiền mặt` |
-| TAIKHOAN.TrangThai | `Hoạt động` · `Chờ duyệt` |
+| TAIKHOAN.TrangThai | `Hoạt động` · `Đã khóa` |
 
-## Đăng ký tài khoản
-- Trang `/dang-ky` (không cần đăng nhập): nhập họ tên, SĐT, tên đăng nhập, mật khẩu. Không chọn chức vụ/quyền.
-- Tạo TAIKHOAN (`QuyenHan = NhanVien`, `Chờ duyệt`, mật khẩu BCrypt) + NHANVIEN (`MaChucVu = NULL`).
-- Tài khoản `Chờ duyệt` không đăng nhập được. Quản lý duyệt tại `/admin/tai-khoan/cho-duyet` → `Hoạt động`; từ chối → xóa cả NHANVIEN và TAIKHOAN.
-- Chức vụ do Quản lý phân trong module Nhân viên.
+## Nhân viên & tài khoản
+- Không có tự đăng ký. Quản lý tạo nhân viên tại `/admin/nhan-vien`: mỗi NHANVIEN đi kèm đúng 1 TAIKHOAN.
+- Bắt buộc: họ tên, chức vụ, SĐT, tên đăng nhập (duy nhất), mật khẩu (khi thêm; khi sửa để trống = giữ nguyên). Quyền mặc định Nhân viên.
+- Ảnh lưu file trong `app.upload-dir`, cột `TAIKHOAN.Anh` chỉ chứa tên file (JPG/PNG/WEBP/GIF, ≤ 2MB).
+- Tài khoản `Đã khóa` không đăng nhập được. Quản lý không được tự khóa, tự hạ quyền, tự đổi tên đăng nhập hay tự xóa mình.
+- Xóa nhân viên chỉ khi chưa có THUCDON, CHITIETDATBAN, DONNHAP, DONXUAT, CHITIEU tham chiếu; còn lại → khóa tài khoản. Xóa thì xóa cả TAIKHOAN và ảnh.
+- `NHANVIEN.MaChucVu` cho phép NULL ở DB (dữ liệu cũ), nhưng form luôn bắt chọn chức vụ.
 - Quên mật khẩu: hiện chỉ có link trên giao diện, chưa có chức năng.
 
 ## Luồng bán hàng
