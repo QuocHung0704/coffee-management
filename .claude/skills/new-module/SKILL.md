@@ -10,7 +10,7 @@ argument-hint: <TenEntity> [mô tả yêu cầu thêm]
 - `docs/schema.md` → dòng của bảng tương ứng (cột, NOT NULL, FK)
 - `docs/business-rules.md` → mục liên quan (trạng thái, quyền, ràng buộc xóa)
 - Entity `src/main/java/coffeemanagement/entity/<TenEntity>.java` và repository của nó
-- Pattern mẫu: `BanService`, `BanForm`, `BanController`, `templates/ban/list.html`, `templates/ban/form.html`
+- Pattern mẫu: `BanService` + `BanServiceImpl` (mẫu nhỏ đã có: `DashboardService` + `impl/DashboardServiceImpl`), `BanForm`, `BanController`, `templates/ban/list.html`, `templates/ban/form.html`
 
 Nếu yêu cầu còn mơ hồ (URL, quyền, trường nào cho sửa) → hỏi người dùng 1 lần, gom mọi câu hỏi lại.
 
@@ -21,9 +21,11 @@ Thêm query `search(keyword, ...)` nếu cần lọc; dùng `(:p is null or ...)
 - `@Data`, field kiểu đơn giản (FK dùng `String maXxx`), validation tiếng Việt (`@NotBlank`, `@Size` khớp độ dài cột, `@Positive`, `@PastOrPresent`...).
 - `static <TenEntity>Form from(<TenEntity> e)` để đổ dữ liệu vào form sửa.
 
-## 3. Service `service/<TenEntity>Service.java`
-- `search`, `findById` (ném `NotFoundException`), `create`, `update`, `delete`.
-- `@Transactional` cho ghi, `@Transactional(readOnly = true)` cho đọc.
+## 3. Service: interface + impl
+- Interface `service/<TenEntity>Service.java`: khai báo `search`, `findById`, `create`, `update`, `delete`.
+- `service/impl/<TenEntity>ServiceImpl.java`: `@Service @RequiredArgsConstructor`, `implements <TenEntity>Service`, mỗi hàm có `@Override`. `findById` ném `NotFoundException`.
+- `@Transactional` cho ghi, `@Transactional(readOnly = true)` cho đọc (đặt ở impl).
+- Controller chỉ inject interface `<TenEntity>Service`.
 - Mã PK: bảng danh mục cho người dùng nhập → kiểm tra trùng; còn lại → `CodeGenerator.generate("PREFIX")` (prefix trong `docs/business-rules.md`).
 - Vi phạm nghiệp vụ → `throw new BusinessException("thông điệp tiếng Việt")`.
 

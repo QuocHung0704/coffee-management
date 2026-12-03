@@ -29,7 +29,7 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
         flashMap.setTargetRequestPath(request.getContextPath() + "/login");
         flashMapManager.saveOutputFlashMap(flashMap, request, response);
 
-        response.sendRedirect(request.getContextPath() + "/login?error");
+        response.sendRedirect(request.getContextPath() + "/login");
     }
 
     private String thongBaoLoi(String username, String password, AuthenticationException exception) {
@@ -44,8 +44,11 @@ public class LoginFailureHandler implements AuthenticationFailureHandler {
         if (thieuMatKhau) {
             return "Vui lòng nhập mật khẩu.";
         }
-        if (exception instanceof LockedException || exception instanceof DisabledException) {
-            return "Tài khoản đã bị khóa, vui lòng liên hệ quản lý.";
+        if (exception instanceof DisabledException) {
+            return "Tài khoản đang chờ Quản lý duyệt, vui lòng thử lại sau.";
+        }
+        if (exception instanceof LockedException) {
+            return "Tài khoản đã bị khóa, vui lòng liên hệ Quản lý.";
         }
         return "Sai tên đăng nhập hoặc mật khẩu.";
     }

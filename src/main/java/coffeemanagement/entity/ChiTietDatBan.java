@@ -7,7 +7,6 @@ import org.hibernate.annotations.Nationalized;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 
-/** Lien ket Ban - HoaDon - NhanVien (ai mo ban, cho khach nao). PK ghep (MaBan, MaNhanVien, MaHoaDon). */
 @Entity
 @Table(name = "CHITIETDATBAN")
 @Data

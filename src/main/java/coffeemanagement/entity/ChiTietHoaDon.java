@@ -6,7 +6,6 @@ import lombok.*;
 import java.io.Serializable;
 import java.math.BigDecimal;
 
-/** Mon trong hoa don. PK ghep (MaThucDon, MaHoaDon). */
 @Entity
 @Table(name = "CHITIETHOADON")
 @Data

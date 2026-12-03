@@ -13,8 +13,8 @@ public class NhanVien {
     @Column(name = "MaNhanVien", length = 20)
     private String maNhanVien;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "MaChucVu", nullable = false)
+    @ManyToOne
+    @JoinColumn(name = "MaChucVu")
     private ChucVu chucVu;
 
     @ManyToOne(optional = false)

@@ -1,6 +1,7 @@
 package coffeemanagement.security;
 
 import coffeemanagement.constant.QuyenHan;
+import coffeemanagement.constant.TrangThaiTaiKhoan;
 import coffeemanagement.entity.TaiKhoan;
 import coffeemanagement.repository.TaiKhoanRepository;
 import lombok.RequiredArgsConstructor;
@@ -23,6 +24,7 @@ public class CustomUserDetailsService implements UserDetailsService {
         return User.withUsername(tk.getTenDangNhap())
                 .password(tk.getMatKhau())
                 .roles(QuyenHan.toRole(tk.getQuyenHan()))
+                .disabled(!TrangThaiTaiKhoan.HOAT_DONG.equals(tk.getTrangThai()))
                 .build();
     }
 }

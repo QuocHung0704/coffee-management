@@ -16,6 +16,14 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 | THUCDON.TrangThai | `Còn món` · `Hết món` (NULL = Còn món) |
 | KHUYENMAI.TrangThai | `Đang áp dụng` · `Ngừng áp dụng` |
 | KHUYENMAI.LoaiKhuyenMai | `Phần trăm` · `Tiền mặt` |
+| TAIKHOAN.TrangThai | `Hoạt động` · `Chờ duyệt` |
+
+## Đăng ký tài khoản
+- Trang `/dang-ky` (không cần đăng nhập): nhập họ tên, SĐT, tên đăng nhập, mật khẩu. Không chọn chức vụ/quyền.
+- Tạo TAIKHOAN (`QuyenHan = NhanVien`, `Chờ duyệt`, mật khẩu BCrypt) + NHANVIEN (`MaChucVu = NULL`).
+- Tài khoản `Chờ duyệt` không đăng nhập được. Quản lý duyệt tại `/admin/tai-khoan/cho-duyet` → `Hoạt động`; từ chối → xóa cả NHANVIEN và TAIKHOAN.
+- Chức vụ do Quản lý phân trong module Nhân viên.
+- Quên mật khẩu: hiện chỉ có link trên giao diện, chưa có chức năng.
 
 ## Luồng bán hàng
 1. **Mở bàn**: chọn bàn → tạo HOADON (`Chưa thanh toán`, TongGiaTien = 0, NgayGio = now) + 1 dòng CHITIETDATBAN (bàn, nhân viên đang đăng nhập, tên/SĐT khách tùy chọn) → BAN = `Có khách`. Nếu bàn đã có hóa đơn `Chưa thanh toán` thì mở hóa đơn đó, không tạo mới.
