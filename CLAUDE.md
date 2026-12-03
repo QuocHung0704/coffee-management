@@ -24,7 +24,8 @@ Templates: `src/main/resources/templates/<module>/list.html|form.html`, layout c
 - Không hard-code chuỗi trạng thái; dùng class trong `constant/`.
 - Chỉ 2 quyền: Quản lý (`ROLE_ADMIN`, URL `/admin/**`) và Nhân viên (`ROLE_NHANVIEN`). Không tạo quyền khác.
 - Controller: `@Controller` + form POST + `redirect:` + flash `success`/`error`. Validate bằng DTO `XxxForm` + `@Valid`, không bind entity trực tiếp.
-- Logic nghiệp vụ nằm trong service có `@Transactional`; lỗi nghiệp vụ ném `BusinessException` (tự chuyển thành flash error).
+- Service tách 2 lớp: interface `service/XxxService` + class `service/impl/XxxServiceImpl implements XxxService` (`@Service`). Controller chỉ inject interface.
+- Logic nghiệp vụ nằm trong `XxxServiceImpl` có `@Transactional`; lỗi nghiệp vụ ném `BusinessException` (tự chuyển thành flash error).
 - Giao diện, thông báo, validation message: tiếng Việt có dấu.
 - Code KHÔNG viết comment/Javadoc. Đặt tên rõ ràng thay cho comment.
 - Commit message tiếng Việt, ngắn: 1 tiêu đề + vài gạch đầu dòng ý chính.
