@@ -10,5 +10,5 @@ public interface TaiKhoanRepository extends JpaRepository<TaiKhoan, String> {
 
     boolean existsByTenDangNhap(String tenDangNhap);
 
-    long countByTrangThai(String trangThai);
+    boolean existsByTenDangNhapAndMaTaiKhoanNot(String tenDangNhap, String maTaiKhoan);
 }

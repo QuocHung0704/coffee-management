@@ -25,7 +25,7 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/login", "/dang-ky","/css/**", "/js/**", "/images/**", "/uploads/**", "/error/**").permitAll()
+                        .requestMatchers("/login", "/css/**", "/js/**", "/images/**", "/uploads/**", "/error/**").permitAll()
                         .requestMatchers("/admin/**").hasRole(QuyenHan.ROLE_QUAN_LY)
                         .anyRequest().authenticated())
                 .formLogin(form -> form

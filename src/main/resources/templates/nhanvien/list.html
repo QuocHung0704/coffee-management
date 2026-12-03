@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Quản lý nhân viên</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <fieldset class="section-box">
+        <legend>Danh sách nhân viên</legend>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <form th:action="@{/admin/nhan-vien}" method="get" class="row g-2 flex-grow-1">
+                <div class="col-md-4">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                           placeholder="Mã, họ tên, SĐT hoặc tên đăng nhập">
+                </div>
+                <div class="col-md-3">
+                    <select name="maChucVu" class="form-select">
+                        <option value="">Tất cả chức vụ</option>
+                        <option th:each="cv : ${dsChucVu}" th:value="${cv.maChucVu}" th:text="${cv.tenChucVu}"
+                                th:selected="${cv.maChucVu == maChucVu}">Pha chế</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <select name="trangThai" class="form-select">
+                        <option value="">Tất cả</option>
+                        <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}"
+                                th:selected="${tt == trangThai}">Hoạt động</option>
+                    </select>
+                </div>
+                <div class="col-md-3 d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary flex-grow-1">
+                        <i class="bi bi-search me-1"></i>Tìm kiếm
+                    </button>
+                    <a th:href="@{/admin/nhan-vien}" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            </form>
+            <a th:href="@{/admin/nhan-vien/new}" class="btn text-white" style="background-color: #6f4e37;">
+                <i class="bi bi-person-plus me-1"></i>Thêm nhân viên
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th style="width: 56px;"></th>
+                        <th>Mã NV</th>
+                        <th>Họ và tên</th>
+                        <th>Chức vụ</th>
+                        <th>Số điện thoại</th>
+                        <th>Tên đăng nhập</th>
+                        <th>Quyền</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="nv : ${danhSach}">
+                        <td>
+                            <img class="avatar-thumb" alt=""
+                                 th:src="${nv.taiKhoan.anh != null} ? @{'/uploads/' + ${nv.taiKhoan.anh}} : @{/images/avatar-default.svg}"
+                                 th:data-fallback="@{/images/avatar-default.svg}"
+                                 onerror="this.onerror=null; this.src=this.dataset.fallback">
+                        </td>
+                        <td th:text="${nv.maNhanVien}">NV01</td>
+                        <td class="fw-semibold" th:text="${nv.hoVaTen}">Nguyễn Văn A</td>
+                        <td>
+                            <span th:if="${nv.chucVu != null}" th:text="${nv.chucVu.tenChucVu}">Pha chế</span>
+                            <span th:if="${nv.chucVu == null}" class="text-muted fst-italic">Chưa phân</span>
+                        </td>
+                        <td th:text="${nv.soDienThoai}">0900000000</td>
+                        <td th:text="${nv.taiKhoan.tenDangNhap}">nv01</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${nv.taiKhoan.quyenHan == quyenQuanLy} ? 'bg-warning text-dark' : 'bg-secondary'"
+                                  th:text="${nv.taiKhoan.quyenHan == quyenQuanLy} ? 'Quản lý' : 'Nhân viên'">Nhân viên</span>
+                        </td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${nv.taiKhoan.trangThai == hoatDong} ? 'bg-success' : 'bg-danger'"
+                                  th:text="${nv.taiKhoan.trangThai}">Hoạt động</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/nhan-vien/{ma}/edit(ma=${nv.maNhanVien})}"
+                               class="btn btn-sm btn-outline-primary" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <th:block th:unless="${nv.taiKhoan.tenDangNhap == #authentication.name}">
+                                <form th:action="@{/admin/nhan-vien/{ma}/toggle-lock(ma=${nv.maNhanVien})}"
+                                      method="post" class="d-inline">
+                                    <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                            th:title="${nv.taiKhoan.trangThai == hoatDong} ? 'Khóa tài khoản' : 'Mở khóa'">
+                                        <i class="bi"
+                                           th:classappend="${nv.taiKhoan.trangThai == hoatDong} ? 'bi-lock' : 'bi-unlock'"></i>
+                                    </button>
+                                </form>
+                                <form th:action="@{/admin/nhan-vien/{ma}/delete(ma=${nv.maNhanVien})}"
+                                      method="post" class="d-inline"
+                                      th:data-ho-ten="${nv.hoVaTen}"
+                                      onsubmit="return confirm('Xóa nhân viên ' + this.dataset.hoTen + '?')">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                        <i class="bi bi-trash"></i>
+                                    </button>
+                                </form>
+                            </th:block>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                        <td colspan="9" class="text-center text-muted py-4">Không có nhân viên nào phù hợp.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white small text-muted"
+                 th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' nhân viên'">Tổng: 0 nhân viên</div>
+        </div>
+    </fieldset>
+</div>
+</body>
+</html>

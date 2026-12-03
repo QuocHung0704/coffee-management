@@ -20,4 +20,6 @@ public interface ChiTietDatBanRepository extends JpaRepository<ChiTietDatBan, Ch
     List<ChiTietDatBan> findByHoaDonMaHoaDonOrderByNgayGioDatBanAsc(String maHoaDon);
 
     boolean existsByBanMaBan(String maBan);
+
+    boolean existsByNhanVienMaNhanVien(String maNhanVien);
 }
