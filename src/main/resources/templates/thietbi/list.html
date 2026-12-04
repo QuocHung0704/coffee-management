@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Thiết bị</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <fieldset class="section-box">
+        <legend>Danh sách thiết bị</legend>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <form th:action="@{/admin/thiet-bi}" method="get" class="row g-2 flex-grow-1">
+                <div class="col-md-5">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                           placeholder="Tìm theo mã, tên hoặc ghi chú">
+                </div>
+                <div class="col-md-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Lọc</button>
+                    <a th:href="@{/admin/thiet-bi}" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            </form>
+            <a th:href="@{/admin/thiet-bi/new}" class="btn text-white" style="background-color: #6f4e37;">
+                <i class="bi bi-plus-lg me-1"></i>Thêm thiết bị
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width: 70px;">STT</th>
+                        <th>Tên thiết bị</th>
+                        <th class="text-end">Số lượng</th>
+                        <th>Ngày mua</th>
+                        <th class="text-end">Đơn giá mua</th>
+                        <th class="text-end">Thành tiền</th>
+                        <th>Ghi chú</th>
+                        <th class="text-end">Phiếu nhập</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="tb, stat : ${danhSach}">
+                        <td class="text-center" th:text="${stat.count}">1</td>
+                        <td class="fw-semibold" th:text="${tb.tenThietBi}">Tủ lạnh</td>
+                        <td class="text-end" th:text="${tb.soLuong}">1</td>
+                        <td th:text="${tb.ngayMua != null} ? ${#temporals.format(tb.ngayMua, 'dd/MM/yyyy')} : '—'">01/01/2026</td>
+                        <td class="text-end" th:text="${tb.donGiaMua != null} ? ${#numbers.formatDecimal(tb.donGiaMua, 1, 'POINT', 0, 'COMMA')} + ' đ' : '—'">15.000.000 đ</td>
+                        <td class="text-end fw-semibold" th:text="${tb.donGiaMua != null} ? ${#numbers.formatDecimal(tb.donGiaMua * tb.soLuong, 1, 'POINT', 0, 'COMMA')} + ' đ' : '—'">15.000.000 đ</td>
+                        <td class="text-muted small" th:text="${tb.ghiChu}">Bảo hành 12 tháng</td>
+                        <td class="text-end" th:text="${soPhieuNhap[tb.maThietBi]}">0</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/thiet-bi/{ma}/edit(ma=${tb.maThietBi})}" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/admin/thiet-bi/{ma}/delete(ma=${tb.maThietBi})}" method="post" class="d-inline"
+                                  data-confirm-title="Xóa thiết bị" data-confirm-button="Xóa"
+                                  th:data-confirm="'Bạn có chắc muốn xóa ' + ${tb.tenThietBi} + '?'">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                        <td colspan="9" class="text-center text-muted py-4">Không có thiết bị nào phù hợp.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white small text-muted d-flex justify-content-between">
+                <span th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' thiết bị'">Tổng: 0 thiết bị</span>
+                <span>Tổng giá trị mua: <strong class="text-dark" th:text="${#numbers.formatDecimal(tongGiaTri, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</strong></span>
+            </div>
+        </div>
+    </fieldset>
+</div>
+</body>
+</html>

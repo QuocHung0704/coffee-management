@@ -13,6 +13,8 @@ public interface DonNhapRepository extends JpaRepository<DonNhap, String> {
 
     boolean existsByHangHoaMaHangHoa(String maHangHoa);
 
+    long countByThietBiMaThietBi(String maThietBi);
+
     @Query("""
             select d from DonNhap d
             where (:tuNgay is null or d.ngayNhap >= :tuNgay)
