@@ -16,15 +16,23 @@ public interface ThucDonRepository extends JpaRepository<ThucDon, String> {
             select t from ThucDon t
             where (:keyword is null or t.maThucDon like %:keyword% or t.tenMon like %:keyword%)
               and (:trangThai is null or coalesce(t.trangThai, :conMon) = :trangThai)
+              and coalesce(t.trangThai, :conMon) <> :daXoa
             order by t.tenMon
             """)
     List<ThucDon> search(@Param("keyword") String keyword,
                          @Param("trangThai") String trangThai,
-                         @Param("conMon") String conMon);
+                         @Param("conMon") String conMon,
+                         @Param("daXoa") String daXoa);
 
-    boolean existsByTenMonIgnoreCase(String tenMon);
-
-    boolean existsByTenMonIgnoreCaseAndMaThucDonNot(String tenMon, String maThucDon);
+    @Query("""
+            select count(t) > 0 from ThucDon t
+            where lower(t.tenMon) = lower(:tenMon)
+              and (t.trangThai is null or t.trangThai <> :daXoa)
+              and (:boQuaMa is null or t.maThucDon <> :boQuaMa)
+            """)
+    boolean existsTenMonChuaXoa(@Param("tenMon") String tenMon,
+                                @Param("boQuaMa") String boQuaMa,
+                                @Param("daXoa") String daXoa);
 
     boolean existsByNhanVienMaNhanVien(String maNhanVien);
 }

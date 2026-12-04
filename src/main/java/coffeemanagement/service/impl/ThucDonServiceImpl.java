@@ -1,5 +1,6 @@
 package coffeemanagement.service.impl;
 
+import coffeemanagement.constant.TrangThaiHoaDon;
 import coffeemanagement.constant.TrangThaiMon;
 import coffeemanagement.dto.ThucDonForm;
 import coffeemanagement.entity.NhanVien;
@@ -33,13 +34,14 @@ public class ThucDonServiceImpl implements ThucDonService {
     public List<ThucDon> search(String keyword, String trangThai) {
         String tuKhoa = StringUtils.hasText(keyword) ? keyword.trim() : null;
         String loc = StringUtils.hasText(trangThai) ? trangThai : null;
-        return thucDonRepository.search(tuKhoa, loc, TrangThaiMon.CON_MON);
+        return thucDonRepository.search(tuKhoa, loc, TrangThaiMon.CON_MON, TrangThaiMon.DA_XOA);
     }
 
     @Override
     @Transactional(readOnly = true)
     public ThucDon findById(String maThucDon) {
         return thucDonRepository.findById(maThucDon)
+                .filter(thucDon -> !TrangThaiMon.DA_XOA.equals(thucDon.getTrangThai()))
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy món " + maThucDon));
     }
 
@@ -48,7 +50,7 @@ public class ThucDonServiceImpl implements ThucDonService {
     public ThucDon create(ThucDonForm form, String tenDangNhap) {
         String tenMon = form.getTenMon().trim();
         kiemTraTrangThai(form.getTrangThai());
-        if (thucDonRepository.existsByTenMonIgnoreCase(tenMon)) {
+        if (thucDonRepository.existsTenMonChuaXoa(tenMon, null, TrangThaiMon.DA_XOA)) {
             throw new BusinessException("Món " + tenMon + " đã có trong thực đơn.");
         }
         NhanVien nguoiTao = nhanVienRepository.findByTaiKhoanTenDangNhap(tenDangNhap)
@@ -68,7 +70,7 @@ public class ThucDonServiceImpl implements ThucDonService {
         ThucDon thucDon = findById(form.getMaThucDon());
         String tenMon = form.getTenMon().trim();
         kiemTraTrangThai(form.getTrangThai());
-        if (thucDonRepository.existsByTenMonIgnoreCaseAndMaThucDonNot(tenMon, thucDon.getMaThucDon())) {
+        if (thucDonRepository.existsTenMonChuaXoa(tenMon, thucDon.getMaThucDon(), TrangThaiMon.DA_XOA)) {
             throw new BusinessException("Món " + tenMon + " đã có trong thực đơn.");
         }
         thucDon.setTenMon(tenMon);
@@ -79,14 +81,20 @@ public class ThucDonServiceImpl implements ThucDonService {
 
     @Override
     @Transactional
-    public void delete(String maThucDon) {
+    public String delete(String maThucDon) {
         ThucDon thucDon = findById(maThucDon);
-        if (chiTietHoaDonRepository.existsByThucDonMaThucDon(maThucDon)) {
+        if (chiTietHoaDonRepository.existsByThucDonMaThucDonAndHoaDonTrangThai(maThucDon, TrangThaiHoaDon.CHUA_THANH_TOAN)) {
             throw new BusinessException("Không thể xóa món " + thucDon.getTenMon()
-                    + " vì đã có trong hóa đơn. Hãy chuyển sang " + TrangThaiMon.HET_MON + " để ngừng bán.");
+                    + " vì đang có trong hóa đơn " + TrangThaiHoaDon.CHUA_THANH_TOAN.toLowerCase()
+                    + ". Hãy thanh toán hoặc bỏ món khỏi hóa đơn trước.");
         }
         chiTietThucDonRepository.deleteByThucDonMaThucDon(maThucDon);
-        thucDonRepository.delete(thucDon);
+        if (chiTietHoaDonRepository.existsByThucDonMaThucDon(maThucDon)) {
+            thucDon.setTrangThai(TrangThaiMon.DA_XOA);
+        } else {
+            thucDonRepository.delete(thucDon);
+        }
+        return thucDon.getTenMon();
     }
 
     @Override

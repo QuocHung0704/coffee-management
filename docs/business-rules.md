@@ -13,7 +13,7 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 |---|---|
 | BAN.TrangThai | `Trống` · `Có khách` · `Đã đặt` |
 | HOADON.TrangThai | `Chưa thanh toán` · `Đã thanh toán` · `Đã hủy` |
-| THUCDON.TrangThai | `Còn món` · `Hết món` (NULL = Còn món) |
+| THUCDON.TrangThai | `Còn món` · `Hết món` (NULL = Còn món) · `Đã xóa` (xóa mềm, chỉ hệ thống đặt) |
 | KHUYENMAI.TrangThai | `Đang áp dụng` · `Ngừng áp dụng` |
 | KHUYENMAI.LoaiKhuyenMai | `Phần trăm` · `Tiền mặt` |
 | TAIKHOAN.TrangThai | `Hoạt động` · `Đã khóa` |
@@ -51,7 +51,7 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 
 ## Xóa dữ liệu
 - Không xóa bản ghi đang được tham chiếu (vd món đã có trong hóa đơn) → báo lỗi tiếng Việt, gợi ý đổi trạng thái thay vì xóa.
-- **Thực đơn**: mã tự sinh `TD`, người tạo = nhân viên đang đăng nhập, tên món không trùng (không phân biệt hoa thường), giá 1.000–10.000.000 đ. Món đã có trong hóa đơn không xóa được → chuyển `Hết món`. Xóa món thì xóa luôn công thức (CHITIETTHUCDON).
+- **Thực đơn**: mã tự sinh `TD`, người tạo = nhân viên đang đăng nhập, tên món không trùng (không phân biệt hoa thường), giá 1.000–10.000.000 đ. Xóa món: chặn nếu món đang có trong hóa đơn `Chưa thanh toán`; món đã có trong hóa đơn khác thì xóa mềm (TrangThai = `Đã xóa`, ẩn khỏi thực đơn và bán hàng, hóa đơn cũ giữ nguyên); món chưa từng bán thì xóa hẳn. Xóa món (kể cả xóa mềm) thì xóa luôn công thức (CHITIETTHUCDON). Tên món chỉ cần không trùng với món chưa xóa.
 - **Công thức món** (`/admin/thuc-don/{ma}/cong-thuc`): mỗi nguyên liệu (HANGHOA) chỉ xuất hiện 1 lần trong công thức của 1 món; khối lượng > 0 và ≤ 100.000; đơn vị tính nhập tự do (gram, ml…), không bắt buộc trùng đơn vị của hàng hóa. Sửa dòng thì không đổi được nguyên liệu (xóa rồi thêm lại).
 - **Khuyến mãi**: mã tự sinh `KM`. `Phần trăm` ≤ 100; ngày kết thúc ≥ ngày bắt đầu; ngày để trống = không giới hạn. KM đã dùng trong hóa đơn không xóa được → chuyển `Ngừng áp dụng`.
 - **Hóa đơn đã thanh toán** hiển thị/in theo `TongGiaTien` đã lưu (giảm giá = tạm tính − TongGiaTien), nên sửa khuyến mãi sau này không làm đổi số liệu cũ.

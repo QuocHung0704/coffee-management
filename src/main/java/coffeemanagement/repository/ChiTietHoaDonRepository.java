@@ -9,4 +9,6 @@ public interface ChiTietHoaDonRepository extends JpaRepository<ChiTietHoaDon, Ch
     List<ChiTietHoaDon> findByHoaDonMaHoaDonOrderByThucDonTenMonAsc(String maHoaDon);
 
     boolean existsByThucDonMaThucDon(String maThucDon);
+
+    boolean existsByThucDonMaThucDonAndHoaDonTrangThai(String maThucDon, String trangThai);
 }

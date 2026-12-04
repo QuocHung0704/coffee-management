@@ -41,7 +41,7 @@
                 <table class="table table-hover align-middle mb-0">
                     <thead class="table-light">
                     <tr>
-                        <th>Mã món</th>
+                        <th class="text-center" style="width: 70px;">STT</th>
                         <th>Tên món</th>
                         <th class="text-end">Giá tiền</th>
                         <th>Trạng thái</th>
@@ -50,8 +50,8 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="mon : ${danhSach}" th:with="daHet=${mon.trangThai == hetMon}">
-                        <td th:text="${mon.maThucDon}">TD01</td>
+                    <tr th:each="mon, stat : ${danhSach}" th:with="daHet=${mon.trangThai == hetMon}">
+                        <td class="text-center" th:text="${stat.count}">1</td>
                         <td class="fw-semibold" th:text="${mon.tenMon}">Cà phê sữa</td>
                         <td class="text-end" th:text="${#numbers.formatDecimal(mon.giaTien, 1, 'POINT', 0, 'COMMA')} + ' đ'">25.000 đ</td>
                         <td>
