@@ -11,4 +11,6 @@ public interface ChiTietThucDonRepository extends JpaRepository<ChiTietThucDon, 
     List<ChiTietThucDon> findByThucDonMaThucDonOrderByHangHoaTenHangHoaAsc(String maThucDon);
 
     void deleteByThucDonMaThucDon(String maThucDon);
+
+    List<ChiTietThucDon> findByHangHoaMaHangHoaOrderByThucDonTenMonAsc(String maHangHoa);
 }
