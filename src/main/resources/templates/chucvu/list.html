@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Chức vụ</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/nhan-vien}">Nhân viên</a></li>
+            <li class="breadcrumb-item active">Chức vụ</li>
+        </ol>
+    </nav>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <fieldset class="section-box h-100">
+                <legend>Danh sách chức vụ</legend>
+                <div class="card border-0 shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 70px;">STT</th>
+                                <th>Tên chức vụ</th>
+                                <th class="text-end">Lương</th>
+                                <th class="text-end">Số nhân viên</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="cv, stat : ${danhSach}"
+                                th:classappend="${editMode and cv.maChucVu == form.maChucVu} ? 'table-warning'">
+                                <td class="text-center" th:text="${stat.count}">1</td>
+                                <td class="fw-semibold" th:text="${cv.tenChucVu}">Pha chế</td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(cv.luong, 1, 'POINT', 0, 'COMMA')} + ' đ'">7.000.000 đ</td>
+                                <td class="text-end" th:text="${soNhanVien[cv.maChucVu]}">0</td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/admin/nhan-vien/chuc-vu(sua=${cv.maChucVu})}"
+                                       class="btn btn-sm btn-outline-primary" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form th:action="@{/admin/nhan-vien/chuc-vu/{ma}/delete(ma=${cv.maChucVu})}"
+                                          method="post" class="d-inline"
+                                          data-confirm-title="Xóa chức vụ" data-confirm-button="Xóa"
+                                          th:data-confirm="'Bạn có chắc muốn xóa chức vụ ' + ${cv.tenChucVu} + '?'">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(danhSach)}">
+                                <td colspan="5" class="text-center text-muted py-4">Chưa có chức vụ nào.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-white small text-muted"
+                         th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' chức vụ'">Tổng: 0 chức vụ</div>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="mb-4" th:text="${editMode} ? 'Sửa chức vụ' : 'Thêm chức vụ'">Thêm chức vụ</h5>
+
+                    <form id="positionForm" th:action="@{/admin/nhan-vien/chuc-vu/save}" th:object="${form}" method="post" novalidate>
+                        <input type="hidden" name="editMode" th:value="${editMode}">
+                        <input type="hidden" th:field="*{maChucVu}">
+
+                        <div class="mb-3">
+                            <label for="tenChucVu" class="form-label">Tên chức vụ (*)</label>
+                            <input type="text" id="tenChucVu" th:field="*{tenChucVu}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('tenChucVu')} ? 'is-invalid'"
+                                   maxlength="100" placeholder="VD: Pha chế"
+                                   data-required-message="Tên chức vụ không được để trống">
+                            <div class="invalid-feedback" th:errors="*{tenChucVu}">Tên chức vụ không được để trống</div>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="luong" class="form-label">Lương (đ/tháng) (*)</label>
+                            <input type="number" id="luong" th:field="*{luong}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('luong')} ? 'is-invalid'"
+                                   min="1" max="1000000000" step="100000" placeholder="VD: 7000000"
+                                   data-required-message="Vui lòng nhập lương">
+                            <div class="invalid-feedback" th:errors="*{luong}">Vui lòng nhập lương</div>
+                            <div class="form-text" th:if="${editMode}">Đổi lương áp dụng cho mọi nhân viên giữ chức vụ này.</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                                <i class="bi bi-save me-1"></i>Lưu
+                            </button>
+                            <a th:if="${editMode}" th:href="@{/admin/nhan-vien/chuc-vu}" class="btn btn-outline-secondary">Hủy sửa</a>
+                            <a th:href="@{/admin/nhan-vien}" class="btn btn-outline-secondary">Về nhân viên</a>
+                        </div>
+                        <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        const positionForm = document.getElementById('positionForm');
+        const requiredInputs = positionForm.querySelectorAll('[data-required-message]');
+
+        function validateInput(input) {
+            const feedback = input.parentElement.querySelector('.invalid-feedback');
+            const value = input.value.trim();
+            let message = '';
+            if (value === '') {
+                message = input.dataset.requiredMessage;
+            } else if (input.id === 'luong' && (Number(value) <= 0 || Number(value) > 1000000000)) {
+                message = 'Lương phải lớn hơn 0 và tối đa 1.000.000.000 đ';
+            }
+            input.classList.toggle('is-invalid', message !== '');
+            if (message !== '') {
+                feedback.textContent = message;
+            }
+            return message === '';
+        }
+
+        positionForm.addEventListener('submit', function (event) {
+            let isFormValid = true;
+            requiredInputs.forEach(function (input) {
+                if (!validateInput(input)) {
+                    isFormValid = false;
+                }
+            });
+            if (!isFormValid) {
+                event.preventDefault();
+            }
+        });
+
+        requiredInputs.forEach(function (input) {
+            input.addEventListener('input', function () {
+                if (input.classList.contains('is-invalid')) {
+                    validateInput(input);
+                }
+            });
+        });
+    </script>
+</th:block>
+</body>
+</html>

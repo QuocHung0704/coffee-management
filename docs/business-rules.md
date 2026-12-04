@@ -59,10 +59,11 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 - **Hàng hóa** (`/admin/hang-hoa`): mã tự sinh `HH`, tên không trùng (không phân biệt hoa thường), đơn giá > 0. Số lượng tồn chỉ nhập khi thêm mới (tồn ban đầu); sau đó chỉ đổi qua phiếu nhập/xuất kho. Tồn ≤ 10 → nhãn `Sắp hết`, = 0 → `Hết hàng`. Không xóa hàng hóa đã có phiếu nhập/xuất hoặc đang nằm trong công thức món (báo tên các món).
 - **Đơn vị tính** (`/admin/hang-hoa/don-vi-tinh`): mã tự sinh `DVT`, tên không trùng (không phân biệt hoa thường). Không xóa đơn vị đang có hàng hóa sử dụng.
 - **Thiết bị** (`/admin/thiet-bi`): mã tự sinh `TB`, tên không trùng (không phân biệt hoa thường), số lượng ≥ 0, ngày mua không sau hôm nay, đơn giá mua tùy chọn (> 0 nếu nhập). Thiết bị là nơi bảo quản của phiếu nhập kho → không xóa được khi đã có phiếu nhập dùng nó.
+- **Chức vụ** (`/admin/nhan-vien/chuc-vu`): mã tự sinh `CV`, tên không trùng (không phân biệt hoa thường), lương > 0 và ≤ 1.000.000.000 đ (lương gắn theo chức vụ, đổi là áp cho mọi nhân viên giữ chức vụ đó). Không xóa chức vụ đang có nhân viên.
 - **Công thức món** (`/admin/thuc-don/{ma}/cong-thuc`): mỗi nguyên liệu (HANGHOA) chỉ xuất hiện 1 lần trong công thức của 1 món; khối lượng > 0 và ≤ 100.000; đơn vị tính nhập tự do (gram, ml…), không bắt buộc trùng đơn vị của hàng hóa. Sửa dòng thì không đổi được nguyên liệu (xóa rồi thêm lại).
 - **Khuyến mãi**: mã tự sinh `KM`. `Phần trăm` ≤ 100; ngày kết thúc ≥ ngày bắt đầu; ngày để trống = không giới hạn. KM đã dùng trong hóa đơn không xóa được → chuyển `Ngừng áp dụng`.
 - **Hóa đơn đã thanh toán** hiển thị/in theo `TongGiaTien` đã lưu (giảm giá = tạm tính − TongGiaTien), nên sửa khuyến mãi sau này không làm đổi số liệu cũ.
 - **Xóa bàn**: chỉ chặn khi bàn `Có khách`/`Đã đặt` hoặc còn hóa đơn `Chưa thanh toán`. Ngược lại xóa các dòng CHITIETDATBAN của bàn rồi xóa BAN; HOADON/CHITIETHOADON giữ nguyên nên doanh thu không đổi.
 
 ## Mã tự sinh
-`CodeGenerator.generate(prefix)` → `prefix + yyMMddHHmmss + 2 số`. Prefix: `HD`, `DN`, `DX`, `CT`, `TD`, `HH`, `DVT`, `TK`, `NV`, `KM`, `TB`.
+`CodeGenerator.generate(prefix)` → `prefix + yyMMddHHmmss + 2 số`. Prefix: `HD`, `DN`, `DX`, `CT`, `TD`, `HH`, `DVT`, `CV`, `TK`, `NV`, `KM`, `TB`.

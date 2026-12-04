@@ -27,4 +27,6 @@ public interface NhanVienRepository extends JpaRepository<NhanVien, String> {
     List<NhanVien> search(@Param("keyword") String keyword,
                           @Param("maChucVu") String maChucVu,
                           @Param("trangThai") String trangThai);
+
+    long countByChucVuMaChucVu(String maChucVu);
 }
