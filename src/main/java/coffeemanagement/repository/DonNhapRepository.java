@@ -25,4 +25,7 @@ public interface DonNhapRepository extends JpaRepository<DonNhap, String> {
     List<DonNhap> search(@Param("tuNgay") LocalDate tuNgay,
                          @Param("denNgay") LocalDate denNgay,
                          @Param("maHangHoa") String maHangHoa);
+
+    @Query("select d.ngayNhap, d.tongTien from DonNhap d where d.ngayNhap >= :tuNgay and d.ngayNhap <= :denNgay")
+    List<Object[]> findNgayVaTongTien(@Param("tuNgay") LocalDate tuNgay, @Param("denNgay") LocalDate denNgay);
 }

@@ -27,4 +27,7 @@ public interface ChiTieuRepository extends JpaRepository<ChiTieu, String> {
 
     @Query("select distinct c.taiKhoanChi from ChiTieu c where c.taiKhoanChi is not null order by c.taiKhoanChi")
     List<String> findDistinctNguonTien();
+
+    @Query("select c.ngayChi, c.soTien from ChiTieu c where c.ngayChi >= :tuNgay and c.ngayChi <= :denNgay")
+    List<Object[]> findNgayVaSoTien(@Param("tuNgay") LocalDate tuNgay, @Param("denNgay") LocalDate denNgay);
 }
