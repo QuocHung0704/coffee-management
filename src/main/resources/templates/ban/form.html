@@ -10,7 +10,7 @@
 <div layout:fragment="content">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a th:href="@{/admin/ban}">Quản lý bàn</a></li>
+            <li class="breadcrumb-item"><a th:href="@{/ban-hang}">Quản lý bán hàng</a></li>
             <li class="breadcrumb-item active" th:text="${editMode} ? 'Sửa bàn' : 'Thêm bàn'">Thêm bàn</li>
         </ol>
     </nav>
@@ -55,7 +55,7 @@
                     <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
                         <i class="bi bi-save me-1"></i>Lưu
                     </button>
-                    <a th:href="@{/admin/ban}" class="btn btn-outline-secondary">Hủy</a>
+                    <a th:href="@{/ban-hang}" class="btn btn-outline-secondary">Hủy</a>
                 </div>
             </form>
         </div>

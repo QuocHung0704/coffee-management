@@ -37,15 +37,21 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
    - `giam` không vượt quá `tamTinh`; `TongGiaTien = tamTinh − giam` (làm tròn 0 chữ số thập phân)
    - Kiểm chứng với dữ liệu mẫu HD01: (250.000 + 165.000) × 85% = 352.750 ✔
 5. **Thanh toán**: hóa đơn phải có ≥ 1 món → `Đã thanh toán`; bàn về `Trống` nếu không còn hóa đơn mở nào khác.
-6. **Hủy**: chỉ hủy hóa đơn `Chưa thanh toán` → `Đã hủy`; bàn về `Trống`.
+6. **Hủy bàn**: hóa đơn `Chưa thanh toán` của bàn → `Đã hủy`; bàn về `Trống`.
 7. Hóa đơn `Đã thanh toán`/`Đã hủy` không được sửa.
+8. **Đặt bàn**: chỉ bàn `Trống`. Tạo HOADON `Chưa thanh toán` chưa có món + CHITIETDATBAN (tên, SĐT khách, `NgayGioDatBan` = giờ khách đến) → BAN = `Đã đặt`. Khách đến, gọi món đầu tiên → `Có khách`.
+9. **Chuyển bàn**: chỉ sang bàn `Trống`. Dòng CHITIETDATBAN được xóa và tạo lại với bàn mới (MaBan nằm trong PK); bàn mới nhận trạng thái bàn cũ, bàn cũ về `Trống`.
+10. **Tách bàn**: chọn món + số lượng chuyển từ bàn A sang bàn B (`Trống` → mở hóa đơn mới; `Có khách` → cộng vào hóa đơn của B; không tách sang bàn `Đã đặt`). Giữ nguyên giá snapshot. Nếu A hết món → hóa đơn A `Đã hủy`, A về `Trống`.
+11. **Gộp bàn**: chỉ vào bàn `Có khách`. Toàn bộ món của A cộng vào hóa đơn B; hóa đơn A `Đã hủy` (TongGiaTien = 0), A về `Trống`.
+12. Màn `/ban-hang` dùng chung cho cả 2 quyền; Quản lý thấy thêm nút Thêm/Sửa/Xóa bàn (`/admin/ban/**`).
 
 ## Kho
 - Đơn nhập: `HANGHOA.SoLuongTon += SoLuong`. Đơn xuất: `SoLuongTon -= SoLuong`, không cho âm.
 - Sửa/xóa đơn nhập/xuất phải hoàn tác số lượng tồn tương ứng (trong cùng transaction).
 
 ## Xóa dữ liệu
-- Không xóa bản ghi đang được tham chiếu (vd bàn đã có CHITIETDATBAN, món đã có trong hóa đơn) → báo lỗi tiếng Việt, gợi ý đổi trạng thái thay vì xóa.
+- Không xóa bản ghi đang được tham chiếu (vd món đã có trong hóa đơn) → báo lỗi tiếng Việt, gợi ý đổi trạng thái thay vì xóa.
+- **Xóa bàn**: chỉ chặn khi bàn `Có khách`/`Đã đặt` hoặc còn hóa đơn `Chưa thanh toán`. Ngược lại xóa các dòng CHITIETDATBAN của bàn rồi xóa BAN; HOADON/CHITIETHOADON giữ nguyên nên doanh thu không đổi.
 
 ## Mã tự sinh
 `CodeGenerator.generate(prefix)` → `prefix + yyMMddHHmmss + 2 số`. Prefix: `HD`, `DN`, `DX`, `CT`, `TD`, `HH`, `TK`, `NV`, `KM`, `TB`.

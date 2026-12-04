@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Quản lý bán hàng</title>
+</head>
+<body>
+<div layout:fragment="content"
+     th:with="coChon=${banChon != null},
+              ma=${banChon != null} ? ${banChon.ban.maBan} : '',
+              coHoaDon=${banChon != null and banChon.coHoaDon()},
+              coMon=${banChon != null and banChon.coMon()},
+              ttChon=${banChon != null} ? ${banChon.ban.trangThai} : ''">
+
+    <div class="alert alert-info d-flex align-items-center gap-2 no-print" th:if="${hoaDonVuaThanhToan != null}">
+        <i class="bi bi-printer"></i>
+        <span>Hóa đơn <strong th:text="${hoaDonVuaThanhToan}">HD</strong> đã thanh toán.</span>
+        <a class="btn btn-sm btn-primary ms-auto" target="_blank"
+           th:href="@{/ban-hang/hoa-don/{m}/in(m=${hoaDonVuaThanhToan})}">In hóa đơn</a>
+    </div>
+
+    <fieldset class="section-box">
+        <legend>Quản lý bán hàng</legend>
+
+        <form th:action="@{/ban-hang}" method="get" class="row g-2 align-items-end mb-3">
+            <div class="col-md-6">
+                <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                       placeholder="Tìm theo mã hoặc tên bàn">
+            </div>
+            <div class="col-md-4">
+                <select name="trangThai" class="form-select">
+                    <option value="">Tất cả trạng thái</option>
+                    <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}"
+                            th:selected="${tt == trangThai}">Trống</option>
+                </select>
+            </div>
+            <div class="col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search me-1"></i>Lọc
+                </button>
+                <a th:href="@{/ban-hang}" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+
+        <div class="row g-3">
+            <div class="col-xl-8">
+                <div class="d-flex flex-wrap gap-3 small mb-2">
+                    <span><span class="legend-dot table-tile-empty"></span>Trống</span>
+                    <span><span class="legend-dot table-tile-busy"></span>Có khách</span>
+                    <span><span class="legend-dot table-tile-booked"></span>Đã đặt</span>
+                    <span class="text-muted ms-auto" th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' bàn'">Tổng: 0 bàn</span>
+                </div>
+
+                <div class="table-grid" th:unless="${#lists.isEmpty(danhSach)}">
+                    <a class="table-tile text-decoration-none" th:each="b : ${danhSach}"
+                       th:href="@{/ban-hang(keyword=${keyword}, trangThai=${trangThai}, ban=${b.maBan})}"
+                       th:classappend="|${b.trangThai == coKhach ? 'table-tile-busy' : (b.trangThai == daDat ? 'table-tile-booked' : 'table-tile-empty')} ${b.maBan == ma ? 'selected' : ''}|">
+                        <span class="table-tile-name" th:text="${b.tenBan}">Bàn 01</span>
+                        <span class="table-tile-status" th:text="'<' + ${#strings.toLowerCase(b.trangThai)} + '>'">&lt;trống&gt;</span>
+                        <span class="table-tile-code" th:text="${b.maBan}">B01</span>
+                    </a>
+                </div>
+                <div class="text-center text-muted py-5 border rounded bg-white" th:if="${#lists.isEmpty(danhSach)}">
+                    Không có bàn nào phù hợp.
+                </div>
+            </div>
+
+            <div class="col-xl-4">
+                <div class="card h-100 border-0 shadow-sm">
+                    <div class="card-header bg-white fw-semibold">
+                        <i class="bi bi-info-circle me-1"></i>Thông tin bàn
+                    </div>
+                    <div class="card-body" th:unless="${coChon}">
+                        <p class="text-muted mb-0">Chọn một bàn để xem thông tin và thao tác.</p>
+                    </div>
+                    <div class="card-body" th:if="${coChon}">
+                        <div class="d-flex align-items-center mb-3">
+                            <h5 class="mb-0" th:text="${banChon.ban.tenBan}">Bàn 01</h5>
+                            <span class="badge ms-2"
+                                  th:classappend="${ttChon == coKhach} ? 'text-bg-secondary' : (${ttChon == daDat} ? 'text-bg-warning' : 'text-bg-success')"
+                                  th:text="${ttChon}">Trống</span>
+                            <span class="ms-auto small text-muted" th:text="${ma}">B01</span>
+                        </div>
+
+                        <p class="text-muted mb-0" th:unless="${coHoaDon}">Bàn chưa có hóa đơn.</p>
+
+                        <th:block th:if="${coHoaDon}" th:with="hd=${banChon.hoaDon}">
+                            <dl class="row small mb-2">
+                                <dt class="col-5">Hóa đơn</dt>
+                                <dd class="col-7" th:text="${hd.hoaDon.maHoaDon}">HD</dd>
+                                <dt class="col-5">Mở lúc</dt>
+                                <dd class="col-7" th:text="${#temporals.format(hd.hoaDon.ngayGio, 'dd/MM/yyyy HH:mm')}">01/01/2026</dd>
+                                <th:block th:if="${hd.datBan != null and hd.datBan.tenKhachHang != null}">
+                                    <dt class="col-5">Khách</dt>
+                                    <dd class="col-7" th:text="${hd.datBan.tenKhachHang}">Nguyễn Văn A</dd>
+                                    <dt class="col-5">SĐT</dt>
+                                    <dd class="col-7" th:text="${hd.datBan.sdtKhachHang}">0901234567</dd>
+                                    <dt class="col-5">Giờ đến</dt>
+                                    <dd class="col-7" th:text="${#temporals.format(hd.datBan.ngayGioDatBan, 'dd/MM/yyyy HH:mm')}">01/01/2026</dd>
+                                </th:block>
+                                <dt class="col-5">Nhân viên</dt>
+                                <dd class="col-7" th:text="${hd.datBan != null} ? ${hd.datBan.nhanVien.hoVaTen} : ''">NV</dd>
+                            </dl>
+
+                            <table class="table table-sm small mb-2" th:if="${hd.coMon()}">
+                                <thead>
+                                <tr>
+                                    <th>Món</th>
+                                    <th class="text-end">SL</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="ct : ${hd.chiTiet}">
+                                    <td th:text="${ct.thucDon.tenMon}">Cà phê</td>
+                                    <td class="text-end" th:text="${ct.soLuong}">1</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(ct.thanhTien, 0, 'POINT', 0, 'COMMA')}">0</td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <p class="text-muted small" th:unless="${hd.coMon()}">Chưa gọi món nào.</p>
+
+                            <div class="d-flex justify-content-between small">
+                                <span>Tạm tính</span>
+                                <span th:text="${#numbers.formatDecimal(hd.tamTinh, 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between small" th:if="${hd.hoaDon.khuyenMai != null}">
+                                <span th:text="'Khuyến mãi: ' + ${hd.hoaDon.khuyenMai.tenKhuyenMai}">Khuyến mãi</span>
+                                <span th:text="'-' + ${#numbers.formatDecimal(hd.giam, 0, 'POINT', 0, 'COMMA')} + ' đ'">-0 đ</span>
+                            </div>
+                            <div class="d-flex justify-content-between fw-bold border-top pt-2 mt-1">
+                                <span>Tổng cộng</span>
+                                <span th:text="${#numbers.formatDecimal(hd.tongCong(), 0, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</span>
+                            </div>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="tile-toolbar mt-3">
+            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#viewModal"
+                    th:disabled="${!coChon}">
+                <i class="bi bi-eye me-1"></i>Xem bàn
+            </button>
+            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#moveModal"
+                    th:disabled="${!coHoaDon}">
+                <i class="bi bi-arrow-left-right me-1"></i>Chuyển bàn
+            </button>
+            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#splitModal"
+                    th:disabled="${!coMon}">
+                <i class="bi bi-scissors me-1"></i>Tách bàn
+            </button>
+            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#mergeModal"
+                    th:disabled="${!coHoaDon or ttChon != coKhach}">
+                <i class="bi bi-intersect me-1"></i>Gộp bàn
+            </button>
+            <button type="button" class="btn btn-light border text-danger" id="cancelButton"
+                    th:disabled="${!coChon or (ttChon == trong and !coHoaDon)}"
+                    th:data-ten-ban="${coChon} ? ${banChon.ban.tenBan} : ''">
+                <i class="bi bi-x-circle me-1"></i>Hủy bàn
+            </button>
+            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#bookModal"
+                    th:disabled="${!coChon or ttChon != trong or coHoaDon}">
+                <i class="bi bi-calendar-check me-1"></i>Đặt bàn
+            </button>
+        </div>
+
+        <div class="tile-toolbar mt-2">
+            <a class="btn btn-primary" th:classappend="${!coChon} ? 'disabled'"
+               th:href="${coChon} ? @{/ban-hang/{m}/thuc-don(m=${ma})} : '#'">
+                <i class="bi bi-journal-text me-1"></i>Chọn thực đơn
+            </a>
+            <button type="button" class="btn btn-success" id="payButton" th:disabled="${!coMon}"
+                    th:data-tong="${coMon} ? ${#numbers.formatDecimal(banChon.hoaDon.tongCong(), 0, 'POINT', 0, 'COMMA')} : ''">
+                <i class="bi bi-cash-coin me-1"></i>Thanh toán
+            </button>
+            <a class="btn btn-outline-dark" target="_blank" th:classappend="${!coHoaDon} ? 'disabled'"
+               th:href="${coHoaDon} ? @{/ban-hang/hoa-don/{m}/in(m=${banChon.hoaDon.hoaDon.maHoaDon})} : '#'">
+                <i class="bi bi-printer me-1"></i>In ấn
+            </a>
+
+            <th:block sec:authorize="hasRole('ADMIN')">
+                <span class="vr mx-1"></span>
+                <a th:href="@{/admin/ban/new}" class="btn btn-light border">
+                    <i class="bi bi-plus-lg me-1"></i>Thêm bàn
+                </a>
+                <a class="btn btn-light border" th:classappend="${!coChon} ? 'disabled'"
+                   th:href="${coChon} ? @{/admin/ban/{m}/edit(m=${ma})} : '#'">
+                    <i class="bi bi-pencil me-1"></i>Sửa bàn
+                </a>
+                <button type="button" class="btn btn-light border text-danger" id="deleteButton"
+                        th:disabled="${!coChon or ttChon != trong or coHoaDon}"
+                        th:data-ten-ban="${coChon} ? ${banChon.ban.tenBan} : ''">
+                    <i class="bi bi-trash me-1"></i>Xóa bàn
+                </button>
+            </th:block>
+        </div>
+    </fieldset>
+
+    <th:block th:if="${coChon}">
+        <form id="cancelForm" method="post" class="d-none" th:action="@{/ban-hang/{m}/huy(m=${ma})}"></form>
+        <form id="payForm" method="post" class="d-none" th:action="@{/ban-hang/{m}/thanh-toan(m=${ma})}"></form>
+        <form id="deleteForm" method="post" class="d-none" sec:authorize="hasRole('ADMIN')"
+              th:action="@{/admin/ban/{m}/delete(m=${ma})}"></form>
+
+        <div class="modal fade" id="viewModal" tabindex="-1">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:text="'Chi tiết ' + ${banChon.ban.tenBan}">Chi tiết bàn</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="text-muted mb-0" th:unless="${coHoaDon}">Bàn đang trống, chưa có hóa đơn.</p>
+                        <th:block th:if="${coHoaDon}" th:with="hd=${banChon.hoaDon}">
+                            <div class="row small mb-3">
+                                <div class="col-sm-6">
+                                    <div><strong>Hóa đơn:</strong> <span th:text="${hd.hoaDon.maHoaDon}">HD</span></div>
+                                    <div><strong>Trạng thái:</strong> <span th:text="${hd.hoaDon.trangThai}">Chưa thanh toán</span></div>
+                                    <div><strong>Mở lúc:</strong> <span th:text="${#temporals.format(hd.hoaDon.ngayGio, 'dd/MM/yyyy HH:mm')}">-</span></div>
+                                </div>
+                                <div class="col-sm-6" th:if="${hd.datBan != null}">
+                                    <div><strong>Khách:</strong> <span th:text="${hd.datBan.tenKhachHang} ?: 'Khách lẻ'">Khách lẻ</span></div>
+                                    <div th:if="${hd.datBan.sdtKhachHang != null}"><strong>SĐT:</strong> <span th:text="${hd.datBan.sdtKhachHang}">-</span></div>
+                                    <div th:if="${ttChon == daDat}"><strong>Giờ đến:</strong>
+                                        <span th:text="${#temporals.format(hd.datBan.ngayGioDatBan, 'dd/MM/yyyy HH:mm')}">-</span></div>
+                                    <div><strong>Nhân viên:</strong> <span th:text="${hd.datBan.nhanVien.hoVaTen}">-</span></div>
+                                </div>
+                            </div>
+                            <table class="table table-sm table-bordered">
+                                <thead class="table-light">
+                                <tr>
+                                    <th>#</th>
+                                    <th>Món</th>
+                                    <th class="text-end">Đơn giá</th>
+                                    <th class="text-end">SL</th>
+                                    <th class="text-end">Thành tiền</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="ct, st : ${hd.chiTiet}">
+                                    <td th:text="${st.count}">1</td>
+                                    <td th:text="${ct.thucDon.tenMon}">Cà phê</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(ct.giaTaiThoiDiemBan, 0, 'POINT', 0, 'COMMA')}">0</td>
+                                    <td class="text-end" th:text="${ct.soLuong}">1</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(ct.thanhTien, 0, 'POINT', 0, 'COMMA')}">0</td>
+                                </tr>
+                                <tr th:unless="${hd.coMon()}">
+                                    <td colspan="5" class="text-center text-muted">Chưa gọi món nào.</td>
+                                </tr>
+                                </tbody>
+                                <tfoot>
+                                <tr>
+                                    <td colspan="4" class="text-end">Tạm tính</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(hd.tamTinh, 0, 'POINT', 0, 'COMMA')}">0</td>
+                                </tr>
+                                <tr th:if="${hd.hoaDon.khuyenMai != null}">
+                                    <td colspan="4" class="text-end" th:text="'Khuyến mãi (' + ${hd.hoaDon.khuyenMai.tenKhuyenMai} + ')'">Khuyến mãi</td>
+                                    <td class="text-end" th:text="'-' + ${#numbers.formatDecimal(hd.giam, 0, 'POINT', 0, 'COMMA')}">0</td>
+                                </tr>
+                                <tr class="fw-bold">
+                                    <td colspan="4" class="text-end">Tổng cộng</td>
+                                    <td class="text-end" th:text="${#numbers.formatDecimal(hd.tongCong(), 0, 'POINT', 0, 'COMMA')}">0</td>
+                                </tr>
+                                </tfoot>
+                            </table>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal fade" id="moveModal" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content" method="post" th:action="@{/ban-hang/{m}/chuyen(m=${ma})}">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:text="'Chuyển ' + ${banChon.ban.tenBan}">Chuyển bàn</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-muted">Toàn bộ hóa đơn và thông tin khách sẽ chuyển sang bàn trống được chọn.</p>
+                        <label for="moveTarget" class="form-label">Chuyển đến bàn</label>
+                        <select id="moveTarget" name="maBanDich" class="form-select" required>
+                            <option value="">-- Chọn bàn trống --</option>
+                            <option th:each="b : ${banTrong}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 02</option>
+                        </select>
+                        <div class="form-text text-danger" th:if="${#lists.isEmpty(banTrong)}">Không còn bàn trống.</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Chuyển bàn</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal fade" id="splitModal" tabindex="-1" th:if="${coMon}">
+            <div class="modal-dialog modal-lg">
+                <form class="modal-content" method="post" id="splitForm" th:action="@{/ban-hang/{m}/tach(m=${ma})}">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:text="'Tách món từ ' + ${banChon.ban.tenBan}">Tách bàn</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <label for="splitTarget" class="form-label">Tách sang bàn</label>
+                        <select id="splitTarget" name="maBanDich" class="form-select mb-3" required>
+                            <option value="">-- Chọn bàn --</option>
+                            <optgroup label="Bàn trống (mở hóa đơn mới)">
+                                <option th:each="b : ${banTrong}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 02</option>
+                            </optgroup>
+                            <optgroup label="Bàn có khách (thêm vào hóa đơn)">
+                                <option th:each="b : ${banCoKhach}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 03</option>
+                            </optgroup>
+                        </select>
+                        <table class="table table-sm align-middle">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Món</th>
+                                <th class="text-end">Đang có</th>
+                                <th style="width: 140px;">Số lượng tách</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="ct : ${banChon.hoaDon.chiTiet}">
+                                <td th:text="${ct.thucDon.tenMon}">Cà phê</td>
+                                <td class="text-end" th:text="${ct.soLuong}">2</td>
+                                <td>
+                                    <input type="number" class="form-control form-control-sm split-quantity" min="0" value="0"
+                                           th:max="${ct.soLuong}" th:name="'soLuong[' + ${ct.thucDon.maThucDon} + ']'">
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <div class="text-danger small d-none" id="splitError">Vui lòng nhập số lượng món cần tách.</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Tách bàn</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal fade" id="mergeModal" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content" method="post" th:action="@{/ban-hang/{m}/gop(m=${ma})}">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:text="'Gộp ' + ${banChon.ban.tenBan}">Gộp bàn</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <p class="small text-muted">Toàn bộ món của bàn này được chuyển vào hóa đơn của bàn đích; bàn này về trạng thái trống.</p>
+                        <label for="mergeTarget" class="form-label">Gộp vào bàn</label>
+                        <select id="mergeTarget" name="maBanDich" class="form-select" required>
+                            <option value="">-- Chọn bàn có khách --</option>
+                            <option th:each="b : ${banCoKhach}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 03</option>
+                        </select>
+                        <div class="form-text text-danger" th:if="${#lists.isEmpty(banCoKhach)}">Không có bàn nào khác đang có khách.</div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Gộp bàn</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="modal fade" id="bookModal" tabindex="-1">
+            <div class="modal-dialog">
+                <form class="modal-content" method="post" th:action="@{/ban-hang/{m}/dat-ban(m=${ma})}" th:object="${datBanForm}">
+                    <div class="modal-header">
+                        <h5 class="modal-title" th:text="'Đặt ' + ${banChon.ban.tenBan}">Đặt bàn</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="tenKhachHang" class="form-label">Tên khách hàng (*)</label>
+                            <input type="text" class="form-control" th:field="*{tenKhachHang}" maxlength="100" required>
+                        </div>
+                        <div class="mb-3">
+                            <label for="sdtKhachHang" class="form-label">Số điện thoại (*)</label>
+                            <input type="tel" class="form-control" th:field="*{sdtKhachHang}" maxlength="10"
+                                   pattern="0[0-9]{9}" title="Số điện thoại gồm 10 chữ số, bắt đầu bằng 0" required>
+                        </div>
+                        <div class="mb-1">
+                            <label for="gioDen" class="form-label">Giờ khách đến (*)</label>
+                            <input type="datetime-local" class="form-control" th:field="*{gioDen}" required>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                        <button type="submit" class="btn btn-primary">Đặt bàn</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </th:block>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        const cancelButton = document.getElementById('cancelButton');
+        const payButton = document.getElementById('payButton');
+        const deleteButton = document.getElementById('deleteButton');
+        const splitForm = document.getElementById('splitForm');
+
+        if (cancelButton) {
+            cancelButton.addEventListener('click', function () {
+                if (confirm('Hủy ' + cancelButton.dataset.tenBan + '? Hóa đơn đang mở sẽ chuyển sang Đã hủy.')) {
+                    document.getElementById('cancelForm').submit();
+                }
+            });
+        }
+
+        if (payButton) {
+            payButton.addEventListener('click', function () {
+                if (confirm('Thanh toán ' + payButton.dataset.tong + ' đ?')) {
+                    document.getElementById('payForm').submit();
+                }
+            });
+        }
+
+        if (deleteButton) {
+            deleteButton.addEventListener('click', function () {
+                if (confirm('Xóa ' + deleteButton.dataset.tenBan + '?')) {
+                    document.getElementById('deleteForm').submit();
+                }
+            });
+        }
+
+        if (splitForm) {
+            splitForm.addEventListener('submit', function (event) {
+                const hasQuantity = Array.from(splitForm.querySelectorAll('.split-quantity'))
+                    .some(function (input) {
+                        return Number(input.value) > 0;
+                    });
+                document.getElementById('splitError').classList.toggle('d-none', hasQuantity);
+                if (!hasQuantity) {
+                    event.preventDefault();
+                }
+            });
+        }
+    </script>
+</th:block>
+</body>
+</html>

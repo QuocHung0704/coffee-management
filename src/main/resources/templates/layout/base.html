@@ -46,14 +46,12 @@
                 <a class="nav-link" th:href="@{/}" th:classappend="${activeMenu == 'dashboard'} ? 'active'">
                     <i class="bi bi-speedometer2"></i>Tổng quan</a>
                 <a class="nav-link" th:href="@{/ban-hang}" th:classappend="${activeMenu == 'ban-hang'} ? 'active'">
-                    <i class="bi bi-grid-3x3-gap"></i>Bán hàng</a>
+                    <i class="bi bi-grid-3x3-gap"></i>Quản lý bán hàng</a>
                 <a class="nav-link" th:href="@{/hoa-don}" th:classappend="${activeMenu == 'hoa-don'} ? 'active'">
                     <i class="bi bi-receipt"></i>Hóa đơn</a>
 
                 <th:block sec:authorize="hasRole('ADMIN')">
                     <div class="sidebar-heading">Quản lý</div>
-                    <a class="nav-link" th:href="@{/admin/ban}" th:classappend="${activeMenu == 'ban'} ? 'active'">
-                        <i class="bi bi-table"></i>Bàn</a>
                     <a class="nav-link" th:href="@{/admin/thuc-don}" th:classappend="${activeMenu == 'thuc-don'} ? 'active'">
                         <i class="bi bi-cup-straw"></i>Thực đơn</a>
                     <a class="nav-link" th:href="@{/admin/hang-hoa}" th:classappend="${activeMenu == 'hang-hoa'} ? 'active'">
