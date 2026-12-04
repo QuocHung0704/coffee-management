@@ -237,6 +237,63 @@ body {
     padding: 0 15mm;
 }
 
+.report-categories {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(120px, auto));
+    gap: .25rem 1.5rem;
+}
+
+.report-table-wrap {
+    max-height: 460px;
+    overflow-y: auto;
+}
+
+.report-print-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    padding: .75rem;
+    border-bottom: 1px solid #dee2e6;
+    margin-bottom: 1rem;
+}
+
+.report-print {
+    max-width: 100%;
+    padding: 0 2mm;
+    page-break-after: always;
+    break-after: page;
+}
+
+.report-print:last-of-type {
+    page-break-after: auto;
+    break-after: auto;
+}
+
+.report-print-a4 {
+    width: 186mm;
+}
+
+.report-print-a5 {
+    width: 132mm;
+    font-size: .85rem;
+}
+
+.report-print-k80 {
+    width: 74mm;
+    font-size: .72rem;
+}
+
+.report-print-k58 {
+    width: 54mm;
+    font-size: .62rem;
+}
+
+.report-print-table th,
+.report-print-table td {
+    padding: .15rem .3rem;
+}
+
 .receipt-table th,
 .receipt-table td {
     padding: .15rem .1rem;
