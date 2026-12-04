@@ -48,6 +48,10 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 ## Kho
 - Đơn nhập: `HANGHOA.SoLuongTon += SoLuong`. Đơn xuất: `SoLuongTon -= SoLuong`, không cho âm.
 - Sửa/xóa đơn nhập/xuất phải hoàn tác số lượng tồn tương ứng (trong cùng transaction).
+- Màn hình `/admin/kho/nhap` và `/admin/kho/xuat` (Quản lý). Mã tự sinh `DN`/`DX`; người lập = nhân viên đang đăng nhập; ngày không được sau hôm nay; số lượng 1–1.000.000.
+- Phiếu nhập: bắt buộc chọn nơi bảo quản (THIETBI); nhập giá nhập/đơn vị (mặc định = đơn giá hàng hóa), `TongTien = SoLuong × giá nhập`; không tự đổi `HANGHOA.DonGia`.
+- Phiếu xuất: `TongTienXuat = SoLuong × HANGHOA.DonGia` lúc xuất; sửa phiếu mà không đổi hàng hóa thì giữ đơn giá cũ.
+- Sửa/xóa phiếu nhập bị chặn nếu làm tồn kho âm (hàng đã được xuất bớt); kiểm tra trên kết quả cuối (sửa ngày/giá không bị chặn oan).
 
 ## Xóa dữ liệu
 - Không xóa bản ghi đang được tham chiếu (vd món đã có trong hóa đơn) → báo lỗi tiếng Việt, gợi ý đổi trạng thái thay vì xóa.

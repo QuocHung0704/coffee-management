@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Phiếu xuất kho</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/kho/nhap}"><i class="bi bi-box-arrow-in-down me-1"></i>Phiếu nhập</a></li>
+        <li class="nav-item"><a class="nav-link active" th:href="@{/admin/kho/xuat}"><i class="bi bi-box-arrow-up me-1"></i>Phiếu xuất</a></li>
+    </ul>
+
+    <fieldset class="section-box">
+        <legend>Danh sách phiếu xuất</legend>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <form th:action="@{/admin/kho/xuat}" method="get" class="row g-2 flex-grow-1 align-items-center">
+                <div class="col-md-auto d-flex align-items-center gap-1">
+                    <label for="tuNgay" class="small text-muted text-nowrap">Từ</label>
+                    <input type="date" id="tuNgay" name="tuNgay" th:value="${tuNgay}" class="form-control">
+                </div>
+                <div class="col-md-auto d-flex align-items-center gap-1">
+                    <label for="denNgay" class="small text-muted text-nowrap">Đến</label>
+                    <input type="date" id="denNgay" name="denNgay" th:value="${denNgay}" class="form-control">
+                </div>
+                <div class="col-md-3">
+                    <select name="maHangHoa" class="form-select">
+                        <option value="">Tất cả hàng hóa</option>
+                        <option th:each="hh : ${dsHangHoa}" th:value="${hh.maHangHoa}" th:text="${hh.tenHangHoa}"
+                                th:selected="${hh.maHangHoa == maHangHoa}">Cà phê hạt</option>
+                    </select>
+                </div>
+                <div class="col-md-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Lọc</button>
+                    <a th:href="@{/admin/kho/xuat}" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            </form>
+            <a th:href="@{/admin/kho/xuat/new}" class="btn text-white" style="background-color: #6f4e37;">
+                <i class="bi bi-plus-lg me-1"></i>Lập phiếu xuất
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width: 70px;">STT</th>
+                        <th>Ngày xuất</th>
+                        <th>Hàng hóa</th>
+                        <th class="text-end">Số lượng</th>
+                        <th class="text-end">Đơn giá</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th>Người xuất</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="dx, stat : ${danhSach}">
+                        <td class="text-center" th:text="${stat.count}">1</td>
+                        <td th:text="${#temporals.format(dx.ngayXuat, 'dd/MM/yyyy')}">01/12/2026</td>
+                        <td class="fw-semibold" th:text="${dx.hangHoa.tenHangHoa}">Cà phê hạt</td>
+                        <td class="text-end" th:text="${#numbers.formatInteger(dx.soLuong, 1, 'POINT')} + ' ' + ${dx.hangHoa.donViTinh.tenDonVi}">10 Kg</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(dx.tongTienXuat / dx.soLuong, 1, 'POINT', 0, 'COMMA')} + ' đ'">220.000 đ</td>
+                        <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(dx.tongTienXuat, 1, 'POINT', 0, 'COMMA')} + ' đ'">2.200.000 đ</td>
+                        <td th:text="${dx.nhanVien.hoVaTen}">Nguyễn Văn A</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/kho/xuat/{ma}/edit(ma=${dx.maDonXuat})}" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/admin/kho/xuat/{ma}/delete(ma=${dx.maDonXuat})}" method="post" class="d-inline"
+                                  data-confirm-title="Xóa phiếu xuất" data-confirm-button="Xóa"
+                                  th:data-confirm="'Xóa phiếu xuất ' + ${dx.soLuong} + ' ' + ${dx.hangHoa.tenHangHoa} + '? Số lượng này sẽ được hoàn vào tồn kho.'">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                        <td colspan="8" class="text-center text-muted py-4">Không có phiếu xuất nào phù hợp.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white small text-muted d-flex justify-content-between">
+                <span th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' phiếu'">Tổng: 0 phiếu</span>
+                <span>Tổng tiền xuất: <strong class="text-dark" th:text="${#numbers.formatDecimal(tongTien, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</strong></span>
+            </div>
+        </div>
+    </fieldset>
+</div>
+</body>
+</html>
