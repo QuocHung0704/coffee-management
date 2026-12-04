@@ -103,8 +103,7 @@ public class ThucDonController {
 
     @PostMapping("/{maThucDon}/delete")
     public String delete(@PathVariable String maThucDon, RedirectAttributes redirectAttributes) {
-        String tenMon = thucDonService.findById(maThucDon).getTenMon();
-        thucDonService.delete(maThucDon);
+        String tenMon = thucDonService.delete(maThucDon);
         redirectAttributes.addFlashAttribute("success", "Đã xóa món " + tenMon + ".");
         return "redirect:/admin/thuc-don";
     }

@@ -15,7 +15,7 @@ public interface ThucDonService {
 
     ThucDon update(ThucDonForm form);
 
-    void delete(String maThucDon);
+    String delete(String maThucDon);
 
     ThucDon doiTrangThai(String maThucDon);
 }
