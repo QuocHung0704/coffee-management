@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Thống kê</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <style>
+        .stats-root {
+            --surface-1: #ffffff;
+            --text-primary: #191919;
+            --text-secondary: #666666;
+            --gridline: #e7e7e7;
+            --baseline: #c2c2c2;
+            --series-revenue: #257de0;
+            --series-expense: #f47230;
+            --delta-good: #006c10;
+            --delta-bad: #dc3c3d;
+        }
+        .stats-root .stat-tile {
+            background: var(--surface-1);
+            border-radius: 12px;
+            border: 1px solid rgba(11, 11, 11, .08);
+            padding: 1rem 1.25rem;
+            height: 100%;
+        }
+        .stats-root .stat-label {
+            color: var(--text-secondary);
+            font-size: .875rem;
+        }
+        .stats-root .stat-value {
+            color: var(--text-primary);
+            font-size: 1.6rem;
+            font-weight: 600;
+            line-height: 1.3;
+        }
+        .stats-root .stat-sub {
+            color: var(--text-secondary);
+            font-size: .8rem;
+        }
+        .stats-root .delta-good { color: var(--delta-good); }
+        .stats-root .delta-bad { color: var(--delta-bad); }
+        .stats-root .chart-card {
+            background: var(--surface-1);
+            border-radius: 12px;
+            border: 1px solid rgba(11, 11, 11, .08);
+            padding: 1rem 1.25rem;
+            height: 100%;
+        }
+        .stats-root .chart-title {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: .15rem;
+        }
+        .stats-root .chart-subtitle {
+            color: var(--text-secondary);
+            font-size: .8rem;
+            margin-bottom: .75rem;
+        }
+        .stats-root .chart-box {
+            position: relative;
+            height: 300px;
+        }
+        .stats-root .legend-swatch {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            border-radius: 2px;
+            margin-right: 4px;
+            vertical-align: middle;
+        }
+        .stats-root details summary {
+            color: var(--text-secondary);
+            font-size: .85rem;
+            cursor: pointer;
+            margin-top: .75rem;
+        }
+        .stats-root .table-numbers td.text-end,
+        .stats-root .table-numbers th.text-end {
+            font-variant-numeric: tabular-nums;
+        }
+    </style>
+
+    <div class="stats-root">
+        <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+            <div class="btn-group flex-wrap" role="group" aria-label="Chọn nhanh khoảng thời gian">
+                <a th:each="k : ${dsKhoangNhanh}"
+                   th:href="@{/admin/thong-ke(tuNgay=${k.tuNgay}, denNgay=${k.denNgay})}"
+                   class="btn btn-sm"
+                   th:classappend="${k.tuNgay == thongKe.tuNgay and k.denNgay == thongKe.denNgay} ? 'btn-dark' : 'btn-outline-secondary'"
+                   th:text="${k.nhan}">30 ngày qua</a>
+            </div>
+            <form th:action="@{/admin/thong-ke}" method="get" class="d-flex flex-wrap align-items-center gap-2 ms-lg-2">
+                <label for="tuNgay" class="small text-muted">Từ</label>
+                <input type="date" id="tuNgay" name="tuNgay" th:value="${thongKe.tuNgay}" class="form-control form-control-sm" style="width: auto;">
+                <label for="denNgay" class="small text-muted">Đến</label>
+                <input type="date" id="denNgay" name="denNgay" th:value="${thongKe.denNgay}" class="form-control form-control-sm" style="width: auto;">
+                <button type="submit" class="btn btn-sm btn-outline-primary"><i class="bi bi-funnel me-1"></i>Xem</button>
+            </form>
+        </div>
+        <p class="small text-muted mb-3"
+           th:text="'Số liệu từ ' + ${#temporals.format(thongKe.tuNgay, 'dd/MM/yyyy')} + ' đến ' + ${#temporals.format(thongKe.denNgay, 'dd/MM/yyyy')} + ', so sánh với cùng số ngày liền trước. Doanh thu chỉ tính hóa đơn đã thanh toán.'">
+            Số liệu từ ... đến ...
+        </p>
+
+        <div class="row g-3 mb-3">
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-tile">
+                    <div class="stat-label">Doanh thu</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(thongKe.kyNay.doanhThu, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</div>
+                    <div class="stat-sub" th:with="d=${thongKe.phanTramDoanhThu()}">
+                        <span th:if="${d != null}" th:classappend="${d.signum() >= 0} ? 'delta-good' : 'delta-bad'">
+                            <i class="bi" th:classappend="${d.signum() >= 0} ? 'bi-arrow-up-right' : 'bi-arrow-down-right'"></i>
+                            <span th:text="${(d.signum() > 0 ? '+' : '') + #numbers.formatDecimal(d, 1, 'POINT', 1, 'COMMA')} + '%'">+0%</span>
+                        </span>
+                        <span th:text="${d != null} ? 'so với kỳ trước' : 'Kỳ trước chưa có doanh thu'">so với kỳ trước</span>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-tile">
+                    <div class="stat-label">Hóa đơn đã thanh toán</div>
+                    <div class="stat-value" th:text="${#numbers.formatInteger(thongKe.kyNay.soHoaDon, 1, 'POINT')}">0</div>
+                    <div class="stat-sub">
+                        <span th:text="'TB ' + ${#numbers.formatDecimal(thongKe.kyNay.giaTriTrungBinh(), 1, 'POINT', 0, 'COMMA')} + ' đ/hóa đơn'">TB 0 đ/hóa đơn</span>
+                        <th:block th:with="d=${thongKe.phanTramSoHoaDon()}">
+                            <th:block th:if="${d != null}">
+                                ·
+                                <span th:classappend="${d.signum() >= 0} ? 'delta-good' : 'delta-bad'">
+                                    <i class="bi" th:classappend="${d.signum() >= 0} ? 'bi-arrow-up-right' : 'bi-arrow-down-right'"></i>
+                                    <span th:text="${(d.signum() > 0 ? '+' : '') + #numbers.formatDecimal(d, 1, 'POINT', 1, 'COMMA')} + '%'">+0%</span>
+                                </span>
+                            </th:block>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-tile">
+                    <div class="stat-label">Tổng chi</div>
+                    <div class="stat-value" th:text="${#numbers.formatDecimal(thongKe.kyNay.tongChi(), 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</div>
+                    <div class="stat-sub">
+                        <span th:text="'Chi tiêu ' + ${#numbers.formatDecimal(thongKe.kyNay.chiTieu, 1, 'POINT', 0, 'COMMA')} + ' · Nhập hàng ' + ${#numbers.formatDecimal(thongKe.kyNay.nhapHang, 1, 'POINT', 0, 'COMMA')}">Chi tiêu 0 · Nhập hàng 0</span>
+                        <th:block th:with="d=${thongKe.phanTramTongChi()}">
+                            <th:block th:if="${d != null}">
+                                <br>
+                                <span th:classappend="${d.signum() <= 0} ? 'delta-good' : 'delta-bad'">
+                                    <i class="bi" th:classappend="${d.signum() >= 0} ? 'bi-arrow-up-right' : 'bi-arrow-down-right'"></i>
+                                    <span th:text="${(d.signum() > 0 ? '+' : '') + #numbers.formatDecimal(d, 1, 'POINT', 1, 'COMMA')} + '%'">+0%</span>
+                                </span>
+                                so với kỳ trước
+                            </th:block>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+            <div class="col-sm-6 col-xl-3">
+                <div class="stat-tile">
+                    <div class="stat-label">Lợi nhuận</div>
+                    <div class="stat-value" th:classappend="${thongKe.kyNay.loiNhuan().signum() < 0} ? 'delta-bad'"
+                         th:text="${#numbers.formatDecimal(thongKe.kyNay.loiNhuan(), 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</div>
+                    <div class="stat-sub" th:with="d=${thongKe.chenhLechLoiNhuan()}">
+                        <th:block th:if="${thongKe.kyTruocCoDuLieu()}">
+                            <span th:classappend="${d.signum() >= 0} ? 'delta-good' : 'delta-bad'">
+                                <i class="bi" th:classappend="${d.signum() >= 0} ? 'bi-arrow-up-right' : 'bi-arrow-down-right'"></i>
+                                <span th:text="${(d.signum() > 0 ? '+' : '') + #numbers.formatDecimal(d, 1, 'POINT', 0, 'COMMA')} + ' đ'">+0 đ</span>
+                            </span>
+                            so với kỳ trước
+                        </th:block>
+                        <span th:unless="${thongKe.kyTruocCoDuLieu()}">Kỳ trước chưa có dữ liệu</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div th:unless="${thongKe.coDuLieu()}" class="chart-card text-center text-muted py-5">
+            <i class="bi bi-bar-chart fs-1 d-block mb-2"></i>
+            Chưa có hóa đơn hay khoản chi nào trong khoảng thời gian này.
+        </div>
+
+        <th:block th:if="${thongKe.coDuLieu()}">
+            <div class="chart-card mb-3">
+                <div class="chart-title">Thu và chi theo ngày</div>
+                <div class="chart-subtitle">
+                    <span class="me-3"><span class="legend-swatch" style="background: var(--series-revenue);"></span>Doanh thu</span>
+                    <span><span class="legend-swatch" style="background: var(--series-expense);"></span>Chi (chi tiêu + nhập hàng)</span>
+                </div>
+                <div class="chart-box"><canvas id="dailyChart" aria-label="Biểu đồ thu và chi theo ngày" role="img"></canvas></div>
+                <details>
+                    <summary>Xem bảng số liệu theo ngày</summary>
+                    <div class="table-responsive mt-2" style="max-height: 320px;">
+                        <table class="table table-sm table-hover table-numbers mb-0">
+                            <thead class="table-light sticky-top">
+                            <tr>
+                                <th>Ngày</th>
+                                <th class="text-end">Số hóa đơn</th>
+                                <th class="text-end">Doanh thu</th>
+                                <th class="text-end">Chi</th>
+                                <th class="text-end">Chênh lệch</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="n : ${thongKe.theoNgay}">
+                                <td th:text="${#temporals.format(n.ngay, 'dd/MM/yyyy')}">01/12/2026</td>
+                                <td class="text-end" th:text="${n.soHoaDon}">0</td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(n.doanhThu, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                <td class="text-end" th:text="${#numbers.formatDecimal(n.chi, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                <td class="text-end" th:classappend="${n.doanhThu.subtract(n.chi).signum() < 0} ? 'text-danger'"
+                                    th:text="${#numbers.formatDecimal(n.doanhThu.subtract(n.chi), 1, 'POINT', 0, 'COMMA')}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </details>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <div class="chart-title">Món bán chạy</div>
+                        <div class="chart-subtitle">Top 10 theo số lượng bán (hóa đơn đã thanh toán)</div>
+                        <div th:if="${#lists.isEmpty(thongKe.monBanChay)}" class="text-muted small py-4 text-center">Chưa bán món nào trong khoảng này.</div>
+                        <th:block th:unless="${#lists.isEmpty(thongKe.monBanChay)}">
+                            <div class="chart-box"><canvas id="topItemsChart" aria-label="Biểu đồ món bán chạy" role="img"></canvas></div>
+                            <details>
+                                <summary>Xem bảng số liệu món bán chạy</summary>
+                                <table class="table table-sm table-hover table-numbers mt-2 mb-0">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th class="text-center">STT</th>
+                                        <th>Món</th>
+                                        <th class="text-end">Số lượng</th>
+                                        <th class="text-end">Thành tiền (trước KM)</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="m, stat : ${thongKe.monBanChay}">
+                                        <td class="text-center" th:text="${stat.count}">1</td>
+                                        <td th:text="${m.tenMon}">Bạc xỉu</td>
+                                        <td class="text-end" th:text="${m.soLuong}">0</td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(m.doanhThu, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </details>
+                        </th:block>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="chart-card">
+                        <div class="chart-title">Doanh thu theo khung giờ</div>
+                        <div class="chart-subtitle">Cộng dồn cả khoảng thời gian, theo giờ lập hóa đơn</div>
+                        <div th:if="${#lists.isEmpty(thongKe.theoGio)}" class="text-muted small py-4 text-center">Chưa có hóa đơn đã thanh toán trong khoảng này.</div>
+                        <th:block th:unless="${#lists.isEmpty(thongKe.theoGio)}">
+                            <div class="chart-box"><canvas id="hourlyChart" aria-label="Biểu đồ doanh thu theo khung giờ" role="img"></canvas></div>
+                            <details>
+                                <summary>Xem bảng số liệu theo giờ</summary>
+                                <table class="table table-sm table-hover table-numbers mt-2 mb-0">
+                                    <thead class="table-light">
+                                    <tr>
+                                        <th>Khung giờ</th>
+                                        <th class="text-end">Số hóa đơn</th>
+                                        <th class="text-end">Doanh thu</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="g : ${thongKe.theoGio}">
+                                        <td th:text="${g.gio} + 'h - ' + ${g.gio + 1} + 'h'">8h - 9h</td>
+                                        <td class="text-end" th:text="${g.soHoaDon}">0</td>
+                                        <td class="text-end" th:text="${#numbers.formatDecimal(g.doanhThu, 1, 'POINT', 0, 'COMMA')}">0</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </details>
+                        </th:block>
+                    </div>
+                </div>
+            </div>
+        </th:block>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.6/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        (function () {
+            const chartData = /*[[${chartData}]]*/ {};
+            const rootStyle = getComputedStyle(document.querySelector('.stats-root'));
+            const cssVar = function (name) {
+                return rootStyle.getPropertyValue(name).trim();
+            };
+            const colors = {
+                revenue: cssVar('--series-revenue'),
+                expense: cssVar('--series-expense'),
+                text: cssVar('--text-secondary'),
+                textPrimary: cssVar('--text-primary'),
+                grid: cssVar('--gridline'),
+                baseline: cssVar('--baseline')
+            };
+            const moneyFormat = new Intl.NumberFormat('vi-VN');
+            const compactFormat = new Intl.NumberFormat('vi-VN', {notation: 'compact', maximumFractionDigits: 1});
+            const toNumbers = function (values) {
+                return (values || []).map(Number);
+            };
+
+            Chart.defaults.font.family = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+            Chart.defaults.color = colors.text;
+
+            const barStyle = {
+                maxBarThickness: 24,
+                borderRadius: {topLeft: 4, topRight: 4, bottomLeft: 0, bottomRight: 0},
+                borderSkipped: 'start'
+            };
+
+            function valueAxis(isHorizontal) {
+                return {
+                    beginAtZero: true,
+                    grid: {color: colors.grid, lineWidth: 1, drawTicks: false},
+                    border: {display: false},
+                    ticks: {
+                        padding: 6,
+                        callback: function (value) {
+                            return Math.abs(value) >= 10000 ? compactFormat.format(value) : moneyFormat.format(value);
+                        }
+                    },
+                    position: isHorizontal ? 'bottom' : 'left'
+                };
+            }
+
+            function categoryAxis() {
+                return {
+                    grid: {display: false},
+                    border: {color: colors.baseline},
+                    ticks: {autoSkip: true, maxRotation: 0}
+                };
+            }
+
+            const tooltipStyle = {
+                backgroundColor: '#ffffff',
+                titleColor: colors.text,
+                bodyColor: colors.textPrimary,
+                borderColor: 'rgba(11, 11, 11, 0.12)',
+                borderWidth: 1,
+                padding: 10,
+                boxWidth: 12,
+                boxHeight: 2,
+                usePointStyle: false
+            };
+
+            const dailyCanvas = document.getElementById('dailyChart');
+            if (dailyCanvas) {
+                new Chart(dailyCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.dayLabels,
+                        datasets: [
+                            Object.assign({label: 'Doanh thu', data: toNumbers(chartData.revenueByDay), backgroundColor: colors.revenue}, barStyle),
+                            Object.assign({label: 'Chi', data: toNumbers(chartData.expenseByDay), backgroundColor: colors.expense}, barStyle)
+                        ]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        interaction: {mode: 'index', intersect: false},
+                        datasets: {bar: {categoryPercentage: 0.7, barPercentage: 0.9}},
+                        scales: {x: categoryAxis(), y: valueAxis(false)},
+                        plugins: {
+                            legend: {display: false},
+                            tooltip: Object.assign({}, tooltipStyle, {
+                                callbacks: {
+                                    label: function (context) {
+                                        return moneyFormat.format(context.parsed.y) + ' đ  ' + context.dataset.label;
+                                    },
+                                    afterBody: function (items) {
+                                        const index = items[0].dataIndex;
+                                        const net = chartData.revenueByDay[index] - chartData.expenseByDay[index];
+                                        return ['Hóa đơn: ' + chartData.invoiceCountByDay[index], 'Chênh lệch: ' + moneyFormat.format(net) + ' đ'];
+                                    }
+                                }
+                            })
+                        }
+                    }
+                });
+            }
+
+            const valueAtBarEnd = {
+                id: 'valueAtBarEnd',
+                afterDatasetsDraw: function (chart) {
+                    const context = chart.ctx;
+                    const meta = chart.getDatasetMeta(0);
+                    context.save();
+                    context.fillStyle = colors.textPrimary;
+                    context.font = '600 12px ' + Chart.defaults.font.family;
+                    context.textBaseline = 'middle';
+                    meta.data.forEach(function (bar, index) {
+                        context.fillText(String(chart.data.datasets[0].data[index]), bar.x + 6, bar.y);
+                    });
+                    context.restore();
+                }
+            };
+
+            const topItemsCanvas = document.getElementById('topItemsChart');
+            if (topItemsCanvas) {
+                new Chart(topItemsCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.topItemNames,
+                        datasets: [{
+                            label: 'Số lượng',
+                            data: toNumbers(chartData.topItemQuantities),
+                            backgroundColor: colors.revenue,
+                            maxBarThickness: 24,
+                            borderRadius: {topRight: 4, bottomRight: 4, topLeft: 0, bottomLeft: 0},
+                            borderSkipped: 'start'
+                        }]
+                    },
+                    options: {
+                        indexAxis: 'y',
+                        maintainAspectRatio: false,
+                        layout: {padding: {right: 32}},
+                        scales: {
+                            x: Object.assign(valueAxis(true), {ticks: {precision: 0}}),
+                            y: {grid: {display: false}, border: {color: colors.baseline}}
+                        },
+                        plugins: {
+                            legend: {display: false},
+                            tooltip: Object.assign({}, tooltipStyle, {
+                                callbacks: {
+                                    label: function (context) {
+                                        return context.parsed.x + ' phần đã bán';
+                                    },
+                                    afterLabel: function (context) {
+                                        return 'Thành tiền: ' + moneyFormat.format(chartData.topItemRevenue[context.dataIndex]) + ' đ';
+                                    }
+                                }
+                            })
+                        }
+                    },
+                    plugins: [valueAtBarEnd]
+                });
+            }
+
+            const hourlyCanvas = document.getElementById('hourlyChart');
+            if (hourlyCanvas) {
+                new Chart(hourlyCanvas, {
+                    type: 'bar',
+                    data: {
+                        labels: chartData.hourLabels,
+                        datasets: [Object.assign({label: 'Doanh thu', data: toNumbers(chartData.revenueByHour), backgroundColor: colors.revenue}, barStyle)]
+                    },
+                    options: {
+                        maintainAspectRatio: false,
+                        scales: {x: categoryAxis(), y: valueAxis(false)},
+                        plugins: {
+                            legend: {display: false},
+                            tooltip: Object.assign({}, tooltipStyle, {
+                                callbacks: {
+                                    title: function (items) {
+                                        const hour = parseInt(items[0].label, 10);
+                                        return hour + 'h - ' + (hour + 1) + 'h';
+                                    },
+                                    label: function (context) {
+                                        return moneyFormat.format(context.parsed.y) + ' đ';
+                                    },
+                                    afterLabel: function (context) {
+                                        return chartData.invoiceCountByHour[context.dataIndex] + ' hóa đơn';
+                                    }
+                                }
+                            })
+                        }
+                    }
+                });
+            }
+        })();
+    </script>
+</th:block>
+</body>
+</html>

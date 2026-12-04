@@ -62,4 +62,12 @@ public interface HoaDonRepository extends JpaRepository<HoaDon, String> {
     long countByTrangThaiTrongKhoang(@Param("trangThai") String trangThai,
                                      @Param("tu") LocalDateTime tu,
                                      @Param("den") LocalDateTime den);
+
+    @Query("""
+            select h.ngayGio, h.tongGiaTien from HoaDon h
+            where h.trangThai = :trangThai and h.ngayGio >= :tu and h.ngayGio < :den
+            """)
+    List<Object[]> findNgayGioVaTongTien(@Param("trangThai") String trangThai,
+                                         @Param("tu") LocalDateTime tu,
+                                         @Param("den") LocalDateTime den);
 }

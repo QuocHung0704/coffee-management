@@ -45,6 +45,12 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 11. **Gộp bàn**: chỉ vào bàn `Có khách`. Toàn bộ món của A cộng vào hóa đơn B; hóa đơn A `Đã hủy` (TongGiaTien = 0), A về `Trống`.
 12. Màn `/ban-hang` dùng chung cho cả 2 quyền; Quản lý thấy thêm nút Thêm/Sửa/Xóa bàn (`/admin/ban/**`).
 
+## Thống kê (`/admin/thong-ke`)
+- Chọn khoảng ngày (mặc định 30 ngày qua, tối đa 366 ngày); so sánh với cùng số ngày liền trước.
+- Doanh thu = Σ `HOADON.TongGiaTien` (đã trừ KM) của hóa đơn `Đã thanh toán`, theo `NgayGio`. Hóa đơn `Chưa thanh toán`/`Đã hủy` không tính.
+- Tổng chi = Σ `CHITIEU.SoTien` (theo `NgayChi`) + Σ `DONNHAP.TongTien` (theo `NgayNhap`). Lợi nhuận = Doanh thu − Tổng chi.
+- Món bán chạy: top 10 theo Σ `CHITIETHOADON.SoLuong` của hóa đơn đã thanh toán; thành tiền theo `ThanhTien` (trước KM).
+
 ## Kho
 - Đơn nhập: `HANGHOA.SoLuongTon += SoLuong`. Đơn xuất: `SoLuongTon -= SoLuong`, không cho âm.
 - Sửa/xóa đơn nhập/xuất phải hoàn tác số lượng tồn tương ứng (trong cùng transaction).
