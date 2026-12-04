@@ -6,7 +6,7 @@
 | `Admin` | Quản lý (`ROLE_ADMIN`) | Tất cả, gồm mọi URL `/admin/**` |
 | còn lại (`NhanVien`, `Bep` cũ...) | Nhân viên (`ROLE_NHANVIEN`) | Bán hàng `/ban-hang/**`, xem hóa đơn `/hoa-don/**`, dashboard |
 
-Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính, kho, thiết bị, nhân viên, chức vụ, tài khoản, khuyến mãi, chi tiêu, thống kê, cài đặt in.
+Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính, kho, thiết bị, nhân viên, chức vụ, tài khoản, khuyến mãi, chi tiêu, thống kê, cài đặt in (hộp thoại trong Bán hàng).
 
 ## Giá trị trạng thái (dùng hằng số trong `constant/`)
 | Cột | Giá trị |
@@ -37,13 +37,24 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
    - `giam` không vượt quá `tamTinh`; `TongGiaTien = tamTinh − giam` (làm tròn 0 chữ số thập phân)
    - Kiểm chứng với dữ liệu mẫu HD01: (250.000 + 165.000) × 85% = 352.750 ✔
 5. **Thanh toán**: hóa đơn phải có ≥ 1 món → `Đã thanh toán`, `NgayGio` = giờ thanh toán (hóa đơn mở dùng NgayGio là giờ mở bàn; đã thanh toán thì là giờ thu tiền → doanh thu tính theo ngày thu tiền); bàn về `Trống` nếu không còn hóa đơn mở nào khác. Danh sách `/hoa-don` sắp xếp `NgayGio` giảm dần nên hóa đơn vừa thanh toán nằm đầu.
-6. **Hủy bàn**: hóa đơn `Chưa thanh toán` của bàn → `Đã hủy`; bàn về `Trống`.
+6. **Hủy bàn**: chỉ cho phiên phục vụ hôm nay chưa gọi món → hóa đơn `Đã hủy`. Bàn đã gọi món thì không hủy được. **Hủy lượt đặt**: từng lượt có nút hủy riêng trong thẻ thông tin bàn (theo mã hóa đơn của lượt đặt).
 7. Hóa đơn `Đã thanh toán`/`Đã hủy` không được sửa.
-8. **Đặt bàn**: chỉ bàn `Trống`. Tạo HOADON `Chưa thanh toán` chưa có món + CHITIETDATBAN (tên, SĐT khách, `NgayGioDatBan` = giờ khách đến) → BAN = `Đã đặt`. Khách đến, gọi món đầu tiên → `Có khách`.
-9. **Chuyển bàn**: chỉ sang bàn `Trống`. Dòng CHITIETDATBAN được xóa và tạo lại với bàn mới (MaBan nằm trong PK); bàn mới nhận trạng thái bàn cũ, bàn cũ về `Trống`.
-10. **Tách bàn**: chọn món + số lượng chuyển từ bàn A sang bàn B (`Trống` → mở hóa đơn mới; `Có khách` → cộng vào hóa đơn của B; không tách sang bàn `Đã đặt`). Giữ nguyên giá snapshot. Nếu A hết món → hóa đơn A `Đã hủy`, A về `Trống`.
-11. **Gộp bàn**: chỉ vào bàn `Có khách`. Toàn bộ món của A cộng vào hóa đơn B; hóa đơn A `Đã hủy` (TongGiaTien = 0), A về `Trống`.
+8. **Đặt bàn theo ngày**: tạo HOADON `Chưa thanh toán` chưa có món + CHITIETDATBAN (tên, SĐT khách, `NgayGioDatBan` = giờ khách đến). Một bàn nhận **nhiều lượt đặt trong cùng ngày**, hệ thống không kiểm tra trùng hay khoảng cách giờ (quản lý tự quyết khi nhận đặt); chỉ bắt giờ đến phải sau hiện tại. Đặt bàn không đổi `BAN.TrangThai`.
+   - **Lượt đặt** = hóa đơn mở chưa có món và có tên khách. **Phiên phục vụ** = hóa đơn mở còn lại (đã có món, hoặc khách vãng lai).
+   - Trạng thái hiển thị ở `/ban-hang?ngay=yyyy-MM-dd` (mặc định hôm nay) được tính, không đọc từ cột: hôm nay có phiên phục vụ → `Có khách`; có lượt đặt ngày đó → `Đã đặt`; còn lại `Trống`. Ô bàn hiện giờ đặt sớm nhất và số lượt còn lại (vd `Đặt 10:00 (+2)`).
+   - **Giữ bàn** (`QuyDinhDatBan.SO_GIO_GIU_BAN` = 2 giờ): từ 2 giờ trước giờ đến, bàn chưa có phiên phục vụ thì gọi món sẽ ghi vào hóa đơn của lượt đặt sớm nhất đang trong khung giữ (khách đặt đã đến); ngoài khung giữ gọi món = khách vãng lai, mở hóa đơn mới, các lượt đặt vẫn giữ.
+   - Ngày khác hôm nay chỉ xem, đặt, chuyển hoặc hủy lượt đặt; gọi món/thanh toán/tách/gộp chỉ làm ở hôm nay. Ngày quá khứ không đặt mới (lượt đặt khách không đến vẫn hiện để hủy).
+   - `BAN.TrangThai` chỉ còn phản ánh hiện tại: `Có khách` khi có phiên phục vụ, ngược lại `Trống` (dashboard đếm bàn có khách theo cột này).
+9. **Chuyển bàn**: hôm nay có phiên phục vụ → chuyển hóa đơn sang bàn không có khách và không đang giữ cho khách đặt; còn lại → chọn một lượt đặt của ngày đang xem và chuyển sang bàn bất kỳ (không kiểm tra trùng). Dòng CHITIETDATBAN được xóa và tạo lại với bàn mới (MaBan nằm trong PK).
+10. **Tách bàn**: chọn món + số lượng chuyển từ bàn A sang bàn B (B có phiên phục vụ → cộng vào; B trống → mở hóa đơn mới; B đang giữ cho khách đặt → chặn). Giữ nguyên giá snapshot. Nếu A hết món → hóa đơn A `Đã hủy`.
+11. **Gộp bàn**: chỉ vào bàn đang có phiên phục vụ. Toàn bộ món của A cộng vào hóa đơn B; hóa đơn A `Đã hủy` (TongGiaTien = 0).
 12. Màn `/ban-hang` dùng chung cho cả 2 quyền; Quản lý thấy thêm nút Thêm/Sửa/Xóa bàn (`/admin/ban/**`).
+
+## Cài đặt in ấn
+- Một bản ghi CAIDATINAN dùng chung (lấy dòng có `MaCaiDat` nhỏ nhất; chưa có thì mặc định K80 · "Máy in mặc định" · 3, lưu lần đầu sinh mã `CD`).
+- Chỉ sửa qua nút "Cài đặt In ấn..." ở màn Bán hàng (không có mục menu riêng), chỉ Quản lý; lưu bằng POST `/admin/cai-dat-in/save`.
+- Khổ giấy: `A4`, `A5`, `K80`, `K58` (hằng `KhoGiay`) → quyết định `@page size` và bề rộng hóa đơn. Máy in: tên tự do ≤ 100 ký tự (chỉ hiển thị; trình duyệt vẫn chọn máy in thật). Giới hạn in 1–99.
+- Mỗi lần mở trang in (`/ban-hang/hoa-don/{ma}/in`, kể cả nút "In lại") tăng `HOADON.SoLanIn`. Đạt `GioiHanIn` thì chặn in và báo lỗi; Quản lý tăng giới hạn để in thêm.
 
 ## Thống kê (`/admin/thong-ke`)
 - Chọn khoảng ngày (mặc định 30 ngày qua, tối đa 366 ngày); so sánh với cùng số ngày liền trước.
@@ -70,7 +81,8 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 - **Công thức món** (`/admin/thuc-don/{ma}/cong-thuc`): mỗi nguyên liệu (HANGHOA) chỉ xuất hiện 1 lần trong công thức của 1 món; khối lượng > 0 và ≤ 100.000; đơn vị tính nhập tự do (gram, ml…), không bắt buộc trùng đơn vị của hàng hóa. Sửa dòng thì không đổi được nguyên liệu (xóa rồi thêm lại).
 - **Khuyến mãi**: mã tự sinh `KM`. `Phần trăm` ≤ 100; ngày kết thúc ≥ ngày bắt đầu; ngày để trống = không giới hạn. KM đã dùng trong hóa đơn không xóa được → chuyển `Ngừng áp dụng`.
 - **Hóa đơn đã thanh toán** hiển thị/in theo `TongGiaTien` đã lưu (giảm giá = tạm tính − TongGiaTien), nên sửa khuyến mãi sau này không làm đổi số liệu cũ.
-- **Xóa bàn**: chỉ chặn khi bàn `Có khách`/`Đã đặt` hoặc còn hóa đơn `Chưa thanh toán`. Ngược lại xóa các dòng CHITIETDATBAN của bàn rồi xóa BAN; HOADON/CHITIETHOADON giữ nguyên nên doanh thu không đổi.
+- **Hủy bàn / Xóa bàn**: bàn đã gọi món (hóa đơn `Chưa thanh toán` có CHITIETHOADON) thì không hủy, không xóa được; phải thanh toán hoặc bỏ hết món trước.
+- **Xóa bàn**: chặn khi bàn đã gọi món, đang có khách vãng lai, hoặc còn lượt đặt từ hôm nay trở đi. Lượt đặt ngày đã qua (khách không đến) được chuyển `Đã hủy`. Sau đó xóa các dòng CHITIETDATBAN của bàn rồi xóa BAN; HOADON/CHITIETHOADON giữ nguyên nên doanh thu không đổi.
 
 ## Mã tự sinh
-`CodeGenerator.generate(prefix)` → `prefix + yyMMddHHmmss + 2 số`. Prefix: `HD`, `DN`, `DX`, `CT`, `TD`, `HH`, `DVT`, `CV`, `TK`, `NV`, `KM`, `TB`.
+`CodeGenerator.generate(prefix)` → `prefix + yyMMddHHmmss + 2 số`. Prefix: `HD`, `DN`, `DX`, `CT`, `TD`, `HH`, `DVT`, `CV`, `TK`, `NV`, `KM`, `TB`, `CD`.

@@ -13,7 +13,9 @@
               ma=${banChon != null} ? ${banChon.ban.maBan} : '',
               coHoaDon=${banChon != null and banChon.coHoaDon()},
               coMon=${banChon != null and banChon.coMon()},
-              ttChon=${banChon != null} ? ${banChon.ban.trangThai} : ''">
+              coDat=${banChon != null and banChon.coDat()},
+              ttChon=${banChon != null} ? ${banChon.trangThai} : '',
+              ngayStr=${#temporals.format(ngay, 'yyyy-MM-dd')}">
 
     <div class="alert alert-info d-flex align-items-center gap-2 no-print" th:if="${hoaDonVuaThanhToan != null}">
         <i class="bi bi-printer"></i>
@@ -26,11 +28,27 @@
         <legend>Quản lý bán hàng</legend>
 
         <form th:action="@{/ban-hang}" method="get" class="row g-2 align-items-end mb-3">
-            <div class="col-md-6">
+            <div class="col-md-auto">
+                <div class="input-group">
+                    <a class="btn btn-outline-secondary" title="Ngày trước"
+                       th:href="@{/ban-hang(keyword=${keyword}, trangThai=${trangThai}, ngay=${#temporals.format(ngayTruoc, 'yyyy-MM-dd')})}">
+                        <i class="bi bi-chevron-left"></i>
+                    </a>
+                    <input type="date" name="ngay" class="form-control" th:value="${ngayStr}"
+                           onchange="this.form.submit()" title="Chọn ngày xem bàn">
+                    <a class="btn btn-outline-secondary" title="Ngày sau"
+                       th:href="@{/ban-hang(keyword=${keyword}, trangThai=${trangThai}, ngay=${#temporals.format(ngaySau, 'yyyy-MM-dd')})}">
+                        <i class="bi bi-chevron-right"></i>
+                    </a>
+                    <a class="btn btn-outline-primary" th:unless="${laHomNay}"
+                       th:href="@{/ban-hang(keyword=${keyword}, trangThai=${trangThai})}">Hôm nay</a>
+                </div>
+            </div>
+            <div class="col-md">
                 <input type="text" name="keyword" th:value="${keyword}" class="form-control"
                        placeholder="Tìm theo mã hoặc tên bàn">
             </div>
-            <div class="col-md-4">
+            <div class="col-md-3">
                 <select name="trangThai" class="form-select">
                     <option value="">Tất cả trạng thái</option>
                     <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}"
@@ -51,16 +69,22 @@
                     <span><span class="legend-dot table-tile-empty"></span>Trống</span>
                     <span><span class="legend-dot table-tile-busy"></span>Có khách</span>
                     <span><span class="legend-dot table-tile-booked"></span>Đã đặt</span>
-                    <span class="text-muted ms-auto" th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' bàn'">Tổng: 0 bàn</span>
+                    <span class="fw-semibold ms-auto">
+                        <i class="bi bi-calendar3 me-1"></i><span th:text="${#temporals.format(ngay, 'dd/MM/yyyy')}">01/01/2026</span>
+                        <span class="badge text-bg-primary ms-1" th:if="${laHomNay}">Hôm nay</span>
+                    </span>
+                    <span class="text-muted" th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' bàn'">Tổng: 0 bàn</span>
                 </div>
 
                 <div class="table-grid" th:unless="${#lists.isEmpty(danhSach)}">
-                    <a class="table-tile text-decoration-none" th:each="b : ${danhSach}"
-                       th:href="@{/ban-hang(keyword=${keyword}, trangThai=${trangThai}, ban=${b.maBan})}"
-                       th:classappend="|${b.trangThai == coKhach ? 'table-tile-busy' : (b.trangThai == daDat ? 'table-tile-booked' : 'table-tile-empty')} ${b.maBan == ma ? 'selected' : ''}|">
-                        <span class="table-tile-name" th:text="${b.tenBan}">Bàn 01</span>
-                        <span class="table-tile-status" th:text="'<' + ${#strings.toLowerCase(b.trangThai)} + '>'">&lt;trống&gt;</span>
-                        <span class="table-tile-code" th:text="${b.maBan}">B01</span>
+                    <a class="table-tile text-decoration-none" th:each="bt : ${danhSach}"
+                       th:href="@{/ban-hang(keyword=${keyword}, trangThai=${trangThai}, ngay=${laHomNay ? null : ngayStr}, ban=${bt.ban.maBan})}"
+                       th:classappend="|${bt.trangThai == coKhach ? 'table-tile-busy' : (bt.trangThai == daDat ? 'table-tile-booked' : 'table-tile-empty')} ${bt.ban.maBan == ma ? 'selected' : ''}|">
+                        <span class="table-tile-name" th:text="${bt.ban.tenBan}">Bàn 01</span>
+                        <span class="table-tile-status" th:text="'<' + ${#strings.toLowerCase(bt.trangThai)} + '>'">&lt;trống&gt;</span>
+                        <span class="table-tile-time" th:if="${bt.luotDatDauTien() != null}"
+                              th:text="'Đặt ' + ${#temporals.format(bt.luotDatDauTien().ngayGioDatBan, 'HH:mm')} + (${bt.soLuotDatThem() > 0} ? ' (+' + ${bt.soLuotDatThem()} + ')' : '')">Đặt 19:00</span>
+                        <span class="table-tile-code" th:text="${bt.ban.maBan}">B01</span>
                     </a>
                 </div>
                 <div class="text-center text-muted py-5 border rounded bg-white" th:if="${#lists.isEmpty(danhSach)}">
@@ -85,7 +109,42 @@
                             <span class="ms-auto small text-muted" th:text="${ma}">B01</span>
                         </div>
 
-                        <p class="text-muted mb-0" th:unless="${coHoaDon}">Bàn chưa có hóa đơn.</p>
+                        <div class="alert alert-warning small py-2" th:if="${coDat}">
+                            <div class="fw-semibold mb-1">
+                                <i class="bi bi-calendar-check me-1"></i>
+                                <span th:text="'Lượt đặt ngày ' + ${#temporals.format(ngay, 'dd/MM/yyyy')} + ' (' + ${#lists.size(banChon.dsLuotDat)} + ')'">Lượt đặt</span>
+                            </div>
+                            <div class="d-flex align-items-start gap-2 border-top border-warning-subtle pt-1 mt-1"
+                                 th:each="dat : ${banChon.dsLuotDat}">
+                                <div class="flex-grow-1">
+                                    <div>
+                                        <strong th:text="${#temporals.format(dat.ngayGioDatBan, 'HH:mm')}">19:00</strong>
+                                        · <span th:text="${dat.tenKhachHang}">Nguyễn Văn A</span>
+                                        · <span th:text="${dat.sdtKhachHang}">0901234567</span>
+                                        <span class="badge text-bg-warning ms-1"
+                                              th:if="${banChon.luotDatDangGiu != null and banChon.luotDatDangGiu.hoaDon.maHoaDon == dat.hoaDon.maHoaDon}">Đang giữ bàn</span>
+                                    </div>
+                                    <div class="text-muted" th:text="'Người nhận đặt: ' + ${dat.nhanVien.hoVaTen}">NV</div>
+                                </div>
+                                <form method="post" th:action="@{/ban-hang/{m}/huy-dat(m=${ma})}"
+                                      data-confirm-title="Hủy lượt đặt" data-confirm-button="Hủy lượt đặt"
+                                      th:data-confirm="'Hủy lượt đặt của ' + ${dat.tenKhachHang} + ' lúc ' + ${#temporals.format(dat.ngayGioDatBan, 'HH:mm dd/MM/yyyy')} + '?'">
+                                    <input type="hidden" name="maHoaDon" th:value="${dat.hoaDon.maHoaDon}">
+                                    <input type="hidden" name="ngay" th:value="${ngayStr}">
+                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Hủy lượt đặt">
+                                        <i class="bi bi-x-circle"></i>
+                                    </button>
+                                </form>
+                            </div>
+                            <div class="mt-1" th:if="${laHomNay and !coHoaDon}">
+                                <th:block th:if="${banChon.luotDatDangGiu != null}">Đang giữ bàn cho khách đặt; gọi món sẽ ghi vào hóa đơn của khách này.</th:block>
+                                <th:block th:if="${banChon.luotDatDangGiu == null and banChon.nhanKhachVangLaiDen != null}"
+                                          th:text="'Khách vãng lai vẫn ngồi được đến ' + ${#temporals.format(banChon.nhanKhachVangLaiDen, 'HH:mm')} + '.'">-</th:block>
+                            </div>
+                        </div>
+
+                        <p class="text-muted mb-0" th:unless="${coHoaDon or coDat}"
+                           th:text="${laHomNay} ? 'Bàn chưa có hóa đơn.' : 'Chưa có ai đặt bàn này ngày ' + ${#temporals.format(ngay, 'dd/MM/yyyy')} + '.'">Bàn chưa có hóa đơn.</p>
 
                         <th:block th:if="${coHoaDon}" th:with="hd=${banChon.hoaDon}">
                             <dl class="row small mb-2">
@@ -147,7 +206,7 @@
                 <i class="bi bi-eye me-1"></i>Xem bàn
             </button>
             <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#moveModal"
-                    th:disabled="${!coHoaDon}">
+                    th:disabled="${!coHoaDon and (!coDat or laQuaKhu)}">
                 <i class="bi bi-arrow-left-right me-1"></i>Chuyển bàn
             </button>
             <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#splitModal"
@@ -155,26 +214,26 @@
                 <i class="bi bi-scissors me-1"></i>Tách bàn
             </button>
             <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#mergeModal"
-                    th:disabled="${!coHoaDon or ttChon != coKhach}">
+                    th:disabled="${!coHoaDon}">
                 <i class="bi bi-intersect me-1"></i>Gộp bàn
             </button>
             <form method="post" class="d-inline-flex" th:action="${coChon} ? @{/ban-hang/{m}/huy(m=${ma})} : '#'"
                   data-confirm-title="Hủy bàn" data-confirm-button="Hủy bàn"
-                  th:data-confirm="${coChon} ? 'Hủy ' + ${banChon.ban.tenBan} + '? Hóa đơn đang mở (nếu có) sẽ chuyển sang Đã hủy và bàn về Trống.' : ''">
+                  th:data-confirm="${coHoaDon} ? 'Hủy ' + ${banChon.ban.tenBan} + '? Hóa đơn đang mở sẽ chuyển sang Đã hủy.' : ''">
                 <button type="submit" class="btn btn-light border text-danger"
-                        th:disabled="${!coChon or (ttChon == trong and !coHoaDon)}">
+                        th:disabled="${!coHoaDon or coMon}">
                     <i class="bi bi-x-circle me-1"></i>Hủy bàn
                 </button>
             </form>
             <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#bookModal"
-                    th:disabled="${!coChon or ttChon != trong or coHoaDon}">
+                    th:disabled="${!coChon or laQuaKhu}">
                 <i class="bi bi-calendar-check me-1"></i>Đặt bàn
             </button>
         </div>
 
         <div class="tile-toolbar mt-2">
-            <a class="btn btn-primary" th:classappend="${!coChon} ? 'disabled'"
-               th:href="${coChon} ? @{/ban-hang/{m}/thuc-don(m=${ma})} : '#'">
+            <a class="btn btn-primary" th:classappend="${!coChon or !laHomNay} ? 'disabled'"
+               th:href="${coChon and laHomNay} ? @{/ban-hang/{m}/thuc-don(m=${ma})} : '#'">
                 <i class="bi bi-journal-text me-1"></i>Chọn thực đơn
             </a>
             <form method="post" class="d-inline-flex" th:action="${coMon} ? @{/ban-hang/{m}/thanh-toan(m=${ma})} : '#'"
@@ -190,6 +249,9 @@
             </a>
 
             <th:block sec:authorize="hasRole('ADMIN')">
+                <button type="button" class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#printSettingsModal">
+                    <i class="bi bi-gear me-1"></i>Cài đặt In ấn...
+                </button>
                 <span class="vr mx-1"></span>
                 <a th:href="@{/admin/ban/new}" class="btn btn-light border">
                     <i class="bi bi-plus-lg me-1"></i>Thêm bàn
@@ -202,7 +264,7 @@
                       data-confirm-title="Xóa bàn" data-confirm-button="Xóa bàn"
                       th:data-confirm="${coChon} ? 'Bạn có chắc muốn xóa ' + ${banChon.ban.tenBan} + ' (' + ${ma} + ')? Lịch sử hóa đơn vẫn được giữ lại.' : ''">
                     <button type="submit" class="btn btn-light border text-danger"
-                            th:disabled="${!coChon or ttChon != trong or coHoaDon}">
+                            th:disabled="${!coChon or coHoaDon or (coDat and !laQuaKhu)}">
                         <i class="bi bi-trash me-1"></i>Xóa bàn
                     </button>
                 </form>
@@ -219,7 +281,25 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                        <p class="text-muted mb-0" th:unless="${coHoaDon}">Bàn đang trống, chưa có hóa đơn.</p>
+                        <table class="table table-sm small mb-3" th:if="${coDat}">
+                            <thead class="table-warning">
+                            <tr>
+                                <th>Giờ đến</th>
+                                <th>Khách</th>
+                                <th>SĐT</th>
+                                <th>Người nhận đặt</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="dat : ${banChon.dsLuotDat}">
+                                <td th:text="${#temporals.format(dat.ngayGioDatBan, 'HH:mm dd/MM/yyyy')}">19:00</td>
+                                <td th:text="${dat.tenKhachHang}">-</td>
+                                <td th:text="${dat.sdtKhachHang}">-</td>
+                                <td th:text="${dat.nhanVien.hoVaTen}">-</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <p class="text-muted mb-0" th:unless="${coHoaDon or coDat}">Bàn đang trống, chưa có hóa đơn.</p>
                         <th:block th:if="${coHoaDon}" th:with="hd=${banChon.hoaDon}">
                             <div class="row small mb-3">
                                 <div class="col-sm-6">
@@ -230,8 +310,6 @@
                                 <div class="col-sm-6" th:if="${hd.datBan != null}">
                                     <div><strong>Khách:</strong> <span th:text="${hd.datBan.tenKhachHang} ?: 'Khách lẻ'">Khách lẻ</span></div>
                                     <div th:if="${hd.datBan.sdtKhachHang != null}"><strong>SĐT:</strong> <span th:text="${hd.datBan.sdtKhachHang}">-</span></div>
-                                    <div th:if="${ttChon == daDat}"><strong>Giờ đến:</strong>
-                                        <span th:text="${#temporals.format(hd.datBan.ngayGioDatBan, 'dd/MM/yyyy HH:mm')}">-</span></div>
                                     <div><strong>Nhân viên:</strong> <span th:text="${hd.datBan.nhanVien.hoVaTen}">-</span></div>
                                 </div>
                             </div>
@@ -281,18 +359,33 @@
         <div class="modal fade" id="moveModal" tabindex="-1">
             <div class="modal-dialog">
                 <form class="modal-content" method="post" th:action="@{/ban-hang/{m}/chuyen(m=${ma})}">
+                    <input type="hidden" name="ngay" th:value="${ngayStr}">
                     <div class="modal-header">
                         <h5 class="modal-title" th:text="'Chuyển ' + ${banChon.ban.tenBan}">Chuyển bàn</h5>
                         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                     </div>
                     <div class="modal-body">
-                        <p class="small text-muted">Toàn bộ hóa đơn và thông tin khách sẽ chuyển sang bàn trống được chọn.</p>
-                        <label for="moveTarget" class="form-label">Chuyển đến bàn</label>
-                        <select id="moveTarget" name="maBanDich" class="form-select" required>
-                            <option value="">-- Chọn bàn trống --</option>
-                            <option th:each="b : ${banTrong}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 02</option>
-                        </select>
-                        <div class="form-text text-danger" th:if="${#lists.isEmpty(banTrong)}">Không còn bàn trống.</div>
+                        <th:block th:if="${coHoaDon}">
+                            <p class="small text-muted">Toàn bộ hóa đơn và thông tin khách sẽ chuyển sang bàn trống được chọn.</p>
+                            <label for="moveTarget" class="form-label">Chuyển đến bàn</label>
+                            <select id="moveTarget" name="maBanDich" class="form-select" required>
+                                <option value="">-- Chọn bàn trống --</option>
+                                <option th:each="b : ${banTrong}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 02</option>
+                            </select>
+                            <div class="form-text text-danger" th:if="${#lists.isEmpty(banTrong)}">Không còn bàn trống.</div>
+                        </th:block>
+                        <th:block th:unless="${coHoaDon}">
+                            <label for="moveBooking" class="form-label">Lượt đặt cần chuyển</label>
+                            <select id="moveBooking" name="maHoaDonDat" class="form-select mb-3" required>
+                                <option th:each="dat : ${banChon.dsLuotDat}" th:value="${dat.hoaDon.maHoaDon}"
+                                        th:text="${#temporals.format(dat.ngayGioDatBan, 'HH:mm')} + ' · ' + ${dat.tenKhachHang}">19:00 · Khách</option>
+                            </select>
+                            <label for="moveBookingTarget" class="form-label">Chuyển đến bàn</label>
+                            <select id="moveBookingTarget" name="maBanDich" class="form-select" required>
+                                <option value="">-- Chọn bàn --</option>
+                                <option th:each="b : ${banKhac}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 02</option>
+                            </select>
+                        </th:block>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
@@ -393,6 +486,9 @@
                         <div class="mb-1">
                             <label for="gioDen" class="form-label">Giờ khách đến (*)</label>
                             <input type="datetime-local" class="form-control" th:field="*{gioDen}" required>
+                            <div class="form-text" th:text="'Bàn được giữ cho khách từ ' + ${soGioGiuBan} + ' giờ trước giờ đến.'">Bàn được giữ cho khách từ 2 giờ trước giờ đến.</div>
+                            <div class="form-text text-warning-emphasis" th:if="${coDat}"
+                                 th:text="'Ngày ' + ${#temporals.format(ngay, 'dd/MM/yyyy')} + ' bàn đã có ' + ${#lists.size(banChon.dsLuotDat)} + ' lượt đặt, quản lý tự cân nhắc giờ trước khi nhận thêm.'">-</div>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -403,10 +499,56 @@
             </div>
         </div>
     </th:block>
+
+    <div class="modal fade" id="printSettingsModal" tabindex="-1" sec:authorize="hasRole('ADMIN')"
+         th:data-auto-open="${moCaiDatIn}">
+        <div class="modal-dialog">
+            <form class="modal-content" method="post" th:action="@{/admin/cai-dat-in/save}" th:object="${caiDatInForm}">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="bi bi-printer me-2"></i>Cài đặt in ấn hóa đơn</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="khoGiay" class="form-label">Khổ giấy (*)</label>
+                        <select class="form-select" th:field="*{khoGiay}" required>
+                            <option th:each="k : ${dsKhoGiay}" th:value="${k}" th:text="${k}">K80</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="mayIn" class="form-label">Máy in (*)</label>
+                        <input type="text" class="form-control" th:field="*{mayIn}" maxlength="100"
+                               list="printerOptions" required>
+                        <datalist id="printerOptions">
+                            <option value="Máy in mặc định"></option>
+                            <option value="Canon XL22"></option>
+                            <option value="Xprinter XP-80C"></option>
+                            <option value="Epson TM-T82"></option>
+                        </datalist>
+                    </div>
+                    <div class="mb-1">
+                        <label for="gioiHanIn" class="form-label">Giới hạn in (*)</label>
+                        <input type="number" class="form-control" th:field="*{gioiHanIn}" min="1" max="99" required>
+                        <div class="form-text">Số lần in tối đa cho mỗi hóa đơn.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
+                    <button type="submit" class="btn btn-primary">Lưu</button>
+                </div>
+            </form>
+        </div>
+    </div>
 </div>
 
 <th:block layout:fragment="scripts">
     <script>
+        const printSettingsModal = document.getElementById('printSettingsModal');
+
+        if (printSettingsModal && printSettingsModal.dataset.autoOpen === 'true') {
+            bootstrap.Modal.getOrCreateInstance(printSettingsModal).show();
+        }
+
         const splitForm = document.getElementById('splitForm');
 
         if (splitForm) {

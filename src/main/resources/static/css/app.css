@@ -157,6 +157,11 @@ body {
     font-weight: 500;
 }
 
+.table-tile-time {
+    font-size: .72rem;
+    font-weight: 600;
+}
+
 .table-tile-code {
     font-size: .7rem;
     font-weight: 400;
@@ -214,6 +219,22 @@ body {
     max-width: 100%;
     padding: 0 4mm;
     font-family: "Courier New", monospace;
+}
+
+.receipt-k58 {
+    width: 58mm;
+    padding: 0 2mm;
+    font-size: .8rem;
+}
+
+.receipt-a5 {
+    width: 148mm;
+    padding: 0 10mm;
+}
+
+.receipt-a4 {
+    width: 210mm;
+    padding: 0 15mm;
 }
 
 .receipt-table th,
