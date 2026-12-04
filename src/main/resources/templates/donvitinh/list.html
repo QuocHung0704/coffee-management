@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Đơn vị tính</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/hang-hoa}">Hàng hóa</a></li>
+            <li class="breadcrumb-item active">Đơn vị tính</li>
+        </ol>
+    </nav>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <fieldset class="section-box h-100">
+                <legend>Danh sách đơn vị tính</legend>
+                <div class="card border-0 shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th class="text-center" style="width: 70px;">STT</th>
+                                <th>Tên đơn vị</th>
+                                <th class="text-end">Số hàng hóa</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="dv, stat : ${danhSach}"
+                                th:classappend="${editMode and dv.maDonViTinh == form.maDonViTinh} ? 'table-warning'">
+                                <td class="text-center" th:text="${stat.count}">1</td>
+                                <td class="fw-semibold" th:text="${dv.tenDonVi}">Kg</td>
+                                <td class="text-end" th:text="${soHangHoa[dv.maDonViTinh]}">0</td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/admin/hang-hoa/don-vi-tinh(sua=${dv.maDonViTinh})}"
+                                       class="btn btn-sm btn-outline-primary" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form th:action="@{/admin/hang-hoa/don-vi-tinh/{ma}/delete(ma=${dv.maDonViTinh})}"
+                                          method="post" class="d-inline"
+                                          data-confirm-title="Xóa đơn vị tính" data-confirm-button="Xóa"
+                                          th:data-confirm="'Bạn có chắc muốn xóa đơn vị ' + ${dv.tenDonVi} + '?'">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(danhSach)}">
+                                <td colspan="4" class="text-center text-muted py-4">Chưa có đơn vị tính nào.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-white small text-muted"
+                         th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' đơn vị'">Tổng: 0 đơn vị</div>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="mb-4" th:text="${editMode} ? 'Sửa đơn vị tính' : 'Thêm đơn vị tính'">Thêm đơn vị tính</h5>
+
+                    <form id="unitForm" th:action="@{/admin/hang-hoa/don-vi-tinh/save}" th:object="${form}" method="post" novalidate>
+                        <input type="hidden" name="editMode" th:value="${editMode}">
+                        <input type="hidden" th:field="*{maDonViTinh}">
+
+                        <div class="mb-4">
+                            <label for="tenDonVi" class="form-label">Tên đơn vị (*)</label>
+                            <input type="text" id="tenDonVi" th:field="*{tenDonVi}" class="form-control"
+                                   th:classappend="${#fields.hasErrors('tenDonVi')} ? 'is-invalid'"
+                                   maxlength="50" placeholder="VD: Kg, Lít, Hộp"
+                                   data-required-message="Tên đơn vị không được để trống">
+                            <div class="invalid-feedback" th:errors="*{tenDonVi}">Tên đơn vị không được để trống</div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                                <i class="bi bi-save me-1"></i>Lưu
+                            </button>
+                            <a th:if="${editMode}" th:href="@{/admin/hang-hoa/don-vi-tinh}" class="btn btn-outline-secondary">Hủy sửa</a>
+                            <a th:href="@{/admin/hang-hoa}" class="btn btn-outline-secondary">Về hàng hóa</a>
+                        </div>
+                        <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        const unitForm = document.getElementById('unitForm');
+        const unitNameInput = document.getElementById('tenDonVi');
+
+        function validateUnitName() {
+            const isValid = unitNameInput.value.trim() !== '';
+            unitNameInput.classList.toggle('is-invalid', !isValid);
+            if (!isValid) {
+                unitNameInput.parentElement.querySelector('.invalid-feedback').textContent = unitNameInput.dataset.requiredMessage;
+            }
+            return isValid;
+        }
+
+        unitForm.addEventListener('submit', function (event) {
+            if (!validateUnitName()) {
+                event.preventDefault();
+            }
+        });
+
+        unitNameInput.addEventListener('input', function () {
+            if (unitNameInput.classList.contains('is-invalid')) {
+                validateUnitName();
+            }
+        });
+    </script>
+</th:block>
+</body>
+</html>

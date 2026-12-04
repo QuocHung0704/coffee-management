@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title th:text="${editMode} ? 'Sửa hàng hóa' : 'Thêm hàng hóa'">Thêm hàng hóa</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/hang-hoa}">Hàng hóa</a></li>
+            <li class="breadcrumb-item active" th:text="${editMode} ? 'Sửa hàng hóa' : 'Thêm hàng hóa'">Thêm hàng hóa</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm" style="max-width: 560px;">
+        <div class="card-body p-4">
+            <h5 class="mb-4" th:text="${editMode} ? 'Sửa hàng hóa ' + ${form.tenHangHoa} : 'Thêm hàng hóa mới'">Thêm hàng hóa mới</h5>
+
+            <form id="goodsForm" th:action="@{/admin/hang-hoa/save}" th:object="${form}" method="post" novalidate>
+                <input type="hidden" name="editMode" th:value="${editMode}">
+                <input type="hidden" th:field="*{maHangHoa}">
+
+                <div class="mb-3">
+                    <label for="tenHangHoa" class="form-label">Tên hàng hóa (*)</label>
+                    <input type="text" id="tenHangHoa" th:field="*{tenHangHoa}" class="form-control"
+                           th:classappend="${#fields.hasErrors('tenHangHoa')} ? 'is-invalid'"
+                           maxlength="150" placeholder="VD: Cà phê hạt Robusta"
+                           data-required-message="Tên hàng hóa không được để trống">
+                    <div class="invalid-feedback" th:errors="*{tenHangHoa}">Tên hàng hóa không được để trống</div>
+                </div>
+
+                <div class="mb-3">
+                    <label for="maDonViTinh" class="form-label">Đơn vị tính (*)</label>
+                    <div class="input-group has-validation">
+                        <select id="maDonViTinh" th:field="*{maDonViTinh}" class="form-select"
+                                th:classappend="${#fields.hasErrors('maDonViTinh')} ? 'is-invalid'"
+                                data-required-message="Vui lòng chọn đơn vị tính">
+                            <option value="">-- Chọn đơn vị --</option>
+                            <option th:each="dv : ${dsDonViTinh}" th:value="${dv.maDonViTinh}" th:text="${dv.tenDonVi}">Kg</option>
+                        </select>
+                        <a th:href="@{/admin/hang-hoa/don-vi-tinh}" class="btn btn-outline-secondary" title="Quản lý đơn vị tính">
+                            <i class="bi bi-gear"></i>
+                        </a>
+                        <div class="invalid-feedback" th:errors="*{maDonViTinh}">Vui lòng chọn đơn vị tính</div>
+                    </div>
+                </div>
+
+                <div class="row g-2 mb-4">
+                    <div class="col-6">
+                        <label for="soLuongTon" class="form-label" th:text="${editMode} ? 'Số lượng tồn' : 'Số lượng tồn ban đầu (*)'">Số lượng tồn</label>
+                        <input type="number" id="soLuongTon" th:field="*{soLuongTon}" class="form-control"
+                               th:classappend="${#fields.hasErrors('soLuongTon')} ? 'is-invalid'"
+                               th:readonly="${editMode}" min="0" max="1000000" step="1"
+                               data-required-message="Vui lòng nhập số lượng tồn">
+                        <div class="invalid-feedback" th:errors="*{soLuongTon}">Vui lòng nhập số lượng tồn</div>
+                        <div class="form-text" th:if="${editMode}">Thay đổi qua phiếu nhập/xuất kho.</div>
+                    </div>
+                    <div class="col-6">
+                        <label for="donGia" class="form-label">Đơn giá (đ) (*)</label>
+                        <input type="number" id="donGia" th:field="*{donGia}" class="form-control"
+                               th:classappend="${#fields.hasErrors('donGia')} ? 'is-invalid'"
+                               min="1" max="1000000000" step="1000" placeholder="VD: 220000"
+                               data-required-message="Vui lòng nhập đơn giá">
+                        <div class="invalid-feedback" th:errors="*{donGia}">Vui lòng nhập đơn giá</div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                        <i class="bi bi-save me-1"></i>Lưu
+                    </button>
+                    <a th:href="@{/admin/hang-hoa}" class="btn btn-outline-secondary">Hủy</a>
+                </div>
+                <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        const goodsForm = document.getElementById('goodsForm');
+        const requiredInputs = goodsForm.querySelectorAll('[data-required-message]');
+
+        function validateInput(input) {
+            const feedback = input.closest('.mb-3, .col-6').querySelector('.invalid-feedback');
+            const value = input.value.trim();
+            let message = '';
+            if (value === '') {
+                message = input.dataset.requiredMessage;
+            } else if (input.id === 'soLuongTon' && (Number(value) < 0 || !Number.isInteger(Number(value)))) {
+                message = 'Số lượng tồn phải là số nguyên không âm';
+            } else if (input.id === 'donGia' && (Number(value) <= 0 || Number(value) > 1000000000)) {
+                message = 'Đơn giá phải lớn hơn 0 và tối đa 1.000.000.000 đ';
+            }
+            input.classList.toggle('is-invalid', message !== '');
+            if (message !== '') {
+                feedback.textContent = message;
+            }
+            return message === '';
+        }
+
+        goodsForm.addEventListener('submit', function (event) {
+            let isFormValid = true;
+            requiredInputs.forEach(function (input) {
+                if (!validateInput(input)) {
+                    isFormValid = false;
+                }
+            });
+            if (!isFormValid) {
+                event.preventDefault();
+            }
+        });
+
+        requiredInputs.forEach(function (input) {
+            input.addEventListener('input', function () {
+                if (input.classList.contains('is-invalid')) {
+                    validateInput(input);
+                }
+            });
+        });
+    </script>
+</th:block>
+</body>
+</html>
