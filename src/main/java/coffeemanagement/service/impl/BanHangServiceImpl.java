@@ -1,6 +1,5 @@
 package coffeemanagement.service.impl;
 
-import coffeemanagement.constant.LoaiKhuyenMai;
 import coffeemanagement.constant.TrangThaiBan;
 import coffeemanagement.constant.TrangThaiHoaDon;
 import coffeemanagement.constant.TrangThaiKhuyenMai;
@@ -28,13 +27,13 @@ import coffeemanagement.repository.NhanVienRepository;
 import coffeemanagement.repository.ThucDonRepository;
 import coffeemanagement.service.BanHangService;
 import coffeemanagement.util.CodeGenerator;
+import coffeemanagement.util.TinhTien;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -43,8 +42,6 @@ import java.util.Map;
 @Service
 @RequiredArgsConstructor
 public class BanHangServiceImpl implements BanHangService {
-
-    private static final BigDecimal MOT_TRAM = BigDecimal.valueOf(100);
 
     private final BanRepository banRepository;
     private final HoaDonRepository hoaDonRepository;
@@ -158,6 +155,7 @@ public class BanHangServiceImpl implements BanHangService {
         }
         tinhLaiTien(hoaDon);
         hoaDon.setTrangThai(TrangThaiHoaDon.DA_THANH_TOAN);
+        hoaDon.setNgayGio(LocalDateTime.now());
         ban.setTrangThai(TrangThaiBan.TRONG);
         return hoaDon;
     }
@@ -367,34 +365,13 @@ public class BanHangServiceImpl implements BanHangService {
     }
 
     private void tinhLaiTien(HoaDon hoaDon) {
-        BigDecimal tamTinh = tinhTamTinh(dsMon(hoaDon));
-        hoaDon.setTongGiaTien(tamTinh.subtract(tinhGiam(tamTinh, hoaDon.getKhuyenMai()))
-                .setScale(0, RoundingMode.HALF_UP));
-    }
-
-    private BigDecimal tinhTamTinh(List<ChiTietHoaDon> chiTiet) {
-        return chiTiet.stream()
-                .map(ChiTietHoaDon::getThanhTien)
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    private BigDecimal tinhGiam(BigDecimal tamTinh, KhuyenMai khuyenMai) {
-        if (khuyenMai == null || khuyenMai.getGiaTriGiam() == null) {
-            return BigDecimal.ZERO;
-        }
-        BigDecimal giam = LoaiKhuyenMai.PHAN_TRAM.equals(khuyenMai.getLoaiKhuyenMai())
-                ? tamTinh.multiply(khuyenMai.getGiaTriGiam()).divide(MOT_TRAM, 0, RoundingMode.HALF_UP)
-                : khuyenMai.getGiaTriGiam();
-        return giam.min(tamTinh);
+        hoaDon.setTongGiaTien(TinhTien.tongCong(TinhTien.tamTinh(dsMon(hoaDon)), hoaDon.getKhuyenMai()));
     }
 
     private HoaDonView taoHoaDonView(HoaDon hoaDon, String maBan) {
-        List<ChiTietHoaDon> chiTiet = dsMon(hoaDon);
         List<ChiTietDatBan> dsDatBan = maBan == null
                 ? chiTietDatBanRepository.findByHoaDonMaHoaDonOrderByNgayGioDatBanAsc(hoaDon.getMaHoaDon())
                 : chiTietDatBanRepository.findByBanMaBanAndHoaDonMaHoaDon(maBan, hoaDon.getMaHoaDon());
-        BigDecimal tamTinh = tinhTamTinh(chiTiet);
-        return new HoaDonView(hoaDon, chiTiet, dsDatBan.isEmpty() ? null : dsDatBan.getFirst(),
-                tamTinh, tinhGiam(tamTinh, hoaDon.getKhuyenMai()));
+        return HoaDonView.of(hoaDon, dsMon(hoaDon), dsDatBan.isEmpty() ? null : dsDatBan.getFirst());
     }
 }

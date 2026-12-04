@@ -1,8 +1,10 @@
 package coffeemanagement.dto;
 
+import coffeemanagement.constant.TrangThaiHoaDon;
 import coffeemanagement.entity.ChiTietDatBan;
 import coffeemanagement.entity.ChiTietHoaDon;
 import coffeemanagement.entity.HoaDon;
+import coffeemanagement.util.TinhTien;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -14,6 +16,14 @@ public record HoaDonView(
         ChiTietDatBan datBan,
         BigDecimal tamTinh,
         BigDecimal giam) {
+
+    public static HoaDonView of(HoaDon hoaDon, List<ChiTietHoaDon> chiTiet, ChiTietDatBan datBan) {
+        BigDecimal tamTinh = TinhTien.tamTinh(chiTiet);
+        BigDecimal giam = TrangThaiHoaDon.DA_THANH_TOAN.equals(hoaDon.getTrangThai())
+                ? tamTinh.subtract(hoaDon.getTongGiaTien()).max(BigDecimal.ZERO)
+                : TinhTien.giam(tamTinh, hoaDon.getKhuyenMai());
+        return new HoaDonView(hoaDon, chiTiet, datBan, tamTinh, giam);
+    }
 
     public boolean coMon() {
         return !chiTiet.isEmpty();

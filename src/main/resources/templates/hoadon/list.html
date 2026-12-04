@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Hóa đơn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <fieldset class="section-box">
+        <legend>Danh sách hóa đơn</legend>
+
+        <form th:action="@{/hoa-don}" method="get" class="row g-2 align-items-end mb-3">
+            <div class="col-md-3">
+                <label class="form-label small mb-1" for="keyword">Mã hóa đơn</label>
+                <input type="text" id="keyword" name="keyword" th:value="${keyword}" class="form-control"
+                       placeholder="Nhập mã hóa đơn">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small mb-1" for="trangThai">Trạng thái</label>
+                <select id="trangThai" name="trangThai" class="form-select">
+                    <option value="">Tất cả</option>
+                    <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}"
+                            th:selected="${tt == trangThai}">Đã thanh toán</option>
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small mb-1" for="tuNgay">Từ ngày</label>
+                <input type="date" id="tuNgay" name="tuNgay" th:value="${tuNgay}" class="form-control">
+            </div>
+            <div class="col-md-2">
+                <label class="form-label small mb-1" for="denNgay">Đến ngày</label>
+                <input type="date" id="denNgay" name="denNgay" th:value="${denNgay}" class="form-control">
+            </div>
+            <div class="col-md-auto d-flex gap-2">
+                <button type="submit" class="btn btn-outline-primary">
+                    <i class="bi bi-search me-1"></i>Lọc
+                </button>
+                <a th:href="@{/hoa-don}" class="btn btn-outline-secondary">Xóa lọc</a>
+            </div>
+        </form>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Mã hóa đơn</th>
+                        <th>Ngày giờ</th>
+                        <th>Bàn</th>
+                        <th>Khuyến mãi</th>
+                        <th class="text-end">Tổng tiền</th>
+                        <th>Trạng thái</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="h : ${ketQua.content}">
+                        <td>
+                            <a class="fw-semibold text-decoration-none" th:href="@{/hoa-don/{m}(m=${h.maHoaDon})}"
+                               th:text="${h.maHoaDon}">HD01</a>
+                        </td>
+                        <td th:text="${#temporals.format(h.ngayGio, 'dd/MM/yyyy HH:mm')}">01/01/2026 10:00</td>
+                        <td th:text="${tenBan[h.maHoaDon]} ?: '—'">Bàn 01</td>
+                        <td th:text="${h.khuyenMai != null} ? ${h.khuyenMai.tenKhuyenMai} : ''"></td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(h.tongGiaTien, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${h.trangThai == daThanhToan} ? 'text-bg-success' : (${h.trangThai == chuaThanhToan} ? 'text-bg-warning' : 'text-bg-secondary')"
+                                  th:text="${h.trangThai}">Đã thanh toán</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a class="btn btn-sm btn-outline-primary" title="Xem chi tiết"
+                               th:href="@{/hoa-don/{m}(m=${h.maHoaDon})}">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                            <a class="btn btn-sm btn-outline-dark" title="In hóa đơn" target="_blank"
+                               th:href="@{/ban-hang/hoa-don/{m}/in(m=${h.maHoaDon})}">
+                                <i class="bi bi-printer"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    <tr th:if="${ketQua.empty}">
+                        <td colspan="7" class="text-center text-muted py-4">Không có hóa đơn nào phù hợp.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white d-flex flex-wrap align-items-center gap-3 small">
+                <span class="text-muted" th:text="'Tổng: ' + ${ketQua.totalElements} + ' hóa đơn'">Tổng: 0 hóa đơn</span>
+                <span>Doanh thu (đã thanh toán):
+                    <strong th:text="${#numbers.formatDecimal(tongDoanhThu, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</strong>
+                </span>
+                <nav class="ms-auto" th:if="${ketQua.totalPages > 1}">
+                    <ul class="pagination pagination-sm mb-0"
+                        th:with="hienTai=${ketQua.number},
+                                 dau=${ketQua.number - 2 < 0 ? 0 : ketQua.number - 2},
+                                 cuoi=${ketQua.number + 2 > ketQua.totalPages - 1 ? ketQua.totalPages - 1 : ketQua.number + 2}">
+                        <li class="page-item" th:classappend="${ketQua.first} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/hoa-don(keyword=${keyword}, trangThai=${trangThai}, tuNgay=${tuNgay}, denNgay=${denNgay}, page=${hienTai - 1})}">&laquo;</a>
+                        </li>
+                        <li class="page-item" th:each="i : ${#numbers.sequence(dau, cuoi)}"
+                            th:classappend="${i == hienTai} ? 'active'">
+                            <a class="page-link" th:text="${i + 1}"
+                               th:href="@{/hoa-don(keyword=${keyword}, trangThai=${trangThai}, tuNgay=${tuNgay}, denNgay=${denNgay}, page=${i})}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${ketQua.last} ? 'disabled'">
+                            <a class="page-link"
+                               th:href="@{/hoa-don(keyword=${keyword}, trangThai=${trangThai}, tuNgay=${tuNgay}, denNgay=${denNgay}, page=${hienTai + 1})}">&raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </fieldset>
+</div>
+</body>
+</html>

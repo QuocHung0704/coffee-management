@@ -158,11 +158,14 @@
                     th:disabled="${!coHoaDon or ttChon != coKhach}">
                 <i class="bi bi-intersect me-1"></i>Gộp bàn
             </button>
-            <button type="button" class="btn btn-light border text-danger" id="cancelButton"
-                    th:disabled="${!coChon or (ttChon == trong and !coHoaDon)}"
-                    th:data-ten-ban="${coChon} ? ${banChon.ban.tenBan} : ''">
-                <i class="bi bi-x-circle me-1"></i>Hủy bàn
-            </button>
+            <form method="post" class="d-inline-flex" th:action="${coChon} ? @{/ban-hang/{m}/huy(m=${ma})} : '#'"
+                  data-confirm-title="Hủy bàn" data-confirm-button="Hủy bàn"
+                  th:data-confirm="${coChon} ? 'Hủy ' + ${banChon.ban.tenBan} + '? Hóa đơn đang mở (nếu có) sẽ chuyển sang Đã hủy và bàn về Trống.' : ''">
+                <button type="submit" class="btn btn-light border text-danger"
+                        th:disabled="${!coChon or (ttChon == trong and !coHoaDon)}">
+                    <i class="bi bi-x-circle me-1"></i>Hủy bàn
+                </button>
+            </form>
             <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#bookModal"
                     th:disabled="${!coChon or ttChon != trong or coHoaDon}">
                 <i class="bi bi-calendar-check me-1"></i>Đặt bàn
@@ -174,10 +177,13 @@
                th:href="${coChon} ? @{/ban-hang/{m}/thuc-don(m=${ma})} : '#'">
                 <i class="bi bi-journal-text me-1"></i>Chọn thực đơn
             </a>
-            <button type="button" class="btn btn-success" id="payButton" th:disabled="${!coMon}"
-                    th:data-tong="${coMon} ? ${#numbers.formatDecimal(banChon.hoaDon.tongCong(), 0, 'POINT', 0, 'COMMA')} : ''">
-                <i class="bi bi-cash-coin me-1"></i>Thanh toán
-            </button>
+            <form method="post" class="d-inline-flex" th:action="${coMon} ? @{/ban-hang/{m}/thanh-toan(m=${ma})} : '#'"
+                  data-confirm-title="Thanh toán" data-confirm-button="Thanh toán" data-confirm-style="btn-success"
+                  th:data-confirm="${coMon} ? 'Thanh toán ' + ${banChon.ban.tenBan} + ' với tổng ' + ${#numbers.formatDecimal(banChon.hoaDon.tongCong(), 0, 'POINT', 0, 'COMMA')} + ' đ?' : ''">
+                <button type="submit" class="btn btn-success" th:disabled="${!coMon}">
+                    <i class="bi bi-cash-coin me-1"></i>Thanh toán
+                </button>
+            </form>
             <a class="btn btn-outline-dark" target="_blank" th:classappend="${!coHoaDon} ? 'disabled'"
                th:href="${coHoaDon} ? @{/ban-hang/hoa-don/{m}/in(m=${banChon.hoaDon.hoaDon.maHoaDon})} : '#'">
                 <i class="bi bi-printer me-1"></i>In ấn
@@ -192,21 +198,19 @@
                    th:href="${coChon} ? @{/admin/ban/{m}/edit(m=${ma})} : '#'">
                     <i class="bi bi-pencil me-1"></i>Sửa bàn
                 </a>
-                <button type="button" class="btn btn-light border text-danger" id="deleteButton"
-                        th:disabled="${!coChon or ttChon != trong or coHoaDon}"
-                        th:data-ten-ban="${coChon} ? ${banChon.ban.tenBan} : ''">
-                    <i class="bi bi-trash me-1"></i>Xóa bàn
-                </button>
+                <form method="post" class="d-inline-flex" th:action="${coChon} ? @{/admin/ban/{m}/delete(m=${ma})} : '#'"
+                      data-confirm-title="Xóa bàn" data-confirm-button="Xóa bàn"
+                      th:data-confirm="${coChon} ? 'Bạn có chắc muốn xóa ' + ${banChon.ban.tenBan} + ' (' + ${ma} + ')? Lịch sử hóa đơn vẫn được giữ lại.' : ''">
+                    <button type="submit" class="btn btn-light border text-danger"
+                            th:disabled="${!coChon or ttChon != trong or coHoaDon}">
+                        <i class="bi bi-trash me-1"></i>Xóa bàn
+                    </button>
+                </form>
             </th:block>
         </div>
     </fieldset>
 
     <th:block th:if="${coChon}">
-        <form id="cancelForm" method="post" class="d-none" th:action="@{/ban-hang/{m}/huy(m=${ma})}"></form>
-        <form id="payForm" method="post" class="d-none" th:action="@{/ban-hang/{m}/thanh-toan(m=${ma})}"></form>
-        <form id="deleteForm" method="post" class="d-none" sec:authorize="hasRole('ADMIN')"
-              th:action="@{/admin/ban/{m}/delete(m=${ma})}"></form>
-
         <div class="modal fade" id="viewModal" tabindex="-1">
             <div class="modal-dialog modal-lg">
                 <div class="modal-content">
@@ -403,34 +407,7 @@
 
 <th:block layout:fragment="scripts">
     <script>
-        const cancelButton = document.getElementById('cancelButton');
-        const payButton = document.getElementById('payButton');
-        const deleteButton = document.getElementById('deleteButton');
         const splitForm = document.getElementById('splitForm');
-
-        if (cancelButton) {
-            cancelButton.addEventListener('click', function () {
-                if (confirm('Hủy ' + cancelButton.dataset.tenBan + '? Hóa đơn đang mở sẽ chuyển sang Đã hủy.')) {
-                    document.getElementById('cancelForm').submit();
-                }
-            });
-        }
-
-        if (payButton) {
-            payButton.addEventListener('click', function () {
-                if (confirm('Thanh toán ' + payButton.dataset.tong + ' đ?')) {
-                    document.getElementById('payForm').submit();
-                }
-            });
-        }
-
-        if (deleteButton) {
-            deleteButton.addEventListener('click', function () {
-                if (confirm('Xóa ' + deleteButton.dataset.tenBan + '?')) {
-                    document.getElementById('deleteForm').submit();
-                }
-            });
-        }
 
         if (splitForm) {
             splitForm.addEventListener('submit', function (event) {

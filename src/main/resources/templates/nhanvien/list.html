@@ -101,8 +101,8 @@
                                 </form>
                                 <form th:action="@{/admin/nhan-vien/{ma}/delete(ma=${nv.maNhanVien})}"
                                       method="post" class="d-inline"
-                                      th:data-ho-ten="${nv.hoVaTen}"
-                                      onsubmit="return confirm('Xóa nhân viên ' + this.dataset.hoTen + '?')">
+                                      data-confirm-title="Xóa nhân viên" data-confirm-button="Xóa"
+                                      th:data-confirm="'Bạn có chắc muốn xóa nhân viên ' + ${nv.hoVaTen} + '?'">
                                     <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
                                         <i class="bi bi-trash"></i>
                                     </button>

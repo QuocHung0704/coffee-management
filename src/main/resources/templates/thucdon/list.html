@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Thực đơn</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <fieldset class="section-box">
+        <legend>Danh sách thực đơn</legend>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <form th:action="@{/admin/thuc-don}" method="get" class="row g-2 flex-grow-1">
+                <div class="col-md-5">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                           placeholder="Tìm theo mã hoặc tên món">
+                </div>
+                <div class="col-md-3">
+                    <select name="trangThai" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}"
+                                th:selected="${tt == trangThai}">Còn món</option>
+                    </select>
+                </div>
+                <div class="col-md-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-search me-1"></i>Lọc
+                    </button>
+                    <a th:href="@{/admin/thuc-don}" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            </form>
+            <a th:href="@{/admin/thuc-don/new}" class="btn text-white" style="background-color: #6f4e37;">
+                <i class="bi bi-plus-lg me-1"></i>Thêm món
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Mã món</th>
+                        <th>Tên món</th>
+                        <th class="text-end">Giá tiền</th>
+                        <th>Trạng thái</th>
+                        <th>Người tạo</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="mon : ${danhSach}" th:with="daHet=${mon.trangThai == hetMon}">
+                        <td th:text="${mon.maThucDon}">TD01</td>
+                        <td class="fw-semibold" th:text="${mon.tenMon}">Cà phê sữa</td>
+                        <td class="text-end" th:text="${#numbers.formatDecimal(mon.giaTien, 1, 'POINT', 0, 'COMMA')} + ' đ'">25.000 đ</td>
+                        <td>
+                            <span class="badge" th:classappend="${daHet} ? 'text-bg-secondary' : 'text-bg-success'"
+                                  th:text="${daHet} ? ${hetMon} : ${conMon}">Còn món</span>
+                        </td>
+                        <td th:text="${mon.nhanVien.hoVaTen}">Nguyễn Văn A</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/thuc-don/{ma}/edit(ma=${mon.maThucDon})}"
+                               class="btn btn-sm btn-outline-primary" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/admin/thuc-don/{ma}/toggle(ma=${mon.maThucDon})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                        th:title="${daHet} ? 'Mở bán lại' : 'Báo hết món'">
+                                    <i class="bi" th:classappend="${daHet} ? 'bi-arrow-counterclockwise' : 'bi-slash-circle'"></i>
+                                </button>
+                            </form>
+                            <form th:action="@{/admin/thuc-don/{ma}/delete(ma=${mon.maThucDon})}" method="post" class="d-inline"
+                                  data-confirm-title="Xóa món" data-confirm-button="Xóa"
+                                  th:data-confirm="'Bạn có chắc muốn xóa món ' + ${mon.tenMon} + '?'">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                        <td colspan="6" class="text-center text-muted py-4">Không có món nào phù hợp.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white small text-muted"
+                 th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' món'">Tổng: 0 món</div>
+        </div>
+    </fieldset>
+</div>
+</body>
+</html>

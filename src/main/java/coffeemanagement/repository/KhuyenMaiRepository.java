@@ -18,4 +18,15 @@ public interface KhuyenMaiRepository extends JpaRepository<KhuyenMai, String> {
             order by k.tenKhuyenMai
             """)
     List<KhuyenMai> findHieuLuc(@Param("dangApDung") String dangApDung, @Param("ngay") LocalDate ngay);
+
+    @Query("""
+            select k from KhuyenMai k
+            where (:keyword is null or k.maKhuyenMai like %:keyword% or k.tenKhuyenMai like %:keyword%)
+              and (:loai is null or k.loaiKhuyenMai = :loai)
+              and (:trangThai is null or k.trangThai = :trangThai)
+            order by k.ngayBatDau desc, k.tenKhuyenMai
+            """)
+    List<KhuyenMai> search(@Param("keyword") String keyword,
+                           @Param("loai") String loai,
+                           @Param("trangThai") String trangThai);
 }

@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Khuyến mãi</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <fieldset class="section-box">
+        <legend>Danh sách khuyến mãi</legend>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <form th:action="@{/admin/khuyen-mai}" method="get" class="row g-2 flex-grow-1">
+                <div class="col-md-4">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                           placeholder="Tìm theo mã hoặc tên khuyến mãi">
+                </div>
+                <div class="col-md-2">
+                    <select name="loai" class="form-select">
+                        <option value="">Tất cả loại</option>
+                        <option th:each="l : ${dsLoai}" th:value="${l}" th:text="${l}"
+                                th:selected="${l == loai}">Phần trăm</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <select name="trangThai" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}"
+                                th:selected="${tt == trangThai}">Đang áp dụng</option>
+                    </select>
+                </div>
+                <div class="col-md-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary">
+                        <i class="bi bi-search me-1"></i>Lọc
+                    </button>
+                    <a th:href="@{/admin/khuyen-mai}" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            </form>
+            <a th:href="@{/admin/khuyen-mai/new}" class="btn text-white" style="background-color: #6f4e37;">
+                <i class="bi bi-plus-lg me-1"></i>Thêm khuyến mãi
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Mã</th>
+                        <th>Tên khuyến mãi</th>
+                        <th>Loại</th>
+                        <th class="text-end">Giá trị giảm</th>
+                        <th>Thời gian</th>
+                        <th>Trạng thái</th>
+                        <th>Hiệu lực</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="km : ${danhSach}"
+                        th:with="dangDung=${km.trangThai == dangApDung},
+                                 hetHan=${km.ngayKetThuc != null and km.ngayKetThuc.isBefore(homNay)},
+                                 chuaBatDau=${km.ngayBatDau != null and km.ngayBatDau.isAfter(homNay)}">
+                        <td th:text="${km.maKhuyenMai}">KM01</td>
+                        <td>
+                            <div class="fw-semibold" th:text="${km.tenKhuyenMai}">Giảm giá cuối tuần</div>
+                            <div class="small text-muted" th:if="${km.moTa != null}" th:text="${km.moTa}">Mô tả</div>
+                        </td>
+                        <td th:text="${km.loaiKhuyenMai}">Phần trăm</td>
+                        <td class="text-end"
+                            th:text="${km.giaTriGiam == null} ? '' : (${km.loaiKhuyenMai == phanTram} ? ${#numbers.formatDecimal(km.giaTriGiam, 1, 0)} + '%' : ${#numbers.formatDecimal(km.giaTriGiam, 1, 'POINT', 0, 'COMMA')} + ' đ')">10%</td>
+                        <td class="small text-nowrap">
+                            <span th:text="${km.ngayBatDau != null} ? ${#temporals.format(km.ngayBatDau, 'dd/MM/yyyy')} : 'Không giới hạn'">01/12/2026</span>
+                            <span>→</span>
+                            <span th:text="${km.ngayKetThuc != null} ? ${#temporals.format(km.ngayKetThuc, 'dd/MM/yyyy')} : 'Không giới hạn'">31/12/2026</span>
+                        </td>
+                        <td>
+                            <span class="badge" th:classappend="${dangDung} ? 'text-bg-success' : 'text-bg-secondary'"
+                                  th:text="${km.trangThai}">Đang áp dụng</span>
+                        </td>
+                        <td>
+                            <span class="badge text-bg-secondary" th:if="${!dangDung}">Ngừng</span>
+                            <span class="badge text-bg-danger" th:if="${dangDung and hetHan}">Hết hạn</span>
+                            <span class="badge text-bg-info" th:if="${dangDung and chuaBatDau}">Chưa bắt đầu</span>
+                            <span class="badge text-bg-success" th:if="${dangDung and !hetHan and !chuaBatDau}">Đang hiệu lực</span>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/khuyen-mai/{ma}/edit(ma=${km.maKhuyenMai})}"
+                               class="btn btn-sm btn-outline-primary" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/admin/khuyen-mai/{ma}/toggle(ma=${km.maKhuyenMai})}" method="post" class="d-inline">
+                                <button type="submit" class="btn btn-sm btn-outline-secondary"
+                                        th:title="${dangDung} ? 'Ngừng áp dụng' : 'Áp dụng lại'">
+                                    <i class="bi" th:classappend="${dangDung} ? 'bi-pause-circle' : 'bi-play-circle'"></i>
+                                </button>
+                            </form>
+                            <form th:action="@{/admin/khuyen-mai/{ma}/delete(ma=${km.maKhuyenMai})}" method="post" class="d-inline"
+                                  data-confirm-title="Xóa khuyến mãi" data-confirm-button="Xóa"
+                                  th:data-confirm="'Bạn có chắc muốn xóa khuyến mãi ' + ${km.tenKhuyenMai} + '?'">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                        <td colspan="8" class="text-center text-muted py-4">Không có khuyến mãi nào phù hợp.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white small text-muted"
+                 th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' khuyến mãi'">Tổng: 0 khuyến mãi</div>
+        </div>
+    </fieldset>
+</div>
+</body>
+</html>
