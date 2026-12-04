@@ -14,6 +14,11 @@ public interface ChiTietHoaDonRepository extends JpaRepository<ChiTietHoaDon, Ch
 
     boolean existsByThucDonMaThucDon(String maThucDon);
 
+    boolean existsByHoaDonMaHoaDon(String maHoaDon);
+
+    @Query("select distinct ct.hoaDon.maHoaDon from ChiTietHoaDon ct where ct.hoaDon.trangThai = :trangThai")
+    List<String> findMaHoaDonCoMon(@Param("trangThai") String trangThai);
+
     boolean existsByThucDonMaThucDonAndHoaDonTrangThai(String maThucDon, String trangThai);
 
     @Query("""

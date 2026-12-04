@@ -4,16 +4,20 @@ import coffeemanagement.constant.TrangThaiBan;
 import coffeemanagement.constant.TrangThaiHoaDon;
 import coffeemanagement.dto.BanForm;
 import coffeemanagement.entity.Ban;
+import coffeemanagement.entity.ChiTietDatBan;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.exception.NotFoundException;
 import coffeemanagement.repository.BanRepository;
 import coffeemanagement.repository.ChiTietDatBanRepository;
+import coffeemanagement.repository.ChiTietHoaDonRepository;
 import coffeemanagement.service.BanService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 @Service
@@ -22,6 +26,7 @@ public class BanServiceImpl implements BanService {
 
     private final BanRepository banRepository;
     private final ChiTietDatBanRepository chiTietDatBanRepository;
+    private final ChiTietHoaDonRepository chiTietHoaDonRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -68,10 +73,24 @@ public class BanServiceImpl implements BanService {
     @Transactional
     public void delete(String maBan) {
         Ban ban = findById(maBan);
-        if (!TrangThaiBan.TRONG.equals(ban.getTrangThai()) || dangCoHoaDonMo(maBan)) {
-            throw new BusinessException("Không thể xóa " + ban.getTenBan()
-                    + " vì bàn đang có khách, đã đặt hoặc còn hóa đơn chưa thanh toán. Hãy thanh toán hoặc hủy bàn trước.");
+        List<ChiTietDatBan> dangMo = chiTietDatBanRepository
+                .findByBanMaBanAndHoaDonTrangThai(maBan, TrangThaiHoaDon.CHUA_THANH_TOAN);
+        for (ChiTietDatBan dong : dangMo) {
+            if (chiTietHoaDonRepository.existsByHoaDonMaHoaDon(dong.getHoaDon().getMaHoaDon())) {
+                throw new BusinessException("Không thể xóa " + ban.getTenBan()
+                        + " vì bàn đã gọi món. Hãy thanh toán hoặc bỏ hết món trước.");
+            }
+            if (dong.getTenKhachHang() == null) {
+                throw new BusinessException("Không thể xóa " + ban.getTenBan()
+                        + " vì bàn đang có khách. Hãy hủy bàn trước.");
+            }
+            LocalDate ngayDat = dong.getNgayGioDatBan().toLocalDate();
+            if (!ngayDat.isBefore(LocalDate.now())) {
+                throw new BusinessException("Không thể xóa " + ban.getTenBan() + " vì có khách đặt ngày "
+                        + ngayDat.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")) + ". Hãy hủy lượt đặt trước.");
+            }
         }
+        dangMo.forEach(dong -> dong.getHoaDon().setTrangThai(TrangThaiHoaDon.DA_HUY));
         chiTietDatBanRepository.deleteByBanMaBan(maBan);
         banRepository.delete(ban);
     }

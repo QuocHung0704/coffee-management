@@ -29,4 +29,7 @@ public class HoaDon {
     @Nationalized
     @Column(name = "TrangThai", length = 50)
     private String trangThai;
+
+    @Column(name = "SoLanIn", nullable = false)
+    private Integer soLanIn = 0;
 }

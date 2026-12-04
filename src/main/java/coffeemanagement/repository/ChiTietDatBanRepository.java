@@ -18,6 +18,10 @@ public interface ChiTietDatBanRepository extends JpaRepository<ChiTietDatBan, Ch
             """)
     List<HoaDon> findHoaDonCuaBan(@Param("maBan") String maBan, @Param("trangThai") String trangThai);
 
+    List<ChiTietDatBan> findByHoaDonTrangThai(String trangThai);
+
+    List<ChiTietDatBan> findByBanMaBanAndHoaDonTrangThai(String maBan, String trangThai);
+
     List<ChiTietDatBan> findByHoaDonMaHoaDonOrderByNgayGioDatBanAsc(String maHoaDon);
 
     List<ChiTietDatBan> findByBanMaBanAndHoaDonMaHoaDon(String maBan, String maHoaDon);

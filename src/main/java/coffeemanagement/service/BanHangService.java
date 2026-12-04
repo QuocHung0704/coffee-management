@@ -1,24 +1,23 @@
 package coffeemanagement.service;
 
+import coffeemanagement.dto.BanTheoNgay;
 import coffeemanagement.dto.BanView;
 import coffeemanagement.dto.DatBanForm;
 import coffeemanagement.dto.HoaDonView;
 import coffeemanagement.dto.TachBanForm;
 import coffeemanagement.dto.ThemMonForm;
-import coffeemanagement.entity.Ban;
 import coffeemanagement.entity.HoaDon;
 import coffeemanagement.entity.KhuyenMai;
 import coffeemanagement.entity.ThucDon;
 
+import java.time.LocalDate;
 import java.util.List;
 
 public interface BanHangService {
 
-    List<Ban> danhSachBan(String keyword, String trangThai);
+    List<BanTheoNgay> danhSachBan(String keyword, String trangThai, LocalDate ngay);
 
-    List<Ban> danhSachBanTheoTrangThai(String trangThai);
-
-    BanView xemBan(String maBan);
+    BanView xemBan(String maBan, LocalDate ngay);
 
     HoaDonView xemHoaDon(String maHoaDon);
 
@@ -36,9 +35,11 @@ public interface BanHangService {
 
     void huyBan(String maBan);
 
+    void huyDatBan(String maBan, String maHoaDon);
+
     void datBan(String maBan, DatBanForm form, String tenDangNhap);
 
-    void chuyenBan(String maBan, String maBanDich);
+    void chuyenBan(String maBan, String maBanDich, String maHoaDonDat);
 
     void tachBan(String maBan, TachBanForm form, String tenDangNhap);
 
