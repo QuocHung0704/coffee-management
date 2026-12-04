@@ -29,4 +29,6 @@ public interface NhanVienRepository extends JpaRepository<NhanVien, String> {
                           @Param("trangThai") String trangThai);
 
     long countByChucVuMaChucVu(String maChucVu);
+
+    List<NhanVien> findAllByOrderByHoVaTenAsc();
 }

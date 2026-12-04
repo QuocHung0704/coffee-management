@@ -23,4 +23,7 @@ public interface DonXuatRepository extends JpaRepository<DonXuat, String> {
     List<DonXuat> search(@Param("tuNgay") LocalDate tuNgay,
                          @Param("denNgay") LocalDate denNgay,
                          @Param("maHangHoa") String maHangHoa);
+
+    @Query("select d.ngayXuat, d.tongTienXuat from DonXuat d where d.ngayXuat >= :tuNgay and d.ngayXuat <= :denNgay")
+    List<Object[]> findNgayVaTongTien(@Param("tuNgay") LocalDate tuNgay, @Param("denNgay") LocalDate denNgay);
 }

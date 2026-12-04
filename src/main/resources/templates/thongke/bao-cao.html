@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Thống kê, báo cáo</title>
+</head>
+<body>
+<div layout:fragment="content"
+     th:with="tuStr=${#temporals.format(baoCao.tuNgay, 'yyyy-MM-dd')}, denStr=${#temporals.format(baoCao.denNgay, 'yyyy-MM-dd')}">
+
+    <ul class="nav nav-tabs mb-3">
+        <li class="nav-item"><a class="nav-link" th:href="@{/admin/thong-ke}">
+            <i class="bi bi-bar-chart-line me-1"></i>Tổng quan</a></li>
+        <li class="nav-item"><a class="nav-link active" th:href="@{/admin/thong-ke/bao-cao}">
+            <i class="bi bi-file-earmark-text me-1"></i>Báo cáo</a></li>
+    </ul>
+
+    <fieldset class="section-box">
+        <legend>Thống kê, báo cáo</legend>
+
+        <form th:action="@{/admin/thong-ke/bao-cao}" method="get" class="mb-3">
+            <div class="d-flex flex-wrap align-items-start gap-3 mb-3">
+                <span class="fw-semibold pt-1">Chọn mục:</span>
+                <div class="report-categories">
+                    <div class="form-check" th:each="m : ${dsMuc}">
+                        <input class="form-check-input" type="radio" name="muc" th:id="'muc-' + ${m.name()}"
+                               th:value="${m.name()}" th:checked="${m == baoCao.muc}" onchange="this.form.submit()">
+                        <label class="form-check-label" th:for="'muc-' + ${m.name()}" th:text="${m.nhan}">Tất cả</label>
+                    </div>
+                </div>
+            </div>
+            <div class="d-flex flex-wrap align-items-center gap-2">
+                <label for="tuNgay" class="mb-0">Từ ngày</label>
+                <input type="date" id="tuNgay" name="tuNgay" class="form-control w-auto" th:value="${tuStr}" required>
+                <label for="denNgay" class="mb-0 ms-2">đến ngày</label>
+                <input type="date" id="denNgay" name="denNgay" class="form-control w-auto" th:value="${denStr}" required>
+                <button type="submit" class="btn btn-primary ms-2"><i class="bi bi-search me-1"></i>Xem</button>
+            </div>
+        </form>
+
+        <div class="d-flex align-items-baseline gap-2 mb-2">
+            <h6 class="mb-0 fw-semibold" th:text="${baoCao.tieuDe()}">Báo cáo tất cả</h6>
+            <span class="small text-muted" th:text="${baoCao.khoangNgay()}">Từ ngày</span>
+        </div>
+        <div class="table-responsive report-table-wrap mb-2">
+            <table class="table table-sm table-hover table-bordered align-middle mb-0 bg-white">
+                <thead class="table-light sticky-top">
+                <tr>
+                    <th th:each="c : ${baoCao.cot}" th:text="${c.tieuDe}" th:classappend="${c.laSo()} ? 'text-end'">Ngày</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="hang : ${baoCao.dong}">
+                    <td th:each="c, st : ${baoCao.cot}" th:classappend="${c.laSo()} ? 'text-end'"
+                        th:switch="${c.kieu.name()}">
+                        <th:block th:case="'NGAY'" th:text="${#temporals.format(hang[st.index], 'dd/MM/yyyy')}">23/12/2014</th:block>
+                        <th:block th:case="'TIEN'" th:text="${#numbers.formatDecimal(hang[st.index], 1, 'POINT', 0, 'COMMA')}">500.000</th:block>
+                        <th:block th:case="'SO'" th:text="${hang[st.index]}">1</th:block>
+                        <th:block th:case="*" th:text="${hang[st.index]}">-</th:block>
+                    </td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(baoCao.dong)}">
+                    <td th:colspan="${#lists.size(baoCao.cot)}" class="text-center text-muted">Không có dữ liệu.</td>
+                </tr>
+                </tbody>
+                <tfoot class="table-light fw-bold">
+                <tr>
+                    <td th:each="c, st : ${baoCao.cot}" th:classappend="${c.laSo()} ? 'text-end'"
+                        th:text="${c.kieu.name() == 'TIEN'} ? ${#numbers.formatDecimal(baoCao.tong[st.index], 1, 'POINT', 0, 'COMMA')} : ${baoCao.tong[st.index]}">Tổng</td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+        <p class="small text-muted mb-3" th:if="${baoCao.ghiChu != null}">
+            <i class="bi bi-info-circle me-1"></i><span th:text="${baoCao.ghiChu}">Ghi chú</span>
+        </p>
+
+        <div class="row g-3">
+            <div class="col-md-6">
+                <fieldset class="section-box h-100 mb-0">
+                    <legend>Xuất file</legend>
+                    <form th:action="@{/admin/thong-ke/bao-cao/xuat}" method="get">
+                        <input type="hidden" name="muc" th:value="${baoCao.muc.name()}">
+                        <input type="hidden" name="tuNgay" th:value="${tuStr}">
+                        <input type="hidden" name="denNgay" th:value="${denStr}">
+                        <div class="mb-2">Chọn định dạng:</div>
+                        <div class="form-check" th:each="d : ${dsDinhDang}">
+                            <input class="form-check-input" type="radio" name="dinhDang" th:id="'dd-' + ${d.name()}"
+                                   th:value="${d.name()}" th:checked="${d.name() == 'XLSX'}">
+                            <label class="form-check-label" th:for="'dd-' + ${d.name()}"
+                                   th:text="${d.duoi} + ' - ' + ${d.nhan}">.xlsx - Excel File</label>
+                        </div>
+                        <div class="text-center mt-3">
+                            <button type="submit" class="btn btn-outline-primary">
+                                <i class="bi bi-download me-1"></i>Xuất file
+                            </button>
+                        </div>
+                    </form>
+                </fieldset>
+            </div>
+            <div class="col-md-6">
+                <fieldset class="section-box h-100 mb-0">
+                    <legend>In file</legend>
+                    <form th:action="@{/admin/thong-ke/bao-cao/in}" method="get" target="_blank" th:object="${inForm}">
+                        <input type="hidden" name="muc" th:value="${baoCao.muc.name()}">
+                        <input type="hidden" name="tuNgay" th:value="${tuStr}">
+                        <input type="hidden" name="denNgay" th:value="${denStr}">
+                        <div class="row g-2 align-items-center mb-2">
+                            <label for="khoGiay" class="col-4 col-form-label">Khổ giấy:</label>
+                            <div class="col-8">
+                                <select class="form-select" th:field="*{khoGiay}" required>
+                                    <option th:each="k : ${dsKhoGiay}" th:value="${k}" th:text="${k}">A4</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row g-2 align-items-center mb-2">
+                            <label for="mayIn" class="col-4 col-form-label">Máy in:</label>
+                            <div class="col-8">
+                                <input type="text" class="form-control" th:field="*{mayIn}" maxlength="100"
+                                       list="reportPrinterOptions" required>
+                                <datalist id="reportPrinterOptions">
+                                    <option value="Máy in mặc định"></option>
+                                    <option value="HP Laser"></option>
+                                    <option value="Canon XL22"></option>
+                                    <option value="Epson TM-T82"></option>
+                                </datalist>
+                            </div>
+                        </div>
+                        <div class="row g-2 align-items-center mb-2">
+                            <label for="soLuong" class="col-4 col-form-label">Số lượng:</label>
+                            <div class="col-8">
+                                <input type="number" class="form-control" th:field="*{soLuong}" min="1" max="20" required>
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <button type="submit" class="btn btn-outline-dark">
+                                <i class="bi bi-printer me-1"></i>In
+                            </button>
+                        </div>
+                    </form>
+                </fieldset>
+            </div>
+        </div>
+    </fieldset>
+</div>
+</body>
+</html>

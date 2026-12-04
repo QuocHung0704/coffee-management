@@ -62,6 +62,15 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 - Tổng chi = Σ `CHITIEU.SoTien` (theo `NgayChi`) + Σ `DONNHAP.TongTien` (theo `NgayNhap`). Lợi nhuận = Doanh thu − Tổng chi.
 - Món bán chạy: top 10 theo Σ `CHITIETHOADON.SoLuong` của hóa đơn đã thanh toán; thành tiền theo `ThanhTien` (trước KM).
 
+## Báo cáo (`/admin/thong-ke/bao-cao`)
+- Chọn mục (`MucBaoCao`) + khoảng ngày (mặc định 7 ngày qua, tối đa 366 ngày). Bảng theo từng ngày + dòng Tổng.
+- `Bán hàng`: Thu = Σ `HOADON.TongGiaTien` đã thanh toán. `Nhập`: Chi = Σ `DONNHAP.TongTien`. `Xuất`: Chi = Σ `DONXUAT.TongTienXuat`. `Nhập-xuất`: 2 cột chi nhập / chi xuất. `Phí khác`: Chi = Σ `CHITIEU.SoTien`.
+- `Lương`: không có bảng trả lương → Chi lương mỗi ngày = Σ `CHUCVU.Luong` của nhân viên có chức vụ và tài khoản `Hoạt động` (danh sách hiện tại) ÷ số ngày của tháng, làm tròn 0 số lẻ.
+- `Tất cả`: Thu = bán hàng; Chi = nhập + lương + phí khác. **Không cộng xuất kho** (hàng xuất đã được tính tiền lúc nhập).
+- `TT nhân viên`: danh sách nhân viên (chức vụ, SĐT, trạng thái, lương tháng, số hóa đơn đã thanh toán mà nhân viên là người mở bàn/nhận đặt trong khoảng ngày).
+- Xuất file: `.txt` (tab, UTF-8 BOM), `.xlsx` (Apache POI), `.sql` (CREATE TABLE `BAOCAO_<MUC>` + INSERT, dòng tổng để trong comment).
+- In: trang in riêng, khổ giấy (`KhoGiay`) + máy in mặc định lấy từ Cài đặt in; số lượng 1–20 bản (lặp báo cáo, mỗi bản một trang). Máy in chỉ hiển thị, máy thật chọn trong hộp thoại in của trình duyệt.
+
 ## Kho
 - Đơn nhập: `HANGHOA.SoLuongTon += SoLuong`. Đơn xuất: `SoLuongTon -= SoLuong`, không cho âm.
 - Sửa/xóa đơn nhập/xuất phải hoàn tác số lượng tồn tương ứng (trong cùng transaction).
