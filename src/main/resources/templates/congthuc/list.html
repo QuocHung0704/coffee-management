@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title th:text="'Công thức ' + ${mon.tenMon}">Công thức món</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/thuc-don}">Thực đơn</a></li>
+            <li class="breadcrumb-item active" th:text="'Công thức ' + ${mon.tenMon}">Công thức</li>
+        </ol>
+    </nav>
+
+    <div class="row g-3">
+        <div class="col-lg-7">
+            <fieldset class="section-box h-100">
+                <legend th:text="'Công thức món ' + ${mon.tenMon}">Công thức món</legend>
+                <div class="card border-0 shadow-sm">
+                    <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                            <thead class="table-light">
+                            <tr>
+                                <th>Mã hàng</th>
+                                <th>Nguyên liệu</th>
+                                <th class="text-end">Khối lượng</th>
+                                <th>Đơn vị</th>
+                                <th class="text-end">Thao tác</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="ct : ${danhSach}"
+                                th:classappend="${editMode and ct.hangHoa.maHangHoa == form.maHangHoa} ? 'table-warning'">
+                                <td th:text="${ct.hangHoa.maHangHoa}">HH01</td>
+                                <td class="fw-semibold" th:text="${ct.hangHoa.tenHangHoa}">Cà phê hạt</td>
+                                <td class="text-end" th:text="${ct.khoiLuong % 1 == 0} ? ${#numbers.formatDecimal(ct.khoiLuong, 1, 'POINT', 0, 'COMMA')} : ${#numbers.formatDecimal(ct.khoiLuong, 1, 'POINT', 2, 'COMMA')}">20</td>
+                                <td th:text="${ct.donViTinh}">gram</td>
+                                <td class="text-end text-nowrap">
+                                    <a th:href="@{/admin/thuc-don/{ma}/cong-thuc(ma=${mon.maThucDon},sua=${ct.hangHoa.maHangHoa})}"
+                                       class="btn btn-sm btn-outline-primary" title="Sửa">
+                                        <i class="bi bi-pencil"></i>
+                                    </a>
+                                    <form th:action="@{/admin/thuc-don/{ma}/cong-thuc/{hh}/delete(ma=${mon.maThucDon},hh=${ct.hangHoa.maHangHoa})}"
+                                          method="post" class="d-inline"
+                                          data-confirm-title="Xóa nguyên liệu" data-confirm-button="Xóa"
+                                          th:data-confirm="'Xóa ' + ${ct.hangHoa.tenHangHoa} + ' khỏi công thức món ' + ${mon.tenMon} + '?'">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                            <i class="bi bi-trash"></i>
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(danhSach)}">
+                                <td colspan="5" class="text-center text-muted py-4">Món này chưa có công thức.</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer bg-white small text-muted"
+                         th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' nguyên liệu'">Tổng: 0 nguyên liệu</div>
+                </div>
+            </fieldset>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm">
+                <div class="card-body p-4">
+                    <h5 class="mb-4" th:text="${editMode} ? 'Sửa nguyên liệu' : 'Thêm nguyên liệu'">Thêm nguyên liệu</h5>
+
+                    <form id="recipeForm" th:action="@{/admin/thuc-don/{ma}/cong-thuc/save(ma=${mon.maThucDon})}"
+                          th:object="${form}" method="post" novalidate>
+                        <input type="hidden" name="editMode" th:value="${editMode}">
+                        <input type="hidden" th:if="${editMode}" name="maHangHoa" th:value="*{maHangHoa}">
+
+                        <div class="mb-3">
+                            <label for="maHangHoa" class="form-label">Nguyên liệu (*)</label>
+                            <select id="maHangHoa" th:name="${editMode} ? null : 'maHangHoa'" class="form-select"
+                                    th:disabled="${editMode}"
+                                    th:classappend="${#fields.hasErrors('maHangHoa')} ? 'is-invalid'"
+                                    data-required-message="Vui lòng chọn nguyên liệu">
+                                <option value="">-- Chọn nguyên liệu --</option>
+                                <option th:each="hh : ${dsHangHoa}" th:value="${hh.maHangHoa}"
+                                        th:selected="${hh.maHangHoa == form.maHangHoa}"
+                                        th:text="${hh.tenHangHoa} + ' (' + ${hh.donViTinh.tenDonVi} + ')'">Cà phê hạt (kg)</option>
+                            </select>
+                            <div class="invalid-feedback" th:errors="*{maHangHoa}">Vui lòng chọn nguyên liệu</div>
+                        </div>
+
+                        <div class="row g-2 mb-4">
+                            <div class="col-7">
+                                <label for="khoiLuong" class="form-label">Khối lượng (*)</label>
+                                <input type="number" id="khoiLuong" th:field="*{khoiLuong}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('khoiLuong')} ? 'is-invalid'"
+                                       min="0.01" max="100000" step="0.01" placeholder="VD: 20"
+                                       data-required-message="Vui lòng nhập khối lượng">
+                                <div class="invalid-feedback" th:errors="*{khoiLuong}">Vui lòng nhập khối lượng</div>
+                            </div>
+                            <div class="col-5">
+                                <label for="donViTinh" class="form-label">Đơn vị (*)</label>
+                                <input type="text" id="donViTinh" th:field="*{donViTinh}" class="form-control"
+                                       th:classappend="${#fields.hasErrors('donViTinh')} ? 'is-invalid'"
+                                       maxlength="50" list="unitSuggestions" placeholder="gram"
+                                       data-required-message="Vui lòng nhập đơn vị tính">
+                                <datalist id="unitSuggestions">
+                                    <option th:each="dv : ${dsDonViGoiY}" th:value="${dv}"></option>
+                                </datalist>
+                                <div class="invalid-feedback" th:errors="*{donViTinh}">Vui lòng nhập đơn vị tính</div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                                <i class="bi bi-save me-1"></i>Lưu
+                            </button>
+                            <a th:if="${editMode}" th:href="@{/admin/thuc-don/{ma}/cong-thuc(ma=${mon.maThucDon})}"
+                               class="btn btn-outline-secondary">Hủy sửa</a>
+                            <a th:href="@{/admin/thuc-don}" class="btn btn-outline-secondary">Về thực đơn</a>
+                        </div>
+                        <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        const recipeForm = document.getElementById('recipeForm');
+        const requiredInputs = recipeForm.querySelectorAll('[data-required-message]:not([disabled])');
+
+        function validateInput(input) {
+            const feedback = input.parentElement.querySelector('.invalid-feedback');
+            const value = input.value.trim();
+            let message = '';
+            if (value === '') {
+                message = input.dataset.requiredMessage;
+            } else if (input.id === 'khoiLuong' && (Number(value) <= 0 || Number(value) > 100000)) {
+                message = 'Khối lượng phải lớn hơn 0 và tối đa 100.000';
+            }
+            input.classList.toggle('is-invalid', message !== '');
+            if (message !== '') {
+                feedback.textContent = message;
+            }
+            return message === '';
+        }
+
+        recipeForm.addEventListener('submit', function (event) {
+            let isFormValid = true;
+            requiredInputs.forEach(function (input) {
+                if (!validateInput(input)) {
+                    isFormValid = false;
+                }
+            });
+            if (!isFormValid) {
+                event.preventDefault();
+            }
+        });
+
+        requiredInputs.forEach(function (input) {
+            input.addEventListener('input', function () {
+                if (input.classList.contains('is-invalid')) {
+                    validateInput(input);
+                }
+            });
+        });
+    </script>
+</th:block>
+</body>
+</html>
