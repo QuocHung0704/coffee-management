@@ -20,6 +20,41 @@ body {
     }
 }
 
+.search-clearable {
+    position: relative;
+}
+
+.search-clearable .form-control {
+    padding-right: 2.25rem;
+}
+
+.search-clear-btn {
+    position: absolute;
+    top: 50%;
+    right: .5rem;
+    transform: translateY(-50%);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: #6c757d;
+    font-size: .75rem;
+}
+
+.search-clear-btn:hover {
+    background: #e9ecef;
+    color: #212529;
+}
+
+.search-clear-btn[hidden] {
+    display: none;
+}
+
 .app-sidebar .nav-link {
     color: #333;
     border-radius: .4rem;

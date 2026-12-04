@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title th:text="${editMode} ? 'Sửa thiết bị' : 'Thêm thiết bị'">Thêm thiết bị</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a th:href="@{/admin/thiet-bi}">Thiết bị</a></li>
+            <li class="breadcrumb-item active" th:text="${editMode} ? 'Sửa thiết bị' : 'Thêm thiết bị'">Thêm thiết bị</li>
+        </ol>
+    </nav>
+
+    <div class="card border-0 shadow-sm" style="max-width: 620px;">
+        <div class="card-body p-4">
+            <h5 class="mb-4" th:text="${editMode} ? 'Sửa thiết bị ' + ${form.tenThietBi} : 'Thêm thiết bị mới'">Thêm thiết bị mới</h5>
+
+            <form id="deviceForm" th:action="@{/admin/thiet-bi/save}" th:object="${form}" method="post" novalidate>
+                <input type="hidden" name="editMode" th:value="${editMode}">
+                <input type="hidden" th:field="*{maThietBi}">
+
+                <div class="mb-3">
+                    <label for="tenThietBi" class="form-label">Tên thiết bị (*)</label>
+                    <input type="text" id="tenThietBi" th:field="*{tenThietBi}" class="form-control"
+                           th:classappend="${#fields.hasErrors('tenThietBi')} ? 'is-invalid'"
+                           maxlength="150" placeholder="VD: Tủ lạnh 2 cánh"
+                           data-required-message="Tên thiết bị không được để trống">
+                    <div class="invalid-feedback" th:errors="*{tenThietBi}">Tên thiết bị không được để trống</div>
+                </div>
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-4">
+                        <label for="soLuong" class="form-label">Số lượng (*)</label>
+                        <input type="number" id="soLuong" th:field="*{soLuong}" class="form-control"
+                               th:classappend="${#fields.hasErrors('soLuong')} ? 'is-invalid'"
+                               min="0" max="10000" step="1"
+                               data-required-message="Vui lòng nhập số lượng">
+                        <div class="invalid-feedback" th:errors="*{soLuong}">Vui lòng nhập số lượng</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="ngayMua" class="form-label">Ngày mua</label>
+                        <input type="date" id="ngayMua" th:field="*{ngayMua}" class="form-control"
+                               th:classappend="${#fields.hasErrors('ngayMua')} ? 'is-invalid'"
+                               th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
+                        <div class="invalid-feedback" th:errors="*{ngayMua}">Ngày mua không hợp lệ</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="donGiaMua" class="form-label">Đơn giá mua (đ)</label>
+                        <input type="number" id="donGiaMua" th:field="*{donGiaMua}" class="form-control"
+                               th:classappend="${#fields.hasErrors('donGiaMua')} ? 'is-invalid'"
+                               min="1" step="1000" placeholder="VD: 15000000">
+                        <div class="invalid-feedback" th:errors="*{donGiaMua}">Đơn giá mua không hợp lệ</div>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <label for="ghiChu" class="form-label">Ghi chú</label>
+                    <textarea id="ghiChu" th:field="*{ghiChu}" class="form-control" rows="2" maxlength="255"
+                              th:classappend="${#fields.hasErrors('ghiChu')} ? 'is-invalid'"
+                              placeholder="VD: Bảo hành 12 tháng, đặt tại quầy pha chế"></textarea>
+                    <div class="invalid-feedback" th:errors="*{ghiChu}">Ghi chú tối đa 255 ký tự</div>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                        <i class="bi bi-save me-1"></i>Lưu
+                    </button>
+                    <a th:href="@{/admin/thiet-bi}" class="btn btn-outline-secondary">Hủy</a>
+                </div>
+                <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        const deviceForm = document.getElementById('deviceForm');
+        const nameInput = document.getElementById('tenThietBi');
+        const quantityInput = document.getElementById('soLuong');
+        const priceInput = document.getElementById('donGiaMua');
+        const checkedInputs = [nameInput, quantityInput, priceInput];
+
+        function validateInput(input) {
+            const feedback = input.parentElement.querySelector('.invalid-feedback');
+            const value = input.value.trim();
+            let message = '';
+            if (input.dataset.requiredMessage && value === '') {
+                message = input.dataset.requiredMessage;
+            } else if (input === quantityInput && (!Number.isInteger(Number(value)) || Number(value) < 0)) {
+                message = 'Số lượng phải là số nguyên không âm';
+            } else if (input === priceInput && value !== '' && Number(value) <= 0) {
+                message = 'Đơn giá mua phải lớn hơn 0';
+            }
+            input.classList.toggle('is-invalid', message !== '');
+            if (message !== '') {
+                feedback.textContent = message;
+            }
+            return message === '';
+        }
+
+        deviceForm.addEventListener('submit', function (event) {
+            let isFormValid = true;
+            checkedInputs.forEach(function (input) {
+                if (!validateInput(input)) {
+                    isFormValid = false;
+                }
+            });
+            if (!isFormValid) {
+                event.preventDefault();
+            }
+        });
+
+        checkedInputs.forEach(function (input) {
+            input.addEventListener('input', function () {
+                if (input.classList.contains('is-invalid')) {
+                    validateInput(input);
+                }
+            });
+        });
+    </script>
+</th:block>
+</body>
+</html>

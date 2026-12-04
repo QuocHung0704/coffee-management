@@ -143,6 +143,49 @@
     })();
 
     (function () {
+        document.querySelectorAll('form[method="get"] input[name="keyword"]').forEach(function (searchInput) {
+            const wrapper = document.createElement('div');
+            wrapper.className = 'search-clearable';
+            searchInput.parentNode.insertBefore(wrapper, searchInput);
+            wrapper.appendChild(searchInput);
+
+            const clearButton = document.createElement('button');
+            clearButton.type = 'button';
+            clearButton.className = 'search-clear-btn';
+            clearButton.title = 'Xóa nội dung tìm kiếm';
+            clearButton.setAttribute('aria-label', 'Xóa nội dung tìm kiếm');
+            clearButton.innerHTML = '<i class="bi bi-x-lg"></i>';
+            wrapper.appendChild(clearButton);
+
+            const isSearchApplied = searchInput.value.trim() !== '';
+
+            function toggleClearButton() {
+                clearButton.hidden = searchInput.value === '';
+            }
+
+            function resetSearchIfEmpty() {
+                if (isSearchApplied && searchInput.value.trim() === '') {
+                    searchInput.form.submit();
+                }
+            }
+
+            clearButton.addEventListener('click', function () {
+                searchInput.value = '';
+                toggleClearButton();
+                searchInput.focus();
+                resetSearchIfEmpty();
+            });
+
+            searchInput.addEventListener('input', function () {
+                toggleClearButton();
+                resetSearchIfEmpty();
+            });
+
+            toggleClearButton();
+        });
+    })();
+
+    (function () {
         const modalElement = document.getElementById('confirmModal');
         const confirmModal = new bootstrap.Modal(modalElement);
         const acceptButton = document.getElementById('confirmAccept');
