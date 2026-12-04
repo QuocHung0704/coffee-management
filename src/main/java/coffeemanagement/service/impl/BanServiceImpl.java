@@ -55,11 +55,9 @@ public class BanServiceImpl implements BanService {
     public Ban update(String maBan, BanForm form) {
         Ban ban = findById(maBan);
         kiemTraTrangThai(form.getTrangThai());
-        boolean dangCoHoaDonMo = !chiTietDatBanRepository
-                .findHoaDonCuaBan(maBan, TrangThaiHoaDon.CHUA_THANH_TOAN).isEmpty();
-        if (dangCoHoaDonMo && !TrangThaiBan.CO_KHACH.equals(form.getTrangThai())) {
-            throw new BusinessException("Bàn " + maBan + " đang có hóa đơn chưa thanh toán, phải giữ trạng thái "
-                    + TrangThaiBan.CO_KHACH + ".");
+        if (dangCoHoaDonMo(maBan) && !form.getTrangThai().equals(ban.getTrangThai())) {
+            throw new BusinessException("Bàn " + maBan + " đang có hóa đơn chưa thanh toán, không thể đổi trạng thái."
+                    + " Hãy thanh toán hoặc hủy bàn ở màn Bán hàng.");
         }
         ban.setTenBan(form.getTenBan().trim());
         ban.setTrangThai(form.getTrangThai());
@@ -70,10 +68,16 @@ public class BanServiceImpl implements BanService {
     @Transactional
     public void delete(String maBan) {
         Ban ban = findById(maBan);
-        if (chiTietDatBanRepository.existsByBanMaBan(maBan)) {
-            throw new BusinessException("Không thể xóa bàn " + maBan + " vì đã có lịch sử hóa đơn.");
+        if (!TrangThaiBan.TRONG.equals(ban.getTrangThai()) || dangCoHoaDonMo(maBan)) {
+            throw new BusinessException("Không thể xóa " + ban.getTenBan()
+                    + " vì bàn đang có khách, đã đặt hoặc còn hóa đơn chưa thanh toán. Hãy thanh toán hoặc hủy bàn trước.");
         }
+        chiTietDatBanRepository.deleteByBanMaBan(maBan);
         banRepository.delete(ban);
+    }
+
+    private boolean dangCoHoaDonMo(String maBan) {
+        return !chiTietDatBanRepository.findHoaDonCuaBan(maBan, TrangThaiHoaDon.CHUA_THANH_TOAN).isEmpty();
     }
 
     private void kiemTraTrangThai(String trangThai) {

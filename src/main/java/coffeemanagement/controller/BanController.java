@@ -29,7 +29,7 @@ public class BanController {
 
     @ModelAttribute("activeMenu")
     public String activeMenu() {
-        return "ban";
+        return "ban-hang";
     }
 
     @ModelAttribute("dsTrangThai")
@@ -38,15 +38,8 @@ public class BanController {
     }
 
     @GetMapping
-    public String list(@RequestParam(required = false) String keyword,
-                       @RequestParam(required = false) String trangThai,
-                       Model model) {
-        model.addAttribute("danhSach", banService.search(keyword, trangThai));
-        model.addAttribute("keyword", keyword);
-        model.addAttribute("trangThai", trangThai);
-        model.addAttribute("coKhach", TrangThaiBan.CO_KHACH);
-        model.addAttribute("daDat", TrangThaiBan.DA_DAT);
-        return "ban/list";
+    public String list() {
+        return "redirect:/ban-hang";
     }
 
     @GetMapping("/new")
@@ -74,25 +67,27 @@ public class BanController {
         if (bindingResult.hasErrors()) {
             return "ban/form";
         }
+        Ban ban;
         try {
             if (editMode) {
-                Ban ban = banService.update(form.getMaBan(), form);
+                ban = banService.update(form.getMaBan(), form);
                 redirectAttributes.addFlashAttribute("success", "Đã cập nhật bàn " + ban.getMaBan() + ".");
             } else {
-                Ban ban = banService.create(form);
+                ban = banService.create(form);
                 redirectAttributes.addFlashAttribute("success", "Đã thêm bàn " + ban.getMaBan() + ".");
             }
         } catch (BusinessException ex) {
             model.addAttribute("error", ex.getMessage());
             return "ban/form";
         }
-        return "redirect:/admin/ban";
+        redirectAttributes.addAttribute("ban", ban.getMaBan());
+        return "redirect:/ban-hang";
     }
 
     @PostMapping("/{maBan}/delete")
     public String delete(@PathVariable String maBan, RedirectAttributes redirectAttributes) {
         banService.delete(maBan);
         redirectAttributes.addFlashAttribute("success", "Đã xóa bàn " + maBan + ".");
-        return "redirect:/admin/ban";
+        return "redirect:/ban-hang";
     }
 }

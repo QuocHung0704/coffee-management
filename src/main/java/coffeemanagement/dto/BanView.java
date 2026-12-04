@@ -1,7 +1,14 @@
 package coffeemanagement.dto;
 
 import coffeemanagement.entity.Ban;
-import coffeemanagement.entity.HoaDon;
 
-public record BanView(Ban ban, HoaDon hoaDonDangMo) {
+public record BanView(Ban ban, HoaDonView hoaDon) {
+
+    public boolean coHoaDon() {
+        return hoaDon != null;
+    }
+
+    public boolean coMon() {
+        return hoaDon != null && hoaDon.coMon();
+    }
 }
