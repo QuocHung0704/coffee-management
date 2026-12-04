@@ -8,5 +8,7 @@ import java.util.List;
 public interface ChiTietThucDonRepository extends JpaRepository<ChiTietThucDon, ChiTietThucDon.Id> {
     List<ChiTietThucDon> findByThucDonMaThucDon(String maThucDon);
 
+    List<ChiTietThucDon> findByThucDonMaThucDonOrderByHangHoaTenHangHoaAsc(String maThucDon);
+
     void deleteByThucDonMaThucDon(String maThucDon);
 }
