@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Chi tiêu</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <fieldset class="section-box">
+        <legend>Danh sách chi tiêu</legend>
+
+        <div class="d-flex flex-wrap gap-2 mb-3">
+            <form th:action="@{/admin/chi-tieu}" method="get" class="row g-2 flex-grow-1 align-items-center">
+                <div class="col-md-3">
+                    <input type="text" name="keyword" th:value="${keyword}" class="form-control"
+                           placeholder="Tìm theo nội dung chi">
+                </div>
+                <div class="col-md-auto d-flex align-items-center gap-1">
+                    <label for="tuNgay" class="small text-muted text-nowrap">Từ</label>
+                    <input type="date" id="tuNgay" name="tuNgay" th:value="${tuNgay}" class="form-control">
+                </div>
+                <div class="col-md-auto d-flex align-items-center gap-1">
+                    <label for="denNgay" class="small text-muted text-nowrap">Đến</label>
+                    <input type="date" id="denNgay" name="denNgay" th:value="${denNgay}" class="form-control">
+                </div>
+                <div class="col-md-2">
+                    <select name="nguonTien" class="form-select">
+                        <option value="">Mọi nguồn tiền</option>
+                        <option th:each="nt : ${dsNguonTien}" th:value="${nt}" th:text="${nt}"
+                                th:selected="${nt == nguonTien}">Tiền mặt</option>
+                    </select>
+                </div>
+                <div class="col-md-auto d-flex gap-2">
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Lọc</button>
+                    <a th:href="@{/admin/chi-tieu}" class="btn btn-outline-secondary">Xóa lọc</a>
+                </div>
+            </form>
+            <a th:href="@{/admin/chi-tieu/new}" class="btn text-white" style="background-color: #6f4e37;">
+                <i class="bi bi-plus-lg me-1"></i>Ghi khoản chi
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th class="text-center" style="width: 70px;">STT</th>
+                        <th>Ngày chi</th>
+                        <th>Nội dung</th>
+                        <th class="text-end">Số tiền</th>
+                        <th>Nguồn tiền</th>
+                        <th>Người ghi</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ct, stat : ${danhSach}">
+                        <td class="text-center" th:text="${stat.count}">1</td>
+                        <td th:text="${ct.ngayChi != null} ? ${#temporals.format(ct.ngayChi, 'dd/MM/yyyy')} : '—'">01/12/2026</td>
+                        <td class="fw-semibold">
+                            <span th:if="${ct.khoanChi != null}" th:text="${ct.khoanChi}">Tiền điện</span>
+                            <span th:unless="${ct.khoanChi != null}" class="text-muted fst-italic fw-normal">Chưa ghi nội dung</span>
+                        </td>
+                        <td class="text-end fw-semibold text-danger" th:text="${#numbers.formatDecimal(ct.soTien, 1, 'POINT', 0, 'COMMA')} + ' đ'">350.000 đ</td>
+                        <td><span class="badge text-bg-light border" th:text="${ct.taiKhoanChi}">Tiền mặt</span></td>
+                        <td th:text="${ct.taiKhoan.tenDangNhap}">admin01</td>
+                        <td class="text-end text-nowrap">
+                            <a th:href="@{/admin/chi-tieu/{ma}/edit(ma=${ct.maChiTieu})}" class="btn btn-sm btn-outline-primary" title="Sửa">
+                                <i class="bi bi-pencil"></i>
+                            </a>
+                            <form th:action="@{/admin/chi-tieu/{ma}/delete(ma=${ct.maChiTieu})}" method="post" class="d-inline"
+                                  data-confirm-title="Xóa khoản chi" data-confirm-button="Xóa"
+                                  th:data-confirm="'Bạn có chắc muốn xóa khoản chi ' + ${#numbers.formatDecimal(ct.soTien, 1, 'POINT', 0, 'COMMA')} + ' đ' + (${ct.khoanChi != null} ? ' (' + ${ct.khoanChi} + ')' : '') + '?'">
+                                <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                        <td colspan="7" class="text-center text-muted py-4">Không có khoản chi nào phù hợp.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer bg-white small text-muted d-flex justify-content-between">
+                <span th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' khoản chi'">Tổng: 0 khoản chi</span>
+                <span>Tổng tiền chi: <strong class="text-danger" th:text="${#numbers.formatDecimal(tongTien, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</strong></span>
+            </div>
+        </div>
+    </fieldset>
+</div>
+</body>
+</html>
