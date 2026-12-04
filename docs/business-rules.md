@@ -36,7 +36,7 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
    - `Phần trăm`: `giam = tamTinh × GiaTriGiam / 100`; `Tiền mặt`: `giam = GiaTriGiam`
    - `giam` không vượt quá `tamTinh`; `TongGiaTien = tamTinh − giam` (làm tròn 0 chữ số thập phân)
    - Kiểm chứng với dữ liệu mẫu HD01: (250.000 + 165.000) × 85% = 352.750 ✔
-5. **Thanh toán**: hóa đơn phải có ≥ 1 món → `Đã thanh toán`; bàn về `Trống` nếu không còn hóa đơn mở nào khác.
+5. **Thanh toán**: hóa đơn phải có ≥ 1 món → `Đã thanh toán`, `NgayGio` = giờ thanh toán (hóa đơn mở dùng NgayGio là giờ mở bàn; đã thanh toán thì là giờ thu tiền → doanh thu tính theo ngày thu tiền); bàn về `Trống` nếu không còn hóa đơn mở nào khác. Danh sách `/hoa-don` sắp xếp `NgayGio` giảm dần nên hóa đơn vừa thanh toán nằm đầu.
 6. **Hủy bàn**: hóa đơn `Chưa thanh toán` của bàn → `Đã hủy`; bàn về `Trống`.
 7. Hóa đơn `Đã thanh toán`/`Đã hủy` không được sửa.
 8. **Đặt bàn**: chỉ bàn `Trống`. Tạo HOADON `Chưa thanh toán` chưa có món + CHITIETDATBAN (tên, SĐT khách, `NgayGioDatBan` = giờ khách đến) → BAN = `Đã đặt`. Khách đến, gọi món đầu tiên → `Có khách`.
@@ -51,6 +51,9 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 
 ## Xóa dữ liệu
 - Không xóa bản ghi đang được tham chiếu (vd món đã có trong hóa đơn) → báo lỗi tiếng Việt, gợi ý đổi trạng thái thay vì xóa.
+- **Thực đơn**: mã tự sinh `TD`, người tạo = nhân viên đang đăng nhập, tên món không trùng (không phân biệt hoa thường), giá 1.000–10.000.000 đ. Món đã có trong hóa đơn không xóa được → chuyển `Hết món`. Xóa món thì xóa luôn công thức (CHITIETTHUCDON).
+- **Khuyến mãi**: mã tự sinh `KM`. `Phần trăm` ≤ 100; ngày kết thúc ≥ ngày bắt đầu; ngày để trống = không giới hạn. KM đã dùng trong hóa đơn không xóa được → chuyển `Ngừng áp dụng`.
+- **Hóa đơn đã thanh toán** hiển thị/in theo `TongGiaTien` đã lưu (giảm giá = tạm tính − TongGiaTien), nên sửa khuyến mãi sau này không làm đổi số liệu cũ.
 - **Xóa bàn**: chỉ chặn khi bàn `Có khách`/`Đã đặt` hoặc còn hóa đơn `Chưa thanh toán`. Ngược lại xóa các dòng CHITIETDATBAN của bàn rồi xóa BAN; HOADON/CHITIETHOADON giữ nguyên nên doanh thu không đổi.
 
 ## Mã tự sinh

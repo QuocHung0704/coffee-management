@@ -89,7 +89,54 @@
     </main>
 </div>
 
+<div class="modal fade" id="confirmModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmTitle">Xác nhận</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body" id="confirmMessage"></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Không</button>
+                <button type="button" class="btn btn-danger" id="confirmAccept">Đồng ý</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    (function () {
+        const modalElement = document.getElementById('confirmModal');
+        const confirmModal = new bootstrap.Modal(modalElement);
+        const acceptButton = document.getElementById('confirmAccept');
+        let pendingForm = null;
+
+        document.addEventListener('submit', function (event) {
+            const form = event.target;
+            if (!form.dataset.confirm) {
+                return;
+            }
+            event.preventDefault();
+            pendingForm = form;
+            document.getElementById('confirmTitle').textContent = form.dataset.confirmTitle || 'Xác nhận';
+            document.getElementById('confirmMessage').textContent = form.dataset.confirm;
+            acceptButton.textContent = form.dataset.confirmButton || 'Đồng ý';
+            acceptButton.className = 'btn ' + (form.dataset.confirmStyle || 'btn-danger');
+            confirmModal.show();
+        });
+
+        acceptButton.addEventListener('click', function () {
+            if (pendingForm) {
+                const form = pendingForm;
+                pendingForm = null;
+                confirmModal.hide();
+                form.submit();
+            }
+        });
+    })();
+</script>
 <th:block layout:fragment="scripts"></th:block>
 </body>
 </html>

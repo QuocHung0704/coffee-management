@@ -143,8 +143,9 @@
                        th:href="@{/ban-hang/hoa-don/{h}/in(h=${hd.hoaDon.maHoaDon})}">
                         <i class="bi bi-printer me-1"></i>In
                     </a>
-                    <form method="post" id="payForm" th:if="${coMon}" th:action="@{/ban-hang/{m}/thanh-toan(m=${ma})}"
-                          th:data-tong="${#numbers.formatDecimal(hd.tongCong(), 0, 'POINT', 0, 'COMMA')}">
+                    <form method="post" th:if="${coMon}" th:action="@{/ban-hang/{m}/thanh-toan(m=${ma})}"
+                          data-confirm-title="Thanh toán" data-confirm-button="Thanh toán" data-confirm-style="btn-success"
+                          th:data-confirm="'Thanh toán ' + ${banChon.ban.tenBan} + ' với tổng ' + ${#numbers.formatDecimal(hd.tongCong(), 0, 'POINT', 0, 'COMMA')} + ' đ?'">
                         <button type="submit" class="btn btn-success">
                             <i class="bi bi-cash-coin me-1"></i>Thanh toán
                         </button>
@@ -159,7 +160,6 @@
     <script>
         const menuSearch = document.getElementById('menuSearch');
         const menuRows = document.querySelectorAll('.menu-row');
-        const payForm = document.getElementById('payForm');
 
         menuSearch.addEventListener('input', function () {
             const keyword = menuSearch.value.trim().toLowerCase();
@@ -167,14 +167,6 @@
                 row.classList.toggle('d-none', !row.dataset.name.includes(keyword));
             });
         });
-
-        if (payForm) {
-            payForm.addEventListener('submit', function (event) {
-                if (!confirm('Thanh toán ' + payForm.dataset.tong + ' đ?')) {
-                    event.preventDefault();
-                }
-            });
-        }
     </script>
 </th:block>
 </body>

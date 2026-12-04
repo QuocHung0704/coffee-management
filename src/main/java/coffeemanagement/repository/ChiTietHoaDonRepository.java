@@ -7,4 +7,6 @@ import java.util.List;
 
 public interface ChiTietHoaDonRepository extends JpaRepository<ChiTietHoaDon, ChiTietHoaDon.Id> {
     List<ChiTietHoaDon> findByHoaDonMaHoaDonOrderByThucDonTenMonAsc(String maHoaDon);
+
+    boolean existsByThucDonMaThucDon(String maThucDon);
 }

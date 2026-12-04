@@ -17,16 +17,35 @@ public interface HoaDonRepository extends JpaRepository<HoaDon, String> {
 
     List<HoaDon> findTop10ByOrderByNgayGioDesc();
 
+    boolean existsByKhuyenMaiMaKhuyenMai(String maKhuyenMai);
+
     @Query("""
             select h from HoaDon h
-            where (:trangThai is null or h.trangThai = :trangThai)
-              and h.ngayGio >= :tu and h.ngayGio < :den
-            order by h.ngayGio desc
+            where (:keyword is null or h.maHoaDon like %:keyword%)
+              and (:trangThai is null or h.trangThai = :trangThai)
+              and (:tu is null or h.ngayGio >= :tu)
+              and (:den is null or h.ngayGio < :den)
+            order by h.ngayGio desc, h.maHoaDon desc
             """)
-    Page<HoaDon> search(@Param("trangThai") String trangThai,
+    Page<HoaDon> search(@Param("keyword") String keyword,
+                        @Param("trangThai") String trangThai,
                         @Param("tu") LocalDateTime tu,
                         @Param("den") LocalDateTime den,
                         Pageable pageable);
+
+    @Query("""
+            select coalesce(sum(h.tongGiaTien), 0) from HoaDon h
+            where h.trangThai = :daThanhToan
+              and (:keyword is null or h.maHoaDon like %:keyword%)
+              and (:trangThai is null or h.trangThai = :trangThai)
+              and (:tu is null or h.ngayGio >= :tu)
+              and (:den is null or h.ngayGio < :den)
+            """)
+    BigDecimal sumDoanhThu(@Param("daThanhToan") String daThanhToan,
+                           @Param("keyword") String keyword,
+                           @Param("trangThai") String trangThai,
+                           @Param("tu") LocalDateTime tu,
+                           @Param("den") LocalDateTime den);
 
     @Query("""
             select coalesce(sum(h.tongGiaTien), 0) from HoaDon h

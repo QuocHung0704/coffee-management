@@ -6,6 +6,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.Collection;
 import java.util.List;
 
 public interface ChiTietDatBanRepository extends JpaRepository<ChiTietDatBan, ChiTietDatBan.Id> {
@@ -20,6 +21,8 @@ public interface ChiTietDatBanRepository extends JpaRepository<ChiTietDatBan, Ch
     List<ChiTietDatBan> findByHoaDonMaHoaDonOrderByNgayGioDatBanAsc(String maHoaDon);
 
     List<ChiTietDatBan> findByBanMaBanAndHoaDonMaHoaDon(String maBan, String maHoaDon);
+
+    List<ChiTietDatBan> findByHoaDonMaHoaDonIn(Collection<String> maHoaDon);
 
     boolean existsByNhanVienMaNhanVien(String maNhanVien);
 
