@@ -1,0 +1,14 @@
+target
+dist
+uploads
+docs
+docker
+.git
+.idea
+.vscode
+.claude
+.mvn
+mvnw
+mvnw.cmd
+**/application-local.properties
+*.md
