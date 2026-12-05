@@ -301,7 +301,15 @@ body {
 
 .login-page {
     min-height: 100vh;
-    background: linear-gradient(135deg, #6f4e37 0%, #3e2a1f 100%);
+    background: #24160d url("../images/login-cafe.svg") center / cover no-repeat;
+}
+
+.login-card {
+    background: rgba(255, 250, 244, .92);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border-radius: 1rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, .45);
 }
 
 @media print {
