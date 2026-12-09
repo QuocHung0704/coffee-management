@@ -18,7 +18,7 @@ public class ThucDonForm {
 
     private String maThucDon;
 
-    @NotBlank(message = "Tên món không được để trống")
+    @NotBlank(message = "Vui lòng nhập tên món")
     @Size(max = 150, message = "Tên món tối đa 150 ký tự")
     private String tenMon;
 

@@ -34,11 +34,11 @@
                     </select>
                 </div>
                 <div class="col-md-auto d-flex gap-2">
-                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Lọc</button>
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Lọc</button>
                     <a th:href="@{/admin/kho/xuat}" class="btn btn-outline-secondary">Xóa lọc</a>
                 </div>
             </form>
-            <a th:href="@{/admin/kho/xuat/new}" class="btn text-white" style="background-color: #6f4e37;">
+            <a th:href="@{/admin/kho/xuat/new}" class="btn btn-brand">
                 <i class="bi bi-plus-lg me-1"></i>Lập phiếu xuất
             </a>
         </div>
@@ -49,7 +49,6 @@
                     <thead class="table-light">
                     <tr>
                         <th class="text-center" style="width: 70px;">STT</th>
-                        <th>Ngày xuất</th>
                         <th>Hàng hóa</th>
                         <th class="text-end">Số lượng</th>
                         <th class="text-end">Đơn giá</th>
@@ -59,15 +58,25 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="dx, stat : ${danhSach}">
-                        <td class="text-center" th:text="${stat.count}">1</td>
-                        <td th:text="${#temporals.format(dx.ngayXuat, 'dd/MM/yyyy')}">01/12/2026</td>
+                    <tr th:each="dx, stat : ${trang.content}">
+                        <td class="text-center" th:text="${trang.number * trang.size + stat.count}">1</td>
                         <td class="fw-semibold" th:text="${dx.hangHoa.tenHangHoa}">Cà phê hạt</td>
                         <td class="text-end" th:text="${#numbers.formatInteger(dx.soLuong, 1, 'POINT')} + ' ' + ${dx.hangHoa.donViTinh.tenDonVi}">10 Kg</td>
                         <td class="text-end" th:text="${#numbers.formatDecimal(dx.tongTienXuat / dx.soLuong, 1, 'POINT', 0, 'COMMA')} + ' đ'">220.000 đ</td>
                         <td class="text-end fw-semibold" th:text="${#numbers.formatDecimal(dx.tongTienXuat, 1, 'POINT', 0, 'COMMA')} + ' đ'">2.200.000 đ</td>
                         <td th:text="${dx.nhanVien.hoVaTen}">Nguyễn Văn A</td>
                         <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" title="Xem"
+                                    data-bs-toggle="modal" data-bs-target="#detailModal"
+                                    th:data-code="${dx.maDonXuat}"
+                                    th:data-date="${#temporals.format(dx.ngayXuat, 'dd/MM/yyyy')}"
+                                    th:data-goods="${dx.hangHoa.tenHangHoa}"
+                                    th:data-quantity="${#numbers.formatInteger(dx.soLuong, 1, 'POINT')} + ' ' + ${dx.hangHoa.donViTinh.tenDonVi}"
+                                    th:data-price="${#numbers.formatDecimal(dx.tongTienXuat / dx.soLuong, 1, 'POINT', 0, 'COMMA')} + ' đ'"
+                                    th:data-total="${#numbers.formatDecimal(dx.tongTienXuat, 1, 'POINT', 0, 'COMMA')} + ' đ'"
+                                    th:data-staff="${dx.nhanVien.hoVaTen}">
+                                <i class="bi bi-eye"></i>
+                            </button>
                             <a th:href="@{/admin/kho/xuat/{ma}/edit(ma=${dx.maDonXuat})}" class="btn btn-sm btn-outline-primary" title="Sửa">
                                 <i class="bi bi-pencil"></i>
                             </a>
@@ -80,18 +89,59 @@
                             </form>
                         </td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(danhSach)}">
-                        <td colspan="8" class="text-center text-muted py-4">Không có phiếu xuất nào phù hợp.</td>
+                    <tr th:if="${trang.empty}">
+                        <td colspan="7" class="text-center text-muted py-4">Không có phiếu xuất nào phù hợp.</td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer bg-white small text-muted d-flex justify-content-between">
-                <span th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' phiếu'">Tổng: 0 phiếu</span>
+            <div class="card-footer bg-white small text-muted d-flex flex-wrap align-items-center gap-3">
+                <span th:text="'Tổng: ' + ${trang.totalElements} + ' phiếu'">Tổng: 0 phiếu</span>
                 <span>Tổng tiền xuất: <strong class="text-dark" th:text="${#numbers.formatDecimal(tongTien, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</strong></span>
+                <nav th:replace="~{fragments/phan-trang :: phanTrang(${trang})}"></nav>
             </div>
         </div>
     </fieldset>
+
+    <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalTitle">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailModalTitle">Chi tiết phiếu xuất</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <dl class="modal-body row mb-0">
+                    <dt class="col-5 fw-normal text-muted">Mã phiếu</dt>
+                    <dd class="col-7" data-field="code"></dd>
+                    <dt class="col-5 fw-normal text-muted">Ngày xuất</dt>
+                    <dd class="col-7" data-field="date"></dd>
+                    <dt class="col-5 fw-normal text-muted">Hàng hóa</dt>
+                    <dd class="col-7 fw-semibold" data-field="goods"></dd>
+                    <dt class="col-5 fw-normal text-muted">Số lượng</dt>
+                    <dd class="col-7" data-field="quantity"></dd>
+                    <dt class="col-5 fw-normal text-muted">Đơn giá</dt>
+                    <dd class="col-7" data-field="price"></dd>
+                    <dt class="col-5 fw-normal text-muted">Tổng tiền</dt>
+                    <dd class="col-7 fw-semibold" data-field="total"></dd>
+                    <dt class="col-5 fw-normal text-muted">Người xuất</dt>
+                    <dd class="col-7" data-field="staff"></dd>
+                </dl>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+<th:block layout:fragment="scripts">
+    <script>
+        document.getElementById('detailModal').addEventListener('show.bs.modal', function (event) {
+            const sourceButton = event.relatedTarget;
+            this.querySelectorAll('[data-field]').forEach(function (field) {
+                field.textContent = sourceButton.dataset[field.dataset.field] || '';
+            });
+        });
+    </script>
+</th:block>
 </body>
 </html>

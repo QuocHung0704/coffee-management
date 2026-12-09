@@ -19,7 +19,7 @@
         <div class="card-body p-4">
             <h5 class="mb-4" th:text="${editMode} ? 'Sửa thiết bị ' + ${form.tenThietBi} : 'Thêm thiết bị mới'">Thêm thiết bị mới</h5>
 
-            <form id="deviceForm" th:action="@{/admin/thiet-bi/save}" th:object="${form}" method="post" novalidate>
+            <form id="deviceForm" th:action="@{/admin/thiet-bi/save}" th:object="${form}" method="post" novalidate data-autofocus>
                 <input type="hidden" name="editMode" th:value="${editMode}">
                 <input type="hidden" th:field="*{maThietBi}">
 
@@ -28,8 +28,8 @@
                     <input type="text" id="tenThietBi" th:field="*{tenThietBi}" class="form-control"
                            th:classappend="${#fields.hasErrors('tenThietBi')} ? 'is-invalid'"
                            maxlength="150" placeholder="VD: Tủ lạnh 2 cánh"
-                           data-required-message="Tên thiết bị không được để trống">
-                    <div class="invalid-feedback" th:errors="*{tenThietBi}">Tên thiết bị không được để trống</div>
+                           data-required-message="Vui lòng nhập tên thiết bị">
+                    <div class="invalid-feedback" th:errors="*{tenThietBi}">Vui lòng nhập tên thiết bị</div>
                 </div>
 
                 <div class="row g-2 mb-3">
@@ -66,7 +66,7 @@
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                    <button type="submit" class="btn btn-brand">
                         <i class="bi bi-save me-1"></i>Lưu
                     </button>
                     <a th:href="@{/admin/thiet-bi}" class="btn btn-outline-secondary">Hủy</a>

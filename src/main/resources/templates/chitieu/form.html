@@ -19,7 +19,7 @@
         <div class="card-body p-4">
             <h5 class="mb-4" th:text="${editMode} ? 'Sửa khoản chi' : 'Ghi khoản chi mới'">Ghi khoản chi mới</h5>
 
-            <form id="expenseForm" th:action="@{/admin/chi-tieu/save}" th:object="${form}" method="post" novalidate>
+            <form id="expenseForm" th:action="@{/admin/chi-tieu/save}" th:object="${form}" method="post" novalidate data-autofocus>
                 <input type="hidden" name="editMode" th:value="${editMode}">
                 <input type="hidden" th:field="*{maChiTieu}">
 
@@ -28,8 +28,8 @@
                     <input type="text" id="khoanChi" th:field="*{khoanChi}" class="form-control"
                            th:classappend="${#fields.hasErrors('khoanChi')} ? 'is-invalid'"
                            maxlength="100" placeholder="VD: Tiền điện tháng 12"
-                           data-required-message="Nội dung chi không được để trống">
-                    <div class="invalid-feedback" th:errors="*{khoanChi}">Nội dung chi không được để trống</div>
+                           data-required-message="Vui lòng nhập nội dung chi">
+                    <div class="invalid-feedback" th:errors="*{khoanChi}">Vui lòng nhập nội dung chi</div>
                 </div>
 
                 <div class="row g-2 mb-3">
@@ -65,7 +65,7 @@
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                    <button type="submit" class="btn btn-brand">
                         <i class="bi bi-save me-1"></i>Lưu
                     </button>
                     <a th:href="@{/admin/chi-tieu}" class="btn btn-outline-secondary">Hủy</a>

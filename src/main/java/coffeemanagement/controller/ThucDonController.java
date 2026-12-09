@@ -6,6 +6,7 @@ import coffeemanagement.entity.ThucDon;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.ThucDonService;
 import jakarta.validation.Valid;
+import coffeemanagement.util.PhanTrang;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -51,8 +52,9 @@ public class ThucDonController {
     @GetMapping
     public String list(@RequestParam(required = false) String keyword,
                        @RequestParam(required = false) String trangThai,
+                       @RequestParam(defaultValue = "0") int page,
                        Model model) {
-        model.addAttribute("danhSach", thucDonService.search(keyword, trangThai));
+        model.addAttribute("trang", PhanTrang.cat(thucDonService.search(keyword, trangThai), page));
         model.addAttribute("keyword", keyword);
         model.addAttribute("trangThai", trangThai);
         return "thucdon/list";

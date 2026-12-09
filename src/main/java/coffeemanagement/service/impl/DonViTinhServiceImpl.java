@@ -11,6 +11,7 @@ import coffeemanagement.util.CodeGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.StringUtils;
 
 import java.util.List;
 import java.util.Map;
@@ -41,6 +42,12 @@ public class DonViTinhServiceImpl implements DonViTinhService {
     public DonViTinh findById(String maDonViTinh) {
         return donViTinhRepository.findById(maDonViTinh)
                 .orElseThrow(() -> new NotFoundException("Không tìm thấy đơn vị tính " + maDonViTinh));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public boolean trungTen(String tenDonVi, String boQuaMa) {
+        return StringUtils.hasText(tenDonVi) && donViTinhRepository.existsTenDonVi(tenDonVi.trim(), boQuaMa);
     }
 
     @Override
@@ -78,7 +85,7 @@ public class DonViTinhServiceImpl implements DonViTinhService {
     }
 
     private void kiemTraTrungTen(String tenDonVi, String boQuaMa) {
-        if (donViTinhRepository.existsTenDonVi(tenDonVi, boQuaMa)) {
+        if (trungTen(tenDonVi, boQuaMa)) {
             throw new BusinessException("Đơn vị " + tenDonVi + " đã tồn tại.");
         }
     }

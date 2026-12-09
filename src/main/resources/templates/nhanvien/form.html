@@ -8,18 +8,18 @@
 </head>
 <body>
 <div layout:fragment="content">
-    <fieldset class="section-box">
+    <fieldset class="section-box" style="max-width: 1000px;">
         <legend th:text="${editMode} ? 'Chỉnh sửa nhân viên' : 'Thêm nhân viên'">Thêm nhân viên</legend>
 
         <form id="nhanVienForm" th:action="@{/admin/nhan-vien/save}" th:object="${form}" method="post"
-              enctype="multipart/form-data" novalidate>
+              enctype="multipart/form-data" novalidate data-autofocus>
             <input type="hidden" name="editMode" th:value="${editMode}">
             <input type="hidden" th:field="*{maNhanVien}">
 
             <div class="row g-4">
                 <div class="col-lg-8">
                     <div class="row mb-3 align-items-start">
-                        <label for="hoVaTen" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Họ và tên:</label>
+                        <label for="hoVaTen" class="col-sm-3 col-form-label">Họ và tên (*)</label>
                         <div class="col-sm-9">
                             <input type="text" id="hoVaTen" th:field="*{hoVaTen}" class="form-control" maxlength="100"
                                    th:classappend="${#fields.hasErrors('hoVaTen')} ? 'is-invalid'"
@@ -29,7 +29,7 @@
                     </div>
 
                     <div class="row mb-3 align-items-start">
-                        <label for="diaChi" class="col-sm-3 col-form-label">Địa chỉ:</label>
+                        <label for="diaChi" class="col-sm-3 col-form-label">Địa chỉ</label>
                         <div class="col-sm-9">
                             <input type="text" id="diaChi" th:field="*{diaChi}" class="form-control" maxlength="255"
                                    th:classappend="${#fields.hasErrors('diaChi')} ? 'is-invalid'">
@@ -38,7 +38,7 @@
                     </div>
 
                     <div class="row mb-3 align-items-start">
-                        <label for="maChucVu" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Chức vụ:</label>
+                        <label for="maChucVu" class="col-sm-3 col-form-label">Chức vụ (*)</label>
                         <div class="col-sm-4">
                             <select id="maChucVu" th:field="*{maChucVu}" class="form-select"
                                     th:classappend="${#fields.hasErrors('maChucVu')} ? 'is-invalid'"
@@ -49,14 +49,14 @@
                             </select>
                             <div class="invalid-feedback" th:errors="*{maChucVu}">Vui lòng chọn chức vụ</div>
                         </div>
-                        <label for="luong" class="col-sm-2 col-form-label text-sm-end">Lương:</label>
+                        <label for="luong" class="col-sm-2 col-form-label text-sm-end">Lương</label>
                         <div class="col-sm-3">
-                            <input type="text" id="luong" class="form-control bg-secondary-subtle" readonly tabindex="-1">
+                            <input type="text" id="luong" class="form-control" readonly tabindex="-1">
                         </div>
                     </div>
 
                     <div class="row mb-3 align-items-start">
-                        <label for="soDienThoai" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Số điện thoại:</label>
+                        <label for="soDienThoai" class="col-sm-3 col-form-label">Số điện thoại (*)</label>
                         <div class="col-sm-9">
                             <input type="tel" id="soDienThoai" th:field="*{soDienThoai}" class="form-control" maxlength="10"
                                    th:classappend="${#fields.hasErrors('soDienThoai')} ? 'is-invalid'"
@@ -66,7 +66,7 @@
                     </div>
 
                     <div class="row mb-3 align-items-start">
-                        <label for="tenDangNhap" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Tên đăng nhập:</label>
+                        <label for="tenDangNhap" class="col-sm-3 col-form-label">Tên đăng nhập (*)</label>
                         <div class="col-sm-9">
                             <input type="text" id="tenDangNhap" th:field="*{tenDangNhap}" class="form-control" maxlength="50"
                                    th:classappend="${#fields.hasErrors('tenDangNhap')} ? 'is-invalid'"
@@ -76,29 +76,33 @@
                     </div>
 
                     <div class="row mb-3 align-items-start">
-                        <label for="matKhau" class="col-sm-3 col-form-label">
-                            <span class="text-danger" th:unless="${editMode}">*</span>
-                            <span th:text="${editMode} ? 'Mật khẩu mới:' : 'Mật khẩu:'">Mật khẩu:</span>
-                        </label>
+                        <label for="matKhau" class="col-sm-3 col-form-label"
+                               th:text="${editMode} ? 'Mật khẩu mới' : 'Mật khẩu (*)'">Mật khẩu (*)</label>
                         <div class="col-sm-9">
-                            <input type="password" id="matKhau" th:field="*{matKhau}" class="form-control" maxlength="100"
-                                   th:classappend="${#fields.hasErrors('matKhau')} ? 'is-invalid'"
-                                   th:data-required-message="${editMode} ? null : 'Vui lòng nhập mật khẩu'"
-                                   autocomplete="new-password">
-                            <div class="invalid-feedback" th:errors="*{matKhau}">Vui lòng nhập mật khẩu</div>
+                            <div class="input-group has-validation">
+                                <input type="password" id="matKhau" th:field="*{matKhau}" class="form-control" maxlength="100"
+                                       th:classappend="${#fields.hasErrors('matKhau')} ? 'is-invalid'"
+                                       th:data-required-message="${editMode} ? null : 'Vui lòng nhập mật khẩu'"
+                                       autocomplete="new-password">
+                                <button type="button" id="togglePassword" class="btn btn-outline-secondary"
+                                        tabindex="-1" title="Hiện/ẩn mật khẩu">
+                                    <i class="bi bi-eye"></i>
+                                </button>
+                                <div class="invalid-feedback" th:errors="*{matKhau}">Vui lòng nhập mật khẩu</div>
+                            </div>
                             <div class="form-text" th:if="${editMode}">Để trống nếu không đổi mật khẩu.</div>
                         </div>
                     </div>
 
                     <div class="row mb-3 align-items-start">
-                        <label for="quyenHan" class="col-sm-3 col-form-label"><span class="text-danger">*</span> Quyền:</label>
+                        <label for="quyenHan" class="col-sm-3 col-form-label">Quyền (*)</label>
                         <div class="col-sm-4">
                             <select id="quyenHan" th:field="*{quyenHan}" class="form-select">
                                 <option th:value="${quyenNhanVien}">Nhân viên</option>
                                 <option th:value="${quyenQuanLy}">Quản lý</option>
                             </select>
                         </div>
-                        <label for="trangThai" class="col-sm-2 col-form-label text-sm-end">Trạng thái:</label>
+                        <label for="trangThai" class="col-sm-2 col-form-label text-sm-end">Trạng thái</label>
                         <div class="col-sm-3">
                             <select id="trangThai" th:field="*{trangThai}" class="form-select">
                                 <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}">Hoạt động</option>
@@ -120,12 +124,13 @@
                 </div>
             </div>
 
-            <div class="d-flex justify-content-center gap-3 mt-3">
-                <button type="submit" class="btn btn-light border px-4" th:text="${editMode} ? 'Lưu' : 'Thêm'">Thêm</button>
-                <a th:href="@{/admin/nhan-vien}" class="btn btn-light border px-4">Hủy</a>
+            <div class="d-flex gap-2 mt-3">
+                <button type="submit" class="btn btn-brand">
+                    <i class="bi bi-save me-1"></i>Lưu
+                </button>
+                <a th:href="@{/admin/nhan-vien}" class="btn btn-outline-secondary">Hủy</a>
             </div>
-
-            <p class="text-danger mt-4 mb-0">(*) : Các trường bắt buộc nhập</p>
+            <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
         </form>
     </fieldset>
 </div>
@@ -174,7 +179,7 @@
             const message = getErrorMessage(input);
             input.classList.toggle('is-invalid', message !== '');
             if (message !== '') {
-                input.parentElement.querySelector('.invalid-feedback').textContent = message;
+                input.closest('.col-sm-9, .col-sm-4').querySelector('.invalid-feedback').textContent = message;
             }
             return message === '';
         }
@@ -205,6 +210,12 @@
             });
         });
 
+        document.getElementById('togglePassword').addEventListener('click', function () {
+            const isHidden = passwordInput.type === 'password';
+            passwordInput.type = isHidden ? 'text' : 'password';
+            this.querySelector('i').className = isHidden ? 'bi bi-eye-slash' : 'bi bi-eye';
+        });
+
         positionSelect.addEventListener('change', updateSalary);
         updateSalary();
 
@@ -220,9 +231,9 @@
             }
             let message = '';
             if (!allowedAvatarTypes.includes(file.type)) {
-                message = 'Ảnh chỉ nhận định dạng JPG, PNG, WEBP hoặc GIF.';
+                message = 'Ảnh chỉ nhận định dạng JPG, PNG, WEBP hoặc GIF';
             } else if (file.size > maxAvatarSize) {
-                message = 'Ảnh tối đa 2MB.';
+                message = 'Ảnh tối đa 2MB';
             }
             if (message !== '') {
                 avatarInput.value = '';

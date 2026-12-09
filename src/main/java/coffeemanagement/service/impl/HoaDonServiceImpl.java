@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class HoaDonServiceImpl implements HoaDonService {
 
-    private static final int SO_DONG_MOI_TRANG = 20;
+    private static final int SO_DONG_MOI_TRANG = 10;
 
     private final HoaDonRepository hoaDonRepository;
     private final ChiTietHoaDonRepository chiTietHoaDonRepository;

@@ -33,12 +33,12 @@
                 </div>
                 <div class="col-md-auto d-flex gap-2">
                     <button type="submit" class="btn btn-outline-primary">
-                        <i class="bi bi-search me-1"></i>Lọc
+                        <i class="bi bi-funnel me-1"></i>Lọc
                     </button>
                     <a th:href="@{/admin/khuyen-mai}" class="btn btn-outline-secondary">Xóa lọc</a>
                 </div>
             </form>
-            <a th:href="@{/admin/khuyen-mai/new}" class="btn text-white" style="background-color: #6f4e37;">
+            <a th:href="@{/admin/khuyen-mai/new}" class="btn btn-brand">
                 <i class="bi bi-plus-lg me-1"></i>Thêm khuyến mãi
             </a>
         </div>
@@ -59,7 +59,7 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="km : ${danhSach}"
+                    <tr th:each="km : ${trang.content}"
                         th:with="dangDung=${km.trangThai == dangApDung},
                                  hetHan=${km.ngayKetThuc != null and km.ngayKetThuc.isBefore(homNay)},
                                  chuaBatDau=${km.ngayBatDau != null and km.ngayBatDau.isAfter(homNay)}">
@@ -106,14 +106,16 @@
                             </form>
                         </td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                    <tr th:if="${trang.empty}">
                         <td colspan="8" class="text-center text-muted py-4">Không có khuyến mãi nào phù hợp.</td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer bg-white small text-muted"
-                 th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' khuyến mãi'">Tổng: 0 khuyến mãi</div>
+            <div class="card-footer bg-white d-flex flex-wrap align-items-center gap-3 small">
+                <span class="text-muted" th:text="'Tổng: ' + ${trang.totalElements} + ' khuyến mãi'">Tổng: 0 khuyến mãi</span>
+                <nav th:replace="~{fragments/phan-trang :: phanTrang(${trang})}"></nav>
+            </div>
         </div>
     </fieldset>
 </div>

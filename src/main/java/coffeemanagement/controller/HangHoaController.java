@@ -7,6 +7,7 @@ import coffeemanagement.entity.HangHoa;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.DonViTinhService;
 import coffeemanagement.service.HangHoaService;
+import coffeemanagement.util.PhanTrang;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -49,8 +50,9 @@ public class HangHoaController {
     public String list(@RequestParam(required = false) String keyword,
                        @RequestParam(required = false) String maDonViTinh,
                        @RequestParam(defaultValue = "false") boolean sapHet,
+                       @RequestParam(defaultValue = "0") int page,
                        Model model) {
-        model.addAttribute("danhSach", hangHoaService.search(keyword, maDonViTinh, sapHet));
+        model.addAttribute("trang", PhanTrang.cat(hangHoaService.search(keyword, maDonViTinh, sapHet), page));
         model.addAttribute("keyword", keyword);
         model.addAttribute("maDonViTinh", maDonViTinh);
         model.addAttribute("sapHet", sapHet);
@@ -78,6 +80,10 @@ public class HangHoaController {
                        @RequestParam(defaultValue = "false") boolean editMode,
                        Model model, RedirectAttributes redirectAttributes) {
         model.addAttribute("editMode", editMode);
+        if (hangHoaService.trungTen(form.getTenHangHoa(), editMode ? form.getMaHangHoa() : null)) {
+            bindingResult.rejectValue("tenHangHoa", "duplicate",
+                    "Hàng hóa " + form.getTenHangHoa().trim() + " đã tồn tại");
+        }
         if (bindingResult.hasErrors()) {
             return "hanghoa/form";
         }

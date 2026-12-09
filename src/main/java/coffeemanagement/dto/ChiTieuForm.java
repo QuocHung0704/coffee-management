@@ -20,7 +20,7 @@ public class ChiTieuForm {
 
     private String maChiTieu;
 
-    @NotBlank(message = "Nội dung chi không được để trống")
+    @NotBlank(message = "Vui lòng nhập nội dung chi")
     @Size(max = 100, message = "Nội dung chi tối đa 100 ký tự")
     private String khoanChi;
 

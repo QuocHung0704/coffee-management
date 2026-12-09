@@ -11,6 +11,8 @@ public interface HangHoaService {
 
     HangHoa findById(String maHangHoa);
 
+    boolean trungTen(String tenHangHoa, String boQuaMa);
+
     HangHoa create(HangHoaForm form);
 
     HangHoa update(HangHoaForm form);

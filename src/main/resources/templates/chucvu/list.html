@@ -8,12 +8,17 @@
 </head>
 <body>
 <div layout:fragment="content">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a th:href="@{/admin/nhan-vien}">Nhân viên</a></li>
-            <li class="breadcrumb-item active">Chức vụ</li>
-        </ol>
-    </nav>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/admin/nhan-vien}">Nhân viên</a></li>
+                <li class="breadcrumb-item active">Chức vụ</li>
+            </ol>
+        </nav>
+        <a th:href="@{/admin/nhan-vien}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Quay về
+        </a>
+    </div>
 
     <div class="row g-3">
         <div class="col-lg-7">
@@ -32,9 +37,9 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr th:each="cv, stat : ${danhSach}"
+                            <tr th:each="cv, stat : ${trang.content}"
                                 th:classappend="${editMode and cv.maChucVu == form.maChucVu} ? 'table-warning'">
-                                <td class="text-center" th:text="${stat.count}">1</td>
+                                <td class="text-center" th:text="${trang.number * trang.size + stat.count}">1</td>
                                 <td class="fw-semibold" th:text="${cv.tenChucVu}">Pha chế</td>
                                 <td class="text-end" th:text="${#numbers.formatDecimal(cv.luong, 1, 'POINT', 0, 'COMMA')} + ' đ'">7.000.000 đ</td>
                                 <td class="text-end" th:text="${soNhanVien[cv.maChucVu]}">0</td>
@@ -53,14 +58,16 @@
                                     </form>
                                 </td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(danhSach)}">
+                            <tr th:if="${trang.empty}">
                                 <td colspan="5" class="text-center text-muted py-4">Chưa có chức vụ nào.</td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
-                    <div class="card-footer bg-white small text-muted"
-                         th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' chức vụ'">Tổng: 0 chức vụ</div>
+                    <div class="card-footer bg-white d-flex flex-wrap align-items-center gap-3 small">
+                        <span class="text-muted" th:text="'Tổng: ' + ${trang.totalElements} + ' chức vụ'">Tổng: 0 chức vụ</span>
+                        <nav th:replace="~{fragments/phan-trang :: phanTrang(${trang})}"></nav>
+                    </div>
                 </div>
             </fieldset>
         </div>
@@ -70,7 +77,8 @@
                 <div class="card-body p-4">
                     <h5 class="mb-4" th:text="${editMode} ? 'Sửa chức vụ' : 'Thêm chức vụ'">Thêm chức vụ</h5>
 
-                    <form id="positionForm" th:action="@{/admin/nhan-vien/chuc-vu/save}" th:object="${form}" method="post" novalidate>
+                    <form id="positionForm" th:action="@{/admin/nhan-vien/chuc-vu/save}" th:object="${form}" method="post" novalidate
+                          th:attr="data-autofocus=${editMode or #fields.hasAnyErrors()} ? 'true' : null">
                         <input type="hidden" name="editMode" th:value="${editMode}">
                         <input type="hidden" th:field="*{maChucVu}">
 
@@ -79,8 +87,8 @@
                             <input type="text" id="tenChucVu" th:field="*{tenChucVu}" class="form-control"
                                    th:classappend="${#fields.hasErrors('tenChucVu')} ? 'is-invalid'"
                                    maxlength="100" placeholder="VD: Pha chế"
-                                   data-required-message="Tên chức vụ không được để trống">
-                            <div class="invalid-feedback" th:errors="*{tenChucVu}">Tên chức vụ không được để trống</div>
+                                   data-required-message="Vui lòng nhập tên chức vụ">
+                            <div class="invalid-feedback" th:errors="*{tenChucVu}">Vui lòng nhập tên chức vụ</div>
                         </div>
 
                         <div class="mb-4">
@@ -94,11 +102,10 @@
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                            <button type="submit" class="btn btn-brand">
                                 <i class="bi bi-save me-1"></i>Lưu
                             </button>
                             <a th:if="${editMode}" th:href="@{/admin/nhan-vien/chuc-vu}" class="btn btn-outline-secondary">Hủy sửa</a>
-                            <a th:href="@{/admin/nhan-vien}" class="btn btn-outline-secondary">Về nhân viên</a>
                         </div>
                         <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
                     </form>

@@ -14,6 +14,8 @@ public interface DonViTinhService {
 
     DonViTinh findById(String maDonViTinh);
 
+    boolean trungTen(String tenDonVi, String boQuaMa);
+
     DonViTinh create(DonViTinhForm form);
 
     DonViTinh update(DonViTinhForm form);

@@ -7,6 +7,7 @@ import coffeemanagement.entity.ChucVu;
 import coffeemanagement.entity.NhanVien;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.NhanVienService;
+import coffeemanagement.util.PhanTrang;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.core.Authentication;
@@ -30,6 +31,8 @@ import java.util.List;
 @RequiredArgsConstructor
 public class NhanVienController {
 
+    private static final int SO_DONG_MOI_TRANG = 5;
+
     private final NhanVienService nhanVienService;
 
     @ModelAttribute
@@ -50,8 +53,12 @@ public class NhanVienController {
     public String list(@RequestParam(required = false) String keyword,
                        @RequestParam(required = false) String maChucVu,
                        @RequestParam(required = false) String trangThai,
+                       @RequestParam(defaultValue = "0") int page,
                        Model model) {
-        model.addAttribute("danhSach", nhanVienService.search(keyword, maChucVu, trangThai));
+        if (trangThai == null) {
+            trangThai = TrangThaiTaiKhoan.HOAT_DONG;
+        }
+        model.addAttribute("trang", PhanTrang.cat(nhanVienService.search(keyword, maChucVu, trangThai), page, SO_DONG_MOI_TRANG));
         model.addAttribute("keyword", keyword);
         model.addAttribute("maChucVu", maChucVu);
         model.addAttribute("trangThai", trangThai);
@@ -118,8 +125,8 @@ public class NhanVienController {
     @PostMapping("/{maNhanVien}/delete")
     public String delete(@PathVariable String maNhanVien, Authentication authentication,
                          RedirectAttributes redirectAttributes) {
-        nhanVienService.delete(maNhanVien, authentication.getName());
-        redirectAttributes.addFlashAttribute("success", "Đã xóa nhân viên " + maNhanVien + ".");
+        String hoVaTen = nhanVienService.delete(maNhanVien, authentication.getName());
+        redirectAttributes.addFlashAttribute("success", "Đã xóa nhân viên " + hoVaTen + ".");
         return "redirect:/admin/nhan-vien";
     }
 }

@@ -22,7 +22,7 @@ public class ThietBiForm {
 
     private String maThietBi;
 
-    @NotBlank(message = "Tên thiết bị không được để trống")
+    @NotBlank(message = "Vui lòng nhập tên thiết bị")
     @Size(max = 150, message = "Tên thiết bị tối đa 150 ký tự")
     private String tenThietBi;
 

@@ -26,7 +26,7 @@
                         <span class="input-group-text"><i class="bi bi-person"></i></span>
                         <input type="text" id="username" name="username" class="form-control"
                                th:value="${username}" maxlength="50" autofocus>
-                        <div class="invalid-feedback">Vui lòng nhập tên đăng nhập.</div>
+                        <div class="invalid-feedback">Vui lòng nhập tên đăng nhập</div>
                     </div>
                 </div>
                 <div class="mb-2">
@@ -37,7 +37,7 @@
                         <button type="button" id="togglePassword" class="btn btn-outline-secondary" tabindex="-1">
                             <i class="bi bi-eye"></i>
                         </button>
-                        <div class="invalid-feedback">Vui lòng nhập mật khẩu.</div>
+                        <div class="invalid-feedback">Vui lòng nhập mật khẩu</div>
                     </div>
                     <!--/*/
                     <div th:if="${error != null}" id="loginError" class="text-danger small mt-1">
@@ -49,7 +49,7 @@
                 <div class="text-end mb-3">
                     <a href="#" id="forgotPasswordLink" class="small text-decoration-none">Quên mật khẩu?</a>
                 </div>
-                <button type="submit" class="btn w-100 text-white" style="background-color: #6f4e37;">
+                <button type="submit" class="btn btn-brand w-100">
                     <i class="bi bi-box-arrow-in-right me-1"></i>Đăng nhập
                 </button>
             </form>

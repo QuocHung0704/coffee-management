@@ -19,7 +19,7 @@ public class KhuyenMaiForm {
 
     private String maKhuyenMai;
 
-    @NotBlank(message = "Tên khuyến mãi không được để trống")
+    @NotBlank(message = "Vui lòng nhập tên khuyến mãi")
     @Size(max = 150, message = "Tên khuyến mãi tối đa 150 ký tự")
     private String tenKhuyenMai;
 

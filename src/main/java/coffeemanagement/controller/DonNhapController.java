@@ -8,6 +8,7 @@ import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.DonNhapService;
 import coffeemanagement.service.HangHoaService;
 import jakarta.validation.Valid;
+import coffeemanagement.util.PhanTrang;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
@@ -53,9 +54,10 @@ public class DonNhapController {
     public String list(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuNgay,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate denNgay,
                        @RequestParam(required = false) String maHangHoa,
+                       @RequestParam(defaultValue = "0") int page,
                        Model model) {
         List<DonNhap> danhSach = donNhapService.search(tuNgay, denNgay, maHangHoa);
-        model.addAttribute("danhSach", danhSach);
+        model.addAttribute("trang", PhanTrang.cat(danhSach, page));
         model.addAttribute("tongTien", danhSach.stream().map(DonNhap::getTongTien).reduce(BigDecimal.ZERO, BigDecimal::add));
         model.addAttribute("tuNgay", tuNgay);
         model.addAttribute("denNgay", denNgay);

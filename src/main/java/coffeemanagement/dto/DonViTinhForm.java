@@ -10,7 +10,7 @@ public class DonViTinhForm {
 
     private String maDonViTinh;
 
-    @NotBlank(message = "Tên đơn vị không được để trống")
+    @NotBlank(message = "Vui lòng nhập tên đơn vị")
     @Size(max = 50, message = "Tên đơn vị tối đa 50 ký tự")
     private String tenDonVi;
 

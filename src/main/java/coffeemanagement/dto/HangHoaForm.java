@@ -19,7 +19,7 @@ public class HangHoaForm {
 
     private String maHangHoa;
 
-    @NotBlank(message = "Tên hàng hóa không được để trống")
+    @NotBlank(message = "Vui lòng nhập tên hàng hóa")
     @Size(max = 150, message = "Tên hàng hóa tối đa 150 ký tự")
     private String tenHangHoa;
 

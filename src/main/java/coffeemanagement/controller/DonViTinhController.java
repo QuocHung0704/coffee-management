@@ -4,6 +4,7 @@ import coffeemanagement.dto.DonViTinhForm;
 import coffeemanagement.entity.DonViTinh;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.DonViTinhService;
+import coffeemanagement.util.PhanTrang;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+
+import java.util.List;
 
 @Controller
 @RequestMapping("/admin/hang-hoa/don-vi-tinh")
@@ -30,18 +33,22 @@ public class DonViTinhController {
     }
 
     @GetMapping
-    public String list(@RequestParam(required = false) String sua, Model model) {
+    public String list(@RequestParam(required = false) String sua,
+                       @RequestParam(defaultValue = "0") int page, Model model) {
         boolean editMode = sua != null;
         model.addAttribute("form", editMode ? DonViTinhForm.from(donViTinhService.findById(sua)) : new DonViTinhForm());
-        return hienThi(editMode, model);
+        return hienThi(editMode ? sua : null, page, model);
     }
 
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("form") DonViTinhForm form, BindingResult bindingResult,
                        @RequestParam(defaultValue = "false") boolean editMode,
                        Model model, RedirectAttributes redirectAttributes) {
+        if (donViTinhService.trungTen(form.getTenDonVi(), editMode ? form.getMaDonViTinh() : null)) {
+            bindingResult.rejectValue("tenDonVi", "duplicate", "Đơn vị " + form.getTenDonVi().trim() + " đã tồn tại");
+        }
         if (bindingResult.hasErrors()) {
-            return hienThi(editMode, model);
+            return hienThi(editMode ? form.getMaDonViTinh() : null, 0, model);
         }
         try {
             DonViTinh donViTinh = editMode ? donViTinhService.update(form) : donViTinhService.create(form);
@@ -49,7 +56,7 @@ public class DonViTinhController {
                     (editMode ? "Đã cập nhật đơn vị " : "Đã thêm đơn vị ") + donViTinh.getTenDonVi() + ".");
         } catch (BusinessException ex) {
             model.addAttribute("error", ex.getMessage());
-            return hienThi(editMode, model);
+            return hienThi(editMode ? form.getMaDonViTinh() : null, 0, model);
         }
         return "redirect:/admin/hang-hoa/don-vi-tinh";
     }
@@ -61,10 +68,15 @@ public class DonViTinhController {
         return "redirect:/admin/hang-hoa/don-vi-tinh";
     }
 
-    private String hienThi(boolean editMode, Model model) {
-        model.addAttribute("danhSach", donViTinhService.findAll());
+    private String hienThi(String maDangSua, int page, Model model) {
+        List<DonViTinh> danhSach = donViTinhService.findAll();
+        model.addAttribute("trang", PhanTrang.cat(danhSach, page));
+        model.addAttribute("tenDaCo", danhSach.stream()
+                .filter(donVi -> !donVi.getMaDonViTinh().equals(maDangSua))
+                .map(DonViTinh::getTenDonVi)
+                .toList());
         model.addAttribute("soHangHoa", donViTinhService.demHangHoaTheoDonVi());
-        model.addAttribute("editMode", editMode);
+        model.addAttribute("editMode", maDangSua != null);
         return "donvitinh/list";
     }
 }

@@ -26,6 +26,7 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 - Xóa nhân viên chỉ khi chưa có THUCDON, CHITIETDATBAN, DONNHAP, DONXUAT, CHITIEU tham chiếu; còn lại → khóa tài khoản. Xóa thì xóa cả TAIKHOAN và ảnh.
 - `NHANVIEN.MaChucVu` cho phép NULL ở DB (dữ liệu cũ), nhưng form luôn bắt chọn chức vụ.
 - Quên mật khẩu: hiện chỉ có link trên giao diện, chưa có chức năng.
+- Danh sách nhân viên mặc định lọc trạng thái `Hoạt động`; chọn "Tất cả trạng thái" để xem cả tài khoản đã khóa.
 
 ## Luồng bán hàng
 1. **Mở bàn**: chọn bàn → tạo HOADON (`Chưa thanh toán`, TongGiaTien = 0, NgayGio = now) + 1 dòng CHITIETDATBAN (bàn, nhân viên đang đăng nhập, tên/SĐT khách tùy chọn) → BAN = `Có khách`. Nếu bàn đã có hóa đơn `Chưa thanh toán` thì mở hóa đơn đó, không tạo mới.
@@ -95,3 +96,8 @@ Quản lý-only (`/admin/...`): bàn, thực đơn, hàng hóa, đơn vị tính
 
 ## Mã tự sinh
 `CodeGenerator.generate(prefix)` → `prefix + yyMMddHHmmss + 2 số`. Prefix: `HD`, `DN`, `DX`, `CT`, `TD`, `HH`, `DVT`, `CV`, `TK`, `NV`, `KM`, `TB`, `CD`.
+
+## Giao diện chung
+- Phân trang mọi trang danh sách: Nhân viên 5 dòng/trang, các trang còn lại 10 dòng/trang (tham số `page`, bắt đầu từ 0, giữ nguyên bộ lọc). Dùng `PhanTrang.cat(...)` + fragment `fragments/phan-trang`. Tổng tiền ở chân bảng tính trên toàn bộ kết quả lọc.
+- Validation: ô nhập → "Vui lòng nhập …", ô chọn → "Vui lòng chọn …"; trường bắt buộc ghi `Tên trường (*)` màu đen. Ô không sửa được (readonly) có nền xám.
+- Form thêm/sửa gắn `data-autofocus` → tự focus ô lỗi đầu tiên, nếu không có lỗi thì ô sửa được đầu tiên.
