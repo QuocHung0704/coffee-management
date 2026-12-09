@@ -7,6 +7,7 @@ import coffeemanagement.entity.KhuyenMai;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.KhuyenMaiService;
 import jakarta.validation.Valid;
+import coffeemanagement.util.PhanTrang;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -58,8 +59,9 @@ public class KhuyenMaiController {
     public String list(@RequestParam(required = false) String keyword,
                        @RequestParam(required = false) String loai,
                        @RequestParam(required = false) String trangThai,
+                       @RequestParam(defaultValue = "0") int page,
                        Model model) {
-        model.addAttribute("danhSach", khuyenMaiService.search(keyword, loai, trangThai));
+        model.addAttribute("trang", PhanTrang.cat(khuyenMaiService.search(keyword, loai, trangThai), page));
         model.addAttribute("keyword", keyword);
         model.addAttribute("loai", loai);
         model.addAttribute("trangThai", trangThai);

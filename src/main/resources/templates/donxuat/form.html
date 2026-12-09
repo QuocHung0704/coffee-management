@@ -19,7 +19,7 @@
         <div class="card-body p-4">
             <h5 class="mb-4" th:text="${editMode} ? 'Sửa phiếu xuất' : 'Lập phiếu xuất kho'">Lập phiếu xuất kho</h5>
 
-            <form id="exportForm" th:action="@{/admin/kho/xuat/save}" th:object="${form}" method="post" novalidate>
+            <form id="exportForm" th:action="@{/admin/kho/xuat/save}" th:object="${form}" method="post" novalidate data-autofocus>
                 <input type="hidden" name="editMode" th:value="${editMode}">
                 <input type="hidden" th:field="*{maDonXuat}">
 
@@ -70,7 +70,7 @@
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                    <button type="submit" class="btn btn-brand">
                         <i class="bi bi-save me-1"></i>Lưu
                     </button>
                     <a th:href="@{/admin/kho/xuat}" class="btn btn-outline-secondary">Hủy</a>

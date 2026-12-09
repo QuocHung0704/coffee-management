@@ -13,7 +13,7 @@
 
         <div class="d-flex flex-wrap gap-2 mb-3">
             <form th:action="@{/admin/hang-hoa}" method="get" class="row g-2 flex-grow-1 align-items-center">
-                <div class="col-md-4">
+                <div class="col-md-3">
                     <input type="text" name="keyword" th:value="${keyword}" class="form-control"
                            placeholder="Tìm theo mã hoặc tên hàng hóa">
                 </div>
@@ -33,7 +33,7 @@
                 </div>
                 <div class="col-md-auto d-flex gap-2">
                     <button type="submit" class="btn btn-outline-primary">
-                        <i class="bi bi-search me-1"></i>Lọc
+                        <i class="bi bi-funnel me-1"></i>Lọc
                     </button>
                     <a th:href="@{/admin/hang-hoa}" class="btn btn-outline-secondary">Xóa lọc</a>
                 </div>
@@ -42,7 +42,7 @@
                 <a th:href="@{/admin/hang-hoa/don-vi-tinh}" class="btn btn-outline-dark">
                     <i class="bi bi-rulers me-1"></i>Đơn vị tính
                 </a>
-                <a th:href="@{/admin/hang-hoa/new}" class="btn text-white" style="background-color: #6f4e37;">
+                <a th:href="@{/admin/hang-hoa/new}" class="btn btn-brand">
                     <i class="bi bi-plus-lg me-1"></i>Thêm hàng hóa
                 </a>
             </div>
@@ -62,15 +62,15 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="hh, stat : ${danhSach}">
-                        <td class="text-center" th:text="${stat.count}">1</td>
+                    <tr th:each="hh, stat : ${trang.content}">
+                        <td class="text-center" th:text="${trang.number * trang.size + stat.count}">1</td>
                         <td class="fw-semibold" th:text="${hh.tenHangHoa}">Cà phê hạt</td>
                         <td th:text="${hh.donViTinh.tenDonVi}">Kg</td>
-                        <td class="text-end">
-                            <span th:text="${#numbers.formatInteger(hh.soLuongTon, 1, 'POINT')}">20</span>
-                            <span th:if="${hh.soLuongTon == 0}" class="badge text-bg-danger ms-1">Hết hàng</span>
+                        <td class="text-end text-nowrap">
+                            <span th:if="${hh.soLuongTon == 0}" class="badge text-bg-danger me-1">Hết hàng</span>
                             <span th:if="${hh.soLuongTon > 0 and hh.soLuongTon <= nguongSapHet}"
-                                  class="badge text-bg-warning ms-1">Sắp hết</span>
+                                  class="badge text-bg-warning me-1">Sắp hết</span>
+                            <span th:text="${#numbers.formatInteger(hh.soLuongTon, 1, 'POINT')}">20</span>
                         </td>
                         <td class="text-end" th:text="${#numbers.formatDecimal(hh.donGia, 1, 'POINT', 0, 'COMMA')} + ' đ'">220.000 đ</td>
                         <td class="text-end text-nowrap">
@@ -87,14 +87,16 @@
                             </form>
                         </td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                    <tr th:if="${trang.empty}">
                         <td colspan="6" class="text-center text-muted py-4">Không có hàng hóa nào phù hợp.</td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer bg-white small text-muted"
-                 th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' mặt hàng'">Tổng: 0 mặt hàng</div>
+            <div class="card-footer bg-white d-flex flex-wrap align-items-center gap-3 small">
+                <span class="text-muted" th:text="'Tổng: ' + ${trang.totalElements} + ' mặt hàng'">Tổng: 0 mặt hàng</span>
+                <nav th:replace="~{fragments/phan-trang :: phanTrang(${trang})}"></nav>
+            </div>
         </div>
     </fieldset>
 </div>

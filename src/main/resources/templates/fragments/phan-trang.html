@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<body>
+<nav th:fragment="phanTrang(trang)" class="ms-auto" th:if="${trang.totalElements > 0}" aria-label="Phân trang">
+    <ul class="pagination pagination-sm mb-0"
+        th:with="hienTai=${trang.number},
+                 dau=${trang.number - 2 < 0 ? 0 : trang.number - 2},
+                 cuoi=${trang.number + 2 > trang.totalPages - 1 ? trang.totalPages - 1 : trang.number + 2}">
+        <li class="page-item" th:classappend="${trang.first} ? 'disabled'">
+            <a class="page-link" th:href="${phanTrangUrl + (hienTai - 1)}" aria-label="Trang trước">&laquo;</a>
+        </li>
+        <li class="page-item" th:each="i : ${#numbers.sequence(dau, cuoi)}"
+            th:classappend="${i == hienTai} ? 'active'">
+            <a class="page-link" th:text="${i + 1}" th:href="${phanTrangUrl + i}">1</a>
+        </li>
+        <li class="page-item" th:classappend="${trang.last} ? 'disabled'">
+            <a class="page-link" th:href="${phanTrangUrl + (hienTai + 1)}" aria-label="Trang sau">&raquo;</a>
+        </li>
+    </ul>
+</nav>
+</body>
+</html>

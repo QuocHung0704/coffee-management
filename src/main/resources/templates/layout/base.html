@@ -183,6 +183,87 @@
     })();
 
     (function () {
+        const numericSelector = 'input[type="number"], input[type="tel"]';
+        const controlKeys = ['Backspace', 'Delete', 'Tab', 'Enter', 'Escape',
+            'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+
+        function allowsDecimal(input) {
+            return input.type === 'number' && (input.step === 'any' || input.step.includes('.'));
+        }
+
+        function keepNumericCharacters(text, decimal) {
+            const cleaned = text.replace(decimal ? /[^\d.]/g : /\D/g, '');
+            const firstDot = cleaned.indexOf('.');
+            return firstDot === -1
+                ? cleaned
+                : cleaned.slice(0, firstDot + 1) + cleaned.slice(firstDot + 1).replace(/\./g, '');
+        }
+
+        function isNumericInput(target) {
+            return target instanceof HTMLInputElement && target.matches(numericSelector);
+        }
+
+        document.querySelectorAll(numericSelector).forEach(function (input) {
+            input.inputMode = allowsDecimal(input) ? 'decimal' : 'numeric';
+        });
+
+        document.addEventListener('keydown', function (event) {
+            const input = event.target;
+            if (!isNumericInput(input) || event.ctrlKey || event.metaKey || event.altKey
+                || controlKeys.includes(event.key) || /^\d$/.test(event.key)) {
+                return;
+            }
+            if (event.key === '.' && allowsDecimal(input) && !input.value.includes('.')) {
+                return;
+            }
+            event.preventDefault();
+        });
+
+        document.addEventListener('paste', function (event) {
+            const input = event.target;
+            if (!isNumericInput(input)) {
+                return;
+            }
+            event.preventDefault();
+            const pastedText = keepNumericCharacters(event.clipboardData.getData('text'), allowsDecimal(input));
+            if (input.type === 'tel') {
+                input.setRangeText(pastedText, input.selectionStart, input.selectionEnd, 'end');
+            } else {
+                input.value = pastedText;
+            }
+            input.dispatchEvent(new Event('input', {bubbles: true}));
+        });
+
+        document.addEventListener('input', function (event) {
+            const input = event.target;
+            if (!isNumericInput(input) || input.type !== 'tel') {
+                return;
+            }
+            const cleaned = keepNumericCharacters(input.value, false);
+            if (cleaned !== input.value) {
+                input.value = cleaned;
+            }
+        });
+    })();
+
+    (function () {
+        const form = document.querySelector('form[data-autofocus]');
+        if (!form) {
+            return;
+        }
+        const editableSelector = 'input:not([type="hidden"]):not([type="file"]):not([readonly]):not([disabled]),'
+            + 'select:not([disabled]), textarea:not([readonly]):not([disabled])';
+        const target = form.querySelector('.is-invalid') || form.querySelector(editableSelector);
+        if (!target) {
+            return;
+        }
+        target.focus();
+        if (['text', 'tel', 'search'].includes(target.type)) {
+            target.setSelectionRange(target.value.length, target.value.length);
+        }
+    })();
+
+    (function () {
         const modalElement = document.getElementById('confirmModal');
         const confirmModal = new bootstrap.Modal(modalElement);
         const acceptButton = document.getElementById('confirmAccept');

@@ -19,7 +19,7 @@ public interface NhanVienService {
 
     NhanVien update(NhanVienForm form, MultipartFile anh, String nguoiThucHien);
 
-    void delete(String maNhanVien, String nguoiThucHien);
+    String delete(String maNhanVien, String nguoiThucHien);
 
     NhanVien doiTrangThai(String maNhanVien, String nguoiThucHien);
 }

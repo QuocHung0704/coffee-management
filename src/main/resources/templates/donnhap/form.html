@@ -19,7 +19,7 @@
         <div class="card-body p-4">
             <h5 class="mb-4" th:text="${editMode} ? 'Sửa phiếu nhập' : 'Lập phiếu nhập kho'">Lập phiếu nhập kho</h5>
 
-            <form id="importForm" th:action="@{/admin/kho/nhap/save}" th:object="${form}" method="post" novalidate>
+            <form id="importForm" th:action="@{/admin/kho/nhap/save}" th:object="${form}" method="post" novalidate data-autofocus>
                 <input type="hidden" name="editMode" th:value="${editMode}">
                 <input type="hidden" th:field="*{maDonNhap}">
 
@@ -85,7 +85,7 @@
                 </div>
 
                 <div class="d-flex gap-2">
-                    <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                    <button type="submit" class="btn btn-brand">
                         <i class="bi bi-save me-1"></i>Lưu
                     </button>
                     <a th:href="@{/admin/kho/nhap}" class="btn btn-outline-secondary">Hủy</a>
@@ -138,8 +138,9 @@
 
         goodsSelect.addEventListener('change', function () {
             const option = selectedOption();
-            if (option && option.dataset.price && priceInput.value.trim() === '') {
-                priceInput.value = option.dataset.price;
+            priceInput.value = option && option.dataset.price ? option.dataset.price : '';
+            if (priceInput.classList.contains('is-invalid')) {
+                validateInput(priceInput);
             }
             updatePreview();
         });

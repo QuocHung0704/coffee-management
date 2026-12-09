@@ -35,7 +35,7 @@
             </div>
             <div class="col-md-auto d-flex gap-2">
                 <button type="submit" class="btn btn-outline-primary">
-                    <i class="bi bi-search me-1"></i>Lọc
+                    <i class="bi bi-funnel me-1"></i>Lọc
                 </button>
                 <a th:href="@{/hoa-don}" class="btn btn-outline-secondary">Xóa lọc</a>
             </div>
@@ -92,26 +92,7 @@
                 <span>Doanh thu (đã thanh toán):
                     <strong th:text="${#numbers.formatDecimal(tongDoanhThu, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</strong>
                 </span>
-                <nav class="ms-auto" th:if="${ketQua.totalPages > 1}">
-                    <ul class="pagination pagination-sm mb-0"
-                        th:with="hienTai=${ketQua.number},
-                                 dau=${ketQua.number - 2 < 0 ? 0 : ketQua.number - 2},
-                                 cuoi=${ketQua.number + 2 > ketQua.totalPages - 1 ? ketQua.totalPages - 1 : ketQua.number + 2}">
-                        <li class="page-item" th:classappend="${ketQua.first} ? 'disabled'">
-                            <a class="page-link"
-                               th:href="@{/hoa-don(keyword=${keyword}, trangThai=${trangThai}, tuNgay=${tuNgay}, denNgay=${denNgay}, page=${hienTai - 1})}">&laquo;</a>
-                        </li>
-                        <li class="page-item" th:each="i : ${#numbers.sequence(dau, cuoi)}"
-                            th:classappend="${i == hienTai} ? 'active'">
-                            <a class="page-link" th:text="${i + 1}"
-                               th:href="@{/hoa-don(keyword=${keyword}, trangThai=${trangThai}, tuNgay=${tuNgay}, denNgay=${denNgay}, page=${i})}">1</a>
-                        </li>
-                        <li class="page-item" th:classappend="${ketQua.last} ? 'disabled'">
-                            <a class="page-link"
-                               th:href="@{/hoa-don(keyword=${keyword}, trangThai=${trangThai}, tuNgay=${tuNgay}, denNgay=${denNgay}, page=${hienTai + 1})}">&raquo;</a>
-                        </li>
-                    </ul>
-                </nav>
+                <nav th:replace="~{fragments/phan-trang :: phanTrang(${ketQua})}"></nav>
             </div>
         </div>
     </fieldset>

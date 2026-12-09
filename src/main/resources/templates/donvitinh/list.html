@@ -8,12 +8,17 @@
 </head>
 <body>
 <div layout:fragment="content">
-    <nav aria-label="breadcrumb">
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a th:href="@{/admin/hang-hoa}">Hàng hóa</a></li>
-            <li class="breadcrumb-item active">Đơn vị tính</li>
-        </ol>
-    </nav>
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <nav aria-label="breadcrumb">
+            <ol class="breadcrumb mb-0">
+                <li class="breadcrumb-item"><a th:href="@{/admin/hang-hoa}">Hàng hóa</a></li>
+                <li class="breadcrumb-item active">Đơn vị tính</li>
+            </ol>
+        </nav>
+        <a th:href="@{/admin/hang-hoa}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i>Quay về
+        </a>
+    </div>
 
     <div class="row g-3">
         <div class="col-lg-7">
@@ -31,9 +36,9 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr th:each="dv, stat : ${danhSach}"
+                            <tr th:each="dv, stat : ${trang.content}"
                                 th:classappend="${editMode and dv.maDonViTinh == form.maDonViTinh} ? 'table-warning'">
-                                <td class="text-center" th:text="${stat.count}">1</td>
+                                <td class="text-center" th:text="${trang.number * trang.size + stat.count}">1</td>
                                 <td class="fw-semibold" th:text="${dv.tenDonVi}">Kg</td>
                                 <td class="text-end" th:text="${soHangHoa[dv.maDonViTinh]}">0</td>
                                 <td class="text-end text-nowrap">
@@ -51,14 +56,16 @@
                                     </form>
                                 </td>
                             </tr>
-                            <tr th:if="${#lists.isEmpty(danhSach)}">
+                            <tr th:if="${trang.empty}">
                                 <td colspan="4" class="text-center text-muted py-4">Chưa có đơn vị tính nào.</td>
                             </tr>
                             </tbody>
                         </table>
                     </div>
-                    <div class="card-footer bg-white small text-muted"
-                         th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' đơn vị'">Tổng: 0 đơn vị</div>
+                    <div class="card-footer bg-white d-flex flex-wrap align-items-center gap-3 small">
+                        <span class="text-muted" th:text="'Tổng: ' + ${trang.totalElements} + ' đơn vị'">Tổng: 0 đơn vị</span>
+                        <nav th:replace="~{fragments/phan-trang :: phanTrang(${trang})}"></nav>
+                    </div>
                 </div>
             </fieldset>
         </div>
@@ -68,7 +75,8 @@
                 <div class="card-body p-4">
                     <h5 class="mb-4" th:text="${editMode} ? 'Sửa đơn vị tính' : 'Thêm đơn vị tính'">Thêm đơn vị tính</h5>
 
-                    <form id="unitForm" th:action="@{/admin/hang-hoa/don-vi-tinh/save}" th:object="${form}" method="post" novalidate>
+                    <form id="unitForm" th:action="@{/admin/hang-hoa/don-vi-tinh/save}" th:object="${form}" method="post" novalidate
+                          th:attr="data-autofocus=${editMode or #fields.hasAnyErrors()} ? 'true' : null">
                         <input type="hidden" name="editMode" th:value="${editMode}">
                         <input type="hidden" th:field="*{maDonViTinh}">
 
@@ -77,16 +85,15 @@
                             <input type="text" id="tenDonVi" th:field="*{tenDonVi}" class="form-control"
                                    th:classappend="${#fields.hasErrors('tenDonVi')} ? 'is-invalid'"
                                    maxlength="50" placeholder="VD: Kg, Lít, Hộp"
-                                   data-required-message="Tên đơn vị không được để trống">
-                            <div class="invalid-feedback" th:errors="*{tenDonVi}">Tên đơn vị không được để trống</div>
+                                   data-required-message="Vui lòng nhập tên đơn vị">
+                            <div class="invalid-feedback" th:errors="*{tenDonVi}">Vui lòng nhập tên đơn vị</div>
                         </div>
 
                         <div class="d-flex gap-2">
-                            <button type="submit" class="btn text-white" style="background-color: #6f4e37;">
+                            <button type="submit" class="btn btn-brand">
                                 <i class="bi bi-save me-1"></i>Lưu
                             </button>
                             <a th:if="${editMode}" th:href="@{/admin/hang-hoa/don-vi-tinh}" class="btn btn-outline-secondary">Hủy sửa</a>
-                            <a th:href="@{/admin/hang-hoa}" class="btn btn-outline-secondary">Về hàng hóa</a>
                         </div>
                         <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
                     </form>
@@ -97,17 +104,29 @@
 </div>
 
 <th:block layout:fragment="scripts">
-    <script>
+    <script th:inline="javascript">
         const unitForm = document.getElementById('unitForm');
         const unitNameInput = document.getElementById('tenDonVi');
+        const existingUnitNames = /*[[${tenDaCo}]]*/ [];
+
+        function getUnitNameError() {
+            const value = unitNameInput.value.trim();
+            if (value === '') {
+                return unitNameInput.dataset.requiredMessage;
+            }
+            const isDuplicate = existingUnitNames.some(function (name) {
+                return name.toLowerCase() === value.toLowerCase();
+            });
+            return isDuplicate ? 'Đơn vị ' + value + ' đã tồn tại' : '';
+        }
 
         function validateUnitName() {
-            const isValid = unitNameInput.value.trim() !== '';
-            unitNameInput.classList.toggle('is-invalid', !isValid);
-            if (!isValid) {
-                unitNameInput.parentElement.querySelector('.invalid-feedback').textContent = unitNameInput.dataset.requiredMessage;
+            const message = getUnitNameError();
+            unitNameInput.classList.toggle('is-invalid', message !== '');
+            if (message !== '') {
+                unitNameInput.parentElement.querySelector('.invalid-feedback').textContent = message;
             }
-            return isValid;
+            return message === '';
         }
 
         unitForm.addEventListener('submit', function (event) {

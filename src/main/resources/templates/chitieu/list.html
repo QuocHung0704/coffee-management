@@ -33,11 +33,11 @@
                     </select>
                 </div>
                 <div class="col-md-auto d-flex gap-2">
-                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Lọc</button>
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Lọc</button>
                     <a th:href="@{/admin/chi-tieu}" class="btn btn-outline-secondary">Xóa lọc</a>
                 </div>
             </form>
-            <a th:href="@{/admin/chi-tieu/new}" class="btn text-white" style="background-color: #6f4e37;">
+            <a th:href="@{/admin/chi-tieu/new}" class="btn btn-brand">
                 <i class="bi bi-plus-lg me-1"></i>Ghi khoản chi
             </a>
         </div>
@@ -57,8 +57,8 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="ct, stat : ${danhSach}">
-                        <td class="text-center" th:text="${stat.count}">1</td>
+                    <tr th:each="ct, stat : ${trang.content}">
+                        <td class="text-center" th:text="${trang.number * trang.size + stat.count}">1</td>
                         <td th:text="${ct.ngayChi != null} ? ${#temporals.format(ct.ngayChi, 'dd/MM/yyyy')} : '—'">01/12/2026</td>
                         <td class="fw-semibold">
                             <span th:if="${ct.khoanChi != null}" th:text="${ct.khoanChi}">Tiền điện</span>
@@ -80,15 +80,16 @@
                             </form>
                         </td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                    <tr th:if="${trang.empty}">
                         <td colspan="7" class="text-center text-muted py-4">Không có khoản chi nào phù hợp.</td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer bg-white small text-muted d-flex justify-content-between">
-                <span th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' khoản chi'">Tổng: 0 khoản chi</span>
+            <div class="card-footer bg-white small text-muted d-flex flex-wrap align-items-center gap-3">
+                <span th:text="'Tổng: ' + ${trang.totalElements} + ' khoản chi'">Tổng: 0 khoản chi</span>
                 <span>Tổng tiền chi: <strong class="text-danger" th:text="${#numbers.formatDecimal(tongTien, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</strong></span>
+                <nav th:replace="~{fragments/phan-trang :: phanTrang(${trang})}"></nav>
             </div>
         </div>
     </fieldset>

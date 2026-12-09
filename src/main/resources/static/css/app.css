@@ -419,3 +419,24 @@ body {
         transform: scaleX(0);
     }
 }
+
+.btn-brand {
+    --bs-btn-color: #fff;
+    --bs-btn-bg: #6f4e37;
+    --bs-btn-border-color: #6f4e37;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-bg: #5a3e2b;
+    --bs-btn-hover-border-color: #5a3e2b;
+    --bs-btn-focus-shadow-rgb: 111, 78, 55;
+    --bs-btn-active-color: #fff;
+    --bs-btn-active-bg: #4a3223;
+    --bs-btn-active-border-color: #4a3223;
+    --bs-btn-disabled-color: #fff;
+    --bs-btn-disabled-bg: #6f4e37;
+    --bs-btn-disabled-border-color: #6f4e37;
+}
+
+.form-control[readonly],
+.form-select:disabled {
+    background-color: var(--bs-secondary-bg);
+}

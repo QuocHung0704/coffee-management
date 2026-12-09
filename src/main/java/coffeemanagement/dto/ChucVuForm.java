@@ -17,7 +17,7 @@ public class ChucVuForm {
 
     private String maChucVu;
 
-    @NotBlank(message = "Tên chức vụ không được để trống")
+    @NotBlank(message = "Vui lòng nhập tên chức vụ")
     @Size(max = 100, message = "Tên chức vụ tối đa 100 ký tự")
     private String tenChucVu;
 

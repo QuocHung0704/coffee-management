@@ -9,12 +9,12 @@ import lombok.Data;
 @Data
 public class BanForm {
 
-    @NotBlank(message = "Mã bàn không được để trống")
+    @NotBlank(message = "Vui lòng nhập mã bàn")
     @Size(max = 20, message = "Mã bàn tối đa 20 ký tự")
     @Pattern(regexp = "^[A-Za-z0-9_]+$", message = "Mã bàn chỉ gồm chữ không dấu, số và dấu _")
     private String maBan;
 
-    @NotBlank(message = "Tên bàn không được để trống")
+    @NotBlank(message = "Vui lòng nhập tên bàn")
     @Size(max = 100, message = "Tên bàn tối đa 100 ký tự")
     private String tenBan;
 

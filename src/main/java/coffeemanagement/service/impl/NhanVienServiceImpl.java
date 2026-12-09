@@ -136,7 +136,7 @@ public class NhanVienServiceImpl implements NhanVienService {
 
     @Override
     @Transactional
-    public void delete(String maNhanVien, String nguoiThucHien) {
+    public String delete(String maNhanVien, String nguoiThucHien) {
         NhanVien nhanVien = findById(maNhanVien);
         TaiKhoan taiKhoan = nhanVien.getTaiKhoan();
         if (taiKhoan.getTenDangNhap().equals(nguoiThucHien)) {
@@ -155,6 +155,7 @@ public class NhanVienServiceImpl implements NhanVienService {
         nhanVienRepository.delete(nhanVien);
         taiKhoanRepository.delete(taiKhoan);
         anhDaiDienService.xoa(anh);
+        return nhanVien.getHoVaTen();
     }
 
     @Override

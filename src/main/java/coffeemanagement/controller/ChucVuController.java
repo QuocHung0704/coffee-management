@@ -5,6 +5,7 @@ import coffeemanagement.entity.ChucVu;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.ChucVuService;
 import jakarta.validation.Valid;
+import coffeemanagement.util.PhanTrang;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -32,10 +33,11 @@ public class ChucVuController {
     }
 
     @GetMapping
-    public String list(@RequestParam(required = false) String sua, Model model) {
+    public String list(@RequestParam(required = false) String sua,
+                       @RequestParam(defaultValue = "0") int page, Model model) {
         boolean editMode = sua != null;
         model.addAttribute("form", editMode ? ChucVuForm.from(chucVuService.findById(sua)) : new ChucVuForm());
-        return hienThi(editMode, model);
+        return hienThi(editMode, page, model);
     }
 
     @PostMapping("/save")
@@ -43,7 +45,7 @@ public class ChucVuController {
                        @RequestParam(defaultValue = "false") boolean editMode,
                        Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return hienThi(editMode, model);
+            return hienThi(editMode, 0, model);
         }
         try {
             ChucVu chucVu = editMode ? chucVuService.update(form) : chucVuService.create(form);
@@ -51,7 +53,7 @@ public class ChucVuController {
                     (editMode ? "Đã cập nhật chức vụ " : "Đã thêm chức vụ ") + chucVu.getTenChucVu() + ".");
         } catch (BusinessException ex) {
             model.addAttribute("error", ex.getMessage());
-            return hienThi(editMode, model);
+            return hienThi(editMode, 0, model);
         }
         return "redirect:/admin/nhan-vien/chuc-vu";
     }
@@ -63,9 +65,9 @@ public class ChucVuController {
         return "redirect:/admin/nhan-vien/chuc-vu";
     }
 
-    private String hienThi(boolean editMode, Model model) {
+    private String hienThi(boolean editMode, int page, Model model) {
         List<ChucVu> danhSach = chucVuService.findAll();
-        model.addAttribute("danhSach", danhSach);
+        model.addAttribute("trang", PhanTrang.cat(danhSach, page));
         model.addAttribute("soNhanVien", chucVuService.demNhanVienTheoChucVu(danhSach));
         model.addAttribute("editMode", editMode);
         return "chucvu/list";

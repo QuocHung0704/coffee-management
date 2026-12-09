@@ -5,6 +5,7 @@ import coffeemanagement.entity.ChiTieu;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.ChiTieuService;
 import jakarta.validation.Valid;
+import coffeemanagement.util.PhanTrang;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
@@ -45,9 +46,10 @@ public class ChiTieuController {
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuNgay,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate denNgay,
                        @RequestParam(required = false) String nguonTien,
+                       @RequestParam(defaultValue = "0") int page,
                        Model model) {
         List<ChiTieu> danhSach = chiTieuService.search(keyword, tuNgay, denNgay, nguonTien);
-        model.addAttribute("danhSach", danhSach);
+        model.addAttribute("trang", PhanTrang.cat(danhSach, page));
         model.addAttribute("tongTien", danhSach.stream().map(ChiTieu::getSoTien).reduce(BigDecimal.ZERO, BigDecimal::add));
         model.addAttribute("keyword", keyword);
         model.addAttribute("tuNgay", tuNgay);

@@ -18,11 +18,11 @@
                            placeholder="Tìm theo mã, tên hoặc ghi chú">
                 </div>
                 <div class="col-md-auto d-flex gap-2">
-                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-search me-1"></i>Lọc</button>
+                    <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Lọc</button>
                     <a th:href="@{/admin/thiet-bi}" class="btn btn-outline-secondary">Xóa lọc</a>
                 </div>
             </form>
-            <a th:href="@{/admin/thiet-bi/new}" class="btn text-white" style="background-color: #6f4e37;">
+            <a th:href="@{/admin/thiet-bi/new}" class="btn btn-brand">
                 <i class="bi bi-plus-lg me-1"></i>Thêm thiết bị
             </a>
         </div>
@@ -44,8 +44,8 @@
                     </tr>
                     </thead>
                     <tbody>
-                    <tr th:each="tb, stat : ${danhSach}">
-                        <td class="text-center" th:text="${stat.count}">1</td>
+                    <tr th:each="tb, stat : ${trang.content}">
+                        <td class="text-center" th:text="${trang.number * trang.size + stat.count}">1</td>
                         <td class="fw-semibold" th:text="${tb.tenThietBi}">Tủ lạnh</td>
                         <td class="text-end" th:text="${tb.soLuong}">1</td>
                         <td th:text="${tb.ngayMua != null} ? ${#temporals.format(tb.ngayMua, 'dd/MM/yyyy')} : '—'">01/01/2026</td>
@@ -66,15 +66,16 @@
                             </form>
                         </td>
                     </tr>
-                    <tr th:if="${#lists.isEmpty(danhSach)}">
+                    <tr th:if="${trang.empty}">
                         <td colspan="9" class="text-center text-muted py-4">Không có thiết bị nào phù hợp.</td>
                     </tr>
                     </tbody>
                 </table>
             </div>
-            <div class="card-footer bg-white small text-muted d-flex justify-content-between">
-                <span th:text="'Tổng: ' + ${#lists.size(danhSach)} + ' thiết bị'">Tổng: 0 thiết bị</span>
+            <div class="card-footer bg-white small text-muted d-flex flex-wrap align-items-center gap-3">
+                <span th:text="'Tổng: ' + ${trang.totalElements} + ' thiết bị'">Tổng: 0 thiết bị</span>
                 <span>Tổng giá trị mua: <strong class="text-dark" th:text="${#numbers.formatDecimal(tongGiaTri, 1, 'POINT', 0, 'COMMA')} + ' đ'">0 đ</strong></span>
+                <nav th:replace="~{fragments/phan-trang :: phanTrang(${trang})}"></nav>
             </div>
         </div>
     </fieldset>

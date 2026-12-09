@@ -5,6 +5,7 @@ import coffeemanagement.entity.ThietBi;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.ThietBiService;
 import jakarta.validation.Valid;
+import coffeemanagement.util.PhanTrang;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -33,9 +34,10 @@ public class ThietBiController {
     }
 
     @GetMapping
-    public String list(@RequestParam(required = false) String keyword, Model model) {
+    public String list(@RequestParam(required = false) String keyword,
+                       @RequestParam(defaultValue = "0") int page, Model model) {
         List<ThietBi> danhSach = thietBiService.search(keyword);
-        model.addAttribute("danhSach", danhSach);
+        model.addAttribute("trang", PhanTrang.cat(danhSach, page));
         model.addAttribute("soPhieuNhap", thietBiService.demPhieuNhapTheoThietBi(danhSach));
         model.addAttribute("tongGiaTri", danhSach.stream()
                 .filter(tb -> tb.getDonGiaMua() != null)

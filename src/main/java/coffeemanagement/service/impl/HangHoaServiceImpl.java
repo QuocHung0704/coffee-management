@@ -48,6 +48,12 @@ public class HangHoaServiceImpl implements HangHoaService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public boolean trungTen(String tenHangHoa, String boQuaMa) {
+        return StringUtils.hasText(tenHangHoa) && hangHoaRepository.existsTenHangHoa(tenHangHoa.trim(), boQuaMa);
+    }
+
+    @Override
     @Transactional
     public HangHoa create(HangHoaForm form) {
         String tenHangHoa = form.getTenHangHoa().trim();
@@ -92,7 +98,7 @@ public class HangHoaServiceImpl implements HangHoaService {
     }
 
     private void kiemTraTrungTen(String tenHangHoa, String boQuaMa) {
-        if (hangHoaRepository.existsTenHangHoa(tenHangHoa, boQuaMa)) {
+        if (trungTen(tenHangHoa, boQuaMa)) {
             throw new BusinessException("Hàng hóa " + tenHangHoa + " đã tồn tại.");
         }
     }
