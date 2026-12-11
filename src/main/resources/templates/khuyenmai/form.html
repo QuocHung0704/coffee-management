@@ -17,7 +17,12 @@
 
     <div class="card border-0 shadow-sm" style="max-width: 720px;">
         <div class="card-body p-4">
-            <h5 class="mb-4" th:text="${editMode} ? 'Sửa khuyến mãi ' + ${form.maKhuyenMai} : 'Thêm khuyến mãi mới'">Thêm khuyến mãi mới</h5>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-4">
+                <h5 class="mb-0" th:text="${editMode} ? 'Sửa khuyến mãi ' + ${form.maKhuyenMai} : 'Thêm khuyến mãi mới'">Thêm khuyến mãi mới</h5>
+                <a th:href="@{/admin/khuyen-mai}" class="btn btn-sm btn-outline-secondary text-nowrap">
+                    <i class="bi bi-arrow-left me-1"></i>Quay về
+                </a>
+            </div>
 
             <form id="promotionForm" th:action="@{/admin/khuyen-mai/save}" th:object="${form}" method="post" novalidate data-autofocus
                   th:data-percent-type="${phanTram}">

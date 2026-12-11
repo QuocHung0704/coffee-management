@@ -50,21 +50,22 @@ public class BanServiceImpl implements BanService {
         if (banRepository.existsById(maBan)) {
             throw new BusinessException("Mã bàn " + maBan + " đã tồn tại.");
         }
-        kiemTraTrangThai(form.getTrangThai());
-        Ban ban = new Ban(maBan, form.getTenBan().trim(), form.getTrangThai());
+        Ban ban = new Ban(maBan, form.getTenBan().trim(), TrangThaiBan.TRONG);
         return banRepository.save(ban);
     }
 
     @Override
     @Transactional
-    public Ban update(String maBan, BanForm form) {
+    public Ban update(String maBan, BanForm form, boolean laQuanLy) {
         Ban ban = findById(maBan);
         kiemTraTrangThai(form.getTrangThai());
-        if (dangCoHoaDonMo(maBan) && !form.getTrangThai().equals(ban.getTrangThai())) {
-            throw new BusinessException("Bàn " + maBan + " đang có hóa đơn chưa thanh toán, không thể đổi trạng thái."
-                    + " Hãy thanh toán hoặc hủy bàn ở màn Bán hàng.");
+        if (dangPhucVu(maBan) && !form.getTrangThai().equals(ban.getTrangThai())) {
+            throw new BusinessException(ban.getTenBan() + " đang phục vụ khách (hóa đơn chưa thanh toán), không thể đổi trạng thái."
+                    + " Hãy thanh toán hoặc hủy bàn trước.");
         }
-        ban.setTenBan(form.getTenBan().trim());
+        if (laQuanLy) {
+            ban.setTenBan(form.getTenBan().trim());
+        }
         ban.setTrangThai(form.getTrangThai());
         return ban;
     }
@@ -95,13 +96,15 @@ public class BanServiceImpl implements BanService {
         banRepository.delete(ban);
     }
 
-    private boolean dangCoHoaDonMo(String maBan) {
-        return !chiTietDatBanRepository.findHoaDonCuaBan(maBan, TrangThaiHoaDon.CHUA_THANH_TOAN).isEmpty();
+    private boolean dangPhucVu(String maBan) {
+        return chiTietDatBanRepository.findByBanMaBanAndHoaDonTrangThai(maBan, TrangThaiHoaDon.CHUA_THANH_TOAN).stream()
+                .anyMatch(dong -> dong.getTenKhachHang() == null
+                        || chiTietHoaDonRepository.existsByHoaDonMaHoaDon(dong.getHoaDon().getMaHoaDon()));
     }
 
     private void kiemTraTrangThai(String trangThai) {
-        if (!TrangThaiBan.ALL.contains(trangThai)) {
-            throw new BusinessException("Trạng thái bàn không hợp lệ.");
+        if (trangThai == null || !TrangThaiBan.CHON_TAY.contains(trangThai)) {
+            throw new BusinessException("Vui lòng chọn trạng thái Trống hoặc Có khách.");
         }
     }
 }

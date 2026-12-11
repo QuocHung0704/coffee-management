@@ -10,6 +10,11 @@
 <div layout:fragment="content">
     <fieldset class="section-box" style="max-width: 1000px;">
         <legend th:text="${editMode} ? 'Chỉnh sửa nhân viên' : 'Thêm nhân viên'">Thêm nhân viên</legend>
+        <div class="d-flex justify-content-end mb-2">
+            <a th:href="@{/admin/nhan-vien}" class="btn btn-sm btn-outline-secondary">
+                <i class="bi bi-arrow-left me-1"></i>Quay về
+            </a>
+        </div>
 
         <form id="nhanVienForm" th:action="@{/admin/nhan-vien/save}" th:object="${form}" method="post"
               enctype="multipart/form-data" novalidate data-autofocus>
@@ -40,14 +45,19 @@
                     <div class="row mb-3 align-items-start">
                         <label for="maChucVu" class="col-sm-3 col-form-label">Chức vụ (*)</label>
                         <div class="col-sm-4">
-                            <select id="maChucVu" th:field="*{maChucVu}" class="form-select"
-                                    th:classappend="${#fields.hasErrors('maChucVu')} ? 'is-invalid'"
-                                    data-required-message="Vui lòng chọn chức vụ">
-                                <option value="">-- Chức vụ --</option>
-                                <option th:each="cv : ${dsChucVu}" th:value="${cv.maChucVu}" th:text="${cv.tenChucVu}"
-                                        th:data-luong="${cv.luong}">Pha chế</option>
-                            </select>
-                            <div class="invalid-feedback" th:errors="*{maChucVu}">Vui lòng chọn chức vụ</div>
+                            <div class="input-group has-validation">
+                                <select id="maChucVu" th:field="*{maChucVu}" class="form-select"
+                                        th:classappend="${#fields.hasErrors('maChucVu')} ? 'is-invalid'"
+                                        data-required-message="Vui lòng chọn chức vụ">
+                                    <option value="">-- Chức vụ --</option>
+                                    <option th:each="cv : ${dsChucVu}" th:value="${cv.maChucVu}" th:text="${cv.tenChucVu}"
+                                            th:data-luong="${cv.luong}">Pha chế</option>
+                                </select>
+                                <a th:href="@{/admin/nhan-vien/chuc-vu}" class="btn btn-outline-secondary" title="Quản lý chức vụ">
+                                    <i class="bi bi-gear"></i>
+                                </a>
+                                <div class="invalid-feedback" th:errors="*{maChucVu}">Vui lòng chọn chức vụ</div>
+                            </div>
                         </div>
                         <label for="luong" class="col-sm-2 col-form-label text-sm-end">Lương</label>
                         <div class="col-sm-3">

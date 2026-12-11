@@ -18,7 +18,6 @@ public class BanForm {
     @Size(max = 100, message = "Tên bàn tối đa 100 ký tự")
     private String tenBan;
 
-    @NotBlank(message = "Vui lòng chọn trạng thái")
     private String trangThai;
 
     public static BanForm from(Ban ban) {

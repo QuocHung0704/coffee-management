@@ -36,15 +36,10 @@ public class  CaiDatInServiceImpl implements CaiDatInService {
     @Override
     @Transactional
     public CaiDatIn luu(CaiDatInForm form) {
-        if (!KhoGiay.ALL.contains(form.getKhoGiay())) {
-            throw new BusinessException("Khổ giấy không hợp lệ.");
-        }
         CaiDatIn caiDatIn = layCaiDat();
         if (caiDatIn.getMaCaiDat() == null) {
             caiDatIn.setMaCaiDat(CodeGenerator.generate("CD"));
         }
-        caiDatIn.setKhoGiay(form.getKhoGiay());
-        caiDatIn.setMayIn(form.getMayIn().trim());
         caiDatIn.setGioiHanIn(form.getGioiHanIn());
         return caiDatInRepository.save(caiDatIn);
     }

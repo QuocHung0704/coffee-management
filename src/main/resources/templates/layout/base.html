@@ -67,7 +67,10 @@
                     <a class="nav-link" th:href="@{/admin/chi-tieu}" th:classappend="${activeMenu == 'chi-tieu'} ? 'active'">
                         <i class="bi bi-wallet2"></i>Chi tiêu</a>
                     <a class="nav-link" th:href="@{/admin/thong-ke}" th:classappend="${activeMenu == 'thong-ke'} ? 'active'">
-                        <i class="bi bi-bar-chart-line"></i>Thống kê</a>                </th:block>
+                        <i class="bi bi-bar-chart-line"></i>Thống kê</a>
+                    <a class="nav-link" th:href="@{/admin/cai-dat-in}" th:classappend="${activeMenu == 'cai-dat-in'} ? 'active'">
+                        <i class="bi bi-printer"></i>Cài đặt in</a>
+                </th:block>
             </nav>
         </div>
     </aside>
@@ -244,6 +247,51 @@
                 input.value = cleaned;
             }
         });
+    })();
+
+    (function () {
+        if (!document.querySelector('[data-keep-scroll]')) {
+            return;
+        }
+        const storageKey = 'scroll:' + location.pathname;
+        const scrollAreas = document.querySelectorAll('[data-scroll-area]');
+
+        function readSavedPosition() {
+            try {
+                return JSON.parse(sessionStorage.getItem(storageKey));
+            } catch (error) {
+                return null;
+            }
+        }
+
+        function savePosition() {
+            const areas = {};
+            scrollAreas.forEach(function (area) {
+                areas[area.dataset.scrollArea] = area.scrollTop;
+            });
+            try {
+                sessionStorage.setItem(storageKey, JSON.stringify({page: window.scrollY, areas: areas}));
+            } catch (error) {
+                return;
+            }
+        }
+
+        const cameFromSamePage = document.referrer !== ''
+            && new URL(document.referrer).pathname === location.pathname;
+        const savedPosition = cameFromSamePage ? readSavedPosition() : null;
+        if (savedPosition) {
+            history.scrollRestoration = 'manual';
+            document.addEventListener('DOMContentLoaded', function () {
+                window.scrollTo(0, savedPosition.page || 0);
+                scrollAreas.forEach(function (area) {
+                    const savedTop = savedPosition.areas ? savedPosition.areas[area.dataset.scrollArea] : null;
+                    if (typeof savedTop === 'number') {
+                        area.scrollTop = savedTop;
+                    }
+                });
+            });
+        }
+        window.addEventListener('pagehide', savePosition);
     })();
 
     (function () {

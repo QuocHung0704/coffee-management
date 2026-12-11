@@ -32,4 +32,8 @@ public class HoaDon {
 
     @Column(name = "SoLanIn", nullable = false)
     private Integer soLanIn = 0;
+
+    @Nationalized
+    @Column(name = "LyDoHuy", length = 255)
+    private String lyDoHuy;
 }

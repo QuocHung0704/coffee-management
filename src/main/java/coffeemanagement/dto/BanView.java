@@ -7,7 +7,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 
 public record BanView(Ban ban, String trangThai, HoaDonView hoaDon, List<ChiTietDatBan> dsLuotDat,
-                      ChiTietDatBan luotDatDangGiu, LocalDateTime nhanKhachVangLaiDen) {
+                      ChiTietDatBan luotDatDangGiu, LocalDateTime nhanKhachVangLaiDen,
+                      boolean choDonBan) {
 
     public boolean coHoaDon() {
         return hoaDon != null;

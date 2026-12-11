@@ -6,10 +6,9 @@ import coffeemanagement.constant.MucBaoCao;
 import coffeemanagement.dto.BaoCaoView;
 import coffeemanagement.dto.FileBaoCao;
 import coffeemanagement.dto.InBaoCaoForm;
-import coffeemanagement.entity.CaiDatIn;
+import coffeemanagement.dto.KhoangNhanh;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.BaoCaoService;
-import coffeemanagement.service.CaiDatInService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -36,7 +35,6 @@ public class BaoCaoController {
     private static final int SO_NGAY_MAC_DINH = 7;
 
     private final BaoCaoService baoCaoService;
-    private final CaiDatInService caiDatInService;
 
     @ModelAttribute("activeMenu")
     public String activeMenu() {
@@ -44,10 +42,11 @@ public class BaoCaoController {
     }
 
     @GetMapping
-    public String index(@RequestParam(defaultValue = "TAT_CA") MucBaoCao muc,
+    public String index(@RequestParam(name = "muc", required = false) String tenMuc,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuNgay,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate denNgay,
                         Model model) {
+        MucBaoCao muc = MucBaoCao.tuTen(tenMuc);
         LocalDate den = denNgay != null ? denNgay : LocalDate.now();
         LocalDate tu = tuNgay != null ? tuNgay : den.minusDays(SO_NGAY_MAC_DINH - 1);
         BaoCaoView baoCao;
@@ -59,16 +58,13 @@ public class BaoCaoController {
             tu = den.minusDays(SO_NGAY_MAC_DINH - 1);
             baoCao = baoCaoService.lapBaoCao(muc, tu, den);
         }
-        CaiDatIn caiDatIn = caiDatInService.layCaiDat();
         InBaoCaoForm inForm = new InBaoCaoForm();
-        inForm.setKhoGiay(caiDatIn.getKhoGiay());
-        inForm.setMayIn(caiDatIn.getMayIn());
         inForm.setSoLuong(1);
 
         model.addAttribute("baoCao", baoCao);
         model.addAttribute("dsMuc", MucBaoCao.values());
+        model.addAttribute("dsKhoangNhanh", KhoangNhanh.danhSach(LocalDate.now()));
         model.addAttribute("dsDinhDang", DinhDangFile.values());
-        model.addAttribute("dsKhoGiay", KhoGiay.ALL);
         model.addAttribute("inForm", inForm);
         return "thongke/bao-cao";
     }
@@ -94,9 +90,9 @@ public class BaoCaoController {
                      Model model) {
         if (bindingResult.hasErrors()) {
             model.addAttribute("loiIn", bindingResult.getAllErrors().getFirst().getDefaultMessage());
-        } else if (!KhoGiay.ALL.contains(inForm.getKhoGiay())) {
-            model.addAttribute("loiIn", "Khổ giấy không hợp lệ.");
         }
+        model.addAttribute("dsKhoGiay", KhoGiay.ALL);
+        model.addAttribute("khoGiay", KhoGiay.A4);
         model.addAttribute("baoCao", baoCaoService.lapBaoCao(muc, tuNgay, denNgay));
         return "thongke/in-bao-cao";
     }

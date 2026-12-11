@@ -17,13 +17,18 @@
 
     <div class="card border-0 shadow-sm" style="max-width: 560px;">
         <div class="card-body p-4">
-            <h5 class="mb-4" th:text="${editMode} ? 'Sửa bàn ' + ${form.maBan} : 'Thêm bàn mới'">Thêm bàn mới</h5>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-4">
+                <h5 class="mb-0" th:text="${editMode} ? 'Sửa bàn ' + ${form.maBan} : 'Thêm bàn mới'">Thêm bàn mới</h5>
+                <a th:href="${editMode} ? @{/ban-hang(ban=${form.maBan})} : @{/ban-hang}"
+                   class="btn btn-sm btn-outline-secondary text-nowrap">
+                    <i class="bi bi-arrow-left me-1"></i>Quay về
+                </a>
+            </div>
 
-            <form id="banForm" th:action="@{/admin/ban/save}" th:object="${form}" method="post" novalidate data-autofocus>
-                <input type="hidden" name="editMode" th:value="${editMode}">
-
+            <form id="banForm" th:action="${editMode} ? @{/ban-hang/{m}/sua(m=${form.maBan})} : @{/admin/ban/save}"
+                  th:object="${form}" method="post" novalidate data-autofocus>
                 <div class="mb-3">
-                    <label for="maBan" class="form-label">Mã bàn</label>
+                    <label for="maBan" class="form-label">Mã bàn (*)</label>
                     <input type="text" id="maBan" th:field="*{maBan}" class="form-control text-uppercase"
                            th:classappend="${#fields.hasErrors('maBan')} ? 'is-invalid'"
                            th:readonly="${editMode}" maxlength="20" placeholder="VD: B13"
@@ -33,30 +38,31 @@
                 </div>
 
                 <div class="mb-3">
-                    <label for="tenBan" class="form-label">Tên bàn</label>
+                    <label for="tenBan" class="form-label">Tên bàn (*)</label>
                     <input type="text" id="tenBan" th:field="*{tenBan}" class="form-control"
                            th:classappend="${#fields.hasErrors('tenBan')} ? 'is-invalid'"
-                           maxlength="100" placeholder="VD: Bàn 13"
+                           th:readonly="${!laQuanLy}" maxlength="100" placeholder="VD: Bàn 13"
                            data-required-message="Vui lòng nhập tên bàn">
                     <div class="invalid-feedback" th:errors="*{tenBan}">Vui lòng nhập tên bàn</div>
+                    <div class="form-text" th:unless="${laQuanLy}">Nhân viên chỉ được đổi trạng thái bàn.</div>
                 </div>
 
-                <div class="mb-4">
-                    <label for="trangThai" class="form-label">Trạng thái</label>
-                    <select id="trangThai" th:field="*{trangThai}" class="form-select"
-                            th:classappend="${#fields.hasErrors('trangThai')} ? 'is-invalid'"
-                            data-required-message="Vui lòng chọn trạng thái">
+                <div class="mb-3" th:if="${editMode}">
+                    <label for="trangThai" class="form-label">Trạng thái (*)</label>
+                    <select id="trangThai" th:field="*{trangThai}" class="form-select">
                         <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}">Trống</option>
                     </select>
-                    <div class="invalid-feedback" th:errors="*{trangThai}">Vui lòng chọn trạng thái</div>
+                    <div class="form-text">Khách đã thanh toán và rời đi thì chuyển về Trống để nhận khách mới.</div>
                 </div>
+                <div class="form-text mb-3" th:unless="${editMode}">Bàn mới được tạo ở trạng thái Trống.</div>
 
                 <div class="d-flex gap-2">
                     <button type="submit" class="btn btn-brand">
                         <i class="bi bi-save me-1"></i>Lưu
                     </button>
-                    <a th:href="@{/ban-hang}" class="btn btn-outline-secondary">Hủy</a>
+                    <a th:href="${editMode} ? @{/ban-hang(ban=${form.maBan})} : @{/ban-hang}" class="btn btn-outline-secondary">Hủy</a>
                 </div>
+                <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
             </form>
         </div>
     </div>

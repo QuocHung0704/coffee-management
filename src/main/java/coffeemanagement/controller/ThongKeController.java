@@ -1,5 +1,6 @@
 package coffeemanagement.controller;
 
+import coffeemanagement.dto.KhoangNhanh;
 import coffeemanagement.dto.MonBanChay;
 import coffeemanagement.dto.ThongKeGio;
 import coffeemanagement.dto.ThongKeNgay;
@@ -29,21 +30,12 @@ public class ThongKeController {
 
     private final ThongKeService thongKeService;
 
-    public record KhoangNhanh(String nhan, LocalDate tuNgay, LocalDate denNgay) {
-    }
-
     @GetMapping
     public String index(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuNgay,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate denNgay,
                         Model model) {
-        LocalDate homNay = LocalDate.now();
-        List<KhoangNhanh> dsKhoangNhanh = List.of(
-                new KhoangNhanh("Hôm nay", homNay, homNay),
-                new KhoangNhanh("7 ngày qua", homNay.minusDays(6), homNay),
-                new KhoangNhanh("30 ngày qua", homNay.minusDays(29), homNay),
-                new KhoangNhanh("Tháng này", homNay.withDayOfMonth(1), homNay),
-                new KhoangNhanh("Tháng trước", homNay.minusMonths(1).withDayOfMonth(1), homNay.withDayOfMonth(1).minusDays(1)));
-        KhoangNhanh macDinh = dsKhoangNhanh.get(2);
+        List<KhoangNhanh> dsKhoangNhanh = KhoangNhanh.danhSach(LocalDate.now());
+        KhoangNhanh macDinh = dsKhoangNhanh.get(KhoangNhanh.BA_MUOI_NGAY_QUA);
 
         ThongKeView thongKe;
         try {

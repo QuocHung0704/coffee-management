@@ -13,7 +13,7 @@ public interface BanService {
 
     Ban create(BanForm form);
 
-    Ban update(String maBan, BanForm form);
+    Ban update(String maBan, BanForm form, boolean laQuanLy);
 
     void delete(String maBan);
 }

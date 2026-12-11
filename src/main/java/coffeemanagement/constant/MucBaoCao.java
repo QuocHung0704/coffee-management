@@ -2,13 +2,12 @@ package coffeemanagement.constant;
 
 public enum MucBaoCao {
     TAT_CA("Tất cả"),
-    NHAP_XUAT("Nhập-xuất"),
-    NHAP("Nhập"),
     BAN_HANG("Bán hàng"),
-    LUONG("Lương"),
-    TT_NHAN_VIEN("TT nhân viên"),
+    NHAP("Nhập"),
     XUAT("Xuất"),
-    PHI_KHAC("Phí khác");
+    NHAP_XUAT("Nhập-xuất"),
+    PHI_KHAC("Phí khác"),
+    TT_NHAN_VIEN("TT nhân viên");
 
     private final String nhan;
 
@@ -18,6 +17,15 @@ public enum MucBaoCao {
 
     public String getNhan() {
         return nhan;
+    }
+
+    public static MucBaoCao tuTen(String ten) {
+        for (MucBaoCao muc : values()) {
+            if (muc.name().equals(ten)) {
+                return muc;
+            }
+        }
+        return TAT_CA;
     }
 
     public String getMaFile() {

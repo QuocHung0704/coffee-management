@@ -8,7 +8,7 @@
     <title>Quản lý bán hàng</title>
 </head>
 <body>
-<div layout:fragment="content"
+<div layout:fragment="content" data-keep-scroll
      th:with="coChon=${banChon != null},
               ma=${banChon != null} ? ${banChon.ban.maBan} : '',
               coHoaDon=${banChon != null and banChon.coHoaDon()},
@@ -63,7 +63,7 @@
             </div>
         </form>
 
-        <div class="row g-3">
+        <div class="row g-3 align-items-start">
             <div class="col-xl-8">
                 <div class="d-flex flex-wrap gap-3 small mb-2">
                     <span><span class="legend-dot table-tile-empty"></span>Trống</span>
@@ -90,10 +90,70 @@
                 <div class="text-center text-muted py-5 border rounded bg-white" th:if="${#lists.isEmpty(danhSach)}">
                     Không có bàn nào phù hợp.
                 </div>
+
+                <div class="tile-toolbar mt-3">
+                    <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#viewModal"
+                            th:disabled="${!coChon}">
+                        <i class="bi bi-eye me-1"></i>Xem bàn
+                    </button>
+                    <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#moveModal"
+                            th:disabled="${!coHoaDon and (!coDat or laQuaKhu)}">
+                        <i class="bi bi-arrow-left-right me-1"></i>Chuyển bàn
+                    </button>
+                    <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#splitModal"
+                            th:disabled="${!coMon}">
+                        <i class="bi bi-scissors me-1"></i>Tách bàn
+                    </button>
+                    <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#mergeModal"
+                            th:disabled="${!coHoaDon}">
+                        <i class="bi bi-intersect me-1"></i>Gộp bàn
+                    </button>
+                    <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#bookModal"
+                            th:disabled="${!coChon or laQuaKhu}">
+                        <i class="bi bi-calendar-check me-1"></i>Đặt bàn
+                    </button>
+                    <a class="btn btn-light border" th:classappend="${!coChon} ? 'disabled'"
+                       th:href="${coChon} ? @{/ban-hang/{m}/sua(m=${ma})} : '#'">
+                        <i class="bi bi-pencil me-1"></i>Sửa bàn
+                    </a>
+                </div>
+
+                <div class="tile-toolbar mt-2">
+                    <a class="btn btn-primary" th:classappend="${!coChon or !laHomNay} ? 'disabled'"
+                       th:href="${coChon and laHomNay} ? @{/ban-hang/{m}/thuc-don(m=${ma})} : '#'">
+                        <i class="bi bi-journal-text me-1"></i>Chọn thực đơn
+                    </a>
+                    <form method="post" class="d-inline-flex" th:action="${coMon} ? @{/ban-hang/{m}/thanh-toan(m=${ma})} : '#'"
+                          data-confirm-title="Thanh toán" data-confirm-button="Thanh toán" data-confirm-style="btn-success"
+                          th:data-confirm="${coMon} ? 'Thanh toán ' + ${banChon.ban.tenBan} + ' với tổng ' + ${#numbers.formatDecimal(banChon.hoaDon.tongCong(), 0, 'POINT', 0, 'COMMA')} + ' đ?' : ''">
+                        <button type="submit" class="btn btn-success" th:disabled="${!coMon}">
+                            <i class="bi bi-cash-coin me-1"></i>Thanh toán
+                        </button>
+                    </form>
+                    <a class="btn btn-outline-dark" target="_blank" th:classappend="${!coHoaDon} ? 'disabled'"
+                       th:href="${coHoaDon} ? @{/ban-hang/hoa-don/{m}/in(m=${banChon.hoaDon.hoaDon.maHoaDon})} : '#'">
+                        <i class="bi bi-printer me-1"></i>In ấn
+                    </a>
+
+                    <th:block sec:authorize="hasRole('ADMIN')">
+                        <span class="vr mx-1"></span>
+                        <a th:href="@{/admin/ban/new}" class="btn btn-light border">
+                            <i class="bi bi-plus-lg me-1"></i>Thêm bàn
+                        </a>
+                        <form method="post" class="d-inline-flex" th:action="${coChon} ? @{/admin/ban/{m}/delete(m=${ma})} : '#'"
+                              data-confirm-title="Xóa bàn" data-confirm-button="Xóa bàn"
+                              th:data-confirm="${coChon} ? 'Bạn có chắc muốn xóa ' + ${banChon.ban.tenBan} + ' (' + ${ma} + ')? Lịch sử hóa đơn vẫn được giữ lại.' : ''">
+                            <button type="submit" class="btn btn-light border text-danger"
+                                    th:disabled="${!coChon or coHoaDon or (coDat and !laQuaKhu)}">
+                                <i class="bi bi-trash me-1"></i>Xóa bàn
+                            </button>
+                        </form>
+                    </th:block>
+                </div>
             </div>
 
             <div class="col-xl-4">
-                <div class="card h-100 border-0 shadow-sm">
+                <div class="card border-0 shadow-sm">
                     <div class="card-header bg-white fw-semibold">
                         <i class="bi bi-info-circle me-1"></i>Thông tin bàn
                     </div>
@@ -126,15 +186,14 @@
                                     </div>
                                     <div class="text-muted" th:text="'Người nhận đặt: ' + ${dat.nhanVien.hoVaTen}">NV</div>
                                 </div>
-                                <form method="post" th:action="@{/ban-hang/{m}/huy-dat(m=${ma})}"
-                                      data-confirm-title="Hủy lượt đặt" data-confirm-button="Hủy lượt đặt"
-                                      th:data-confirm="'Hủy lượt đặt của ' + ${dat.tenKhachHang} + ' lúc ' + ${#temporals.format(dat.ngayGioDatBan, 'HH:mm dd/MM/yyyy')} + '?'">
-                                    <input type="hidden" name="maHoaDon" th:value="${dat.hoaDon.maHoaDon}">
-                                    <input type="hidden" name="ngay" th:value="${ngayStr}">
-                                    <button type="submit" class="btn btn-sm btn-link text-danger p-0" title="Hủy lượt đặt">
-                                        <i class="bi bi-x-circle"></i>
-                                    </button>
-                                </form>
+                                <button type="button" class="btn btn-sm btn-link text-danger p-0" title="Hủy lượt đặt"
+                                        data-bs-toggle="modal" data-bs-target="#cancelModal"
+                                        th:data-cancel-action="@{/ban-hang/{m}/huy-dat(m=${ma})}"
+                                        th:data-cancel-invoice="${dat.hoaDon.maHoaDon}"
+                                        th:data-cancel-title="'Hủy lượt đặt của ' + ${dat.tenKhachHang}"
+                                        th:data-cancel-message="'Lượt đặt lúc ' + ${#temporals.format(dat.ngayGioDatBan, 'HH:mm dd/MM/yyyy')} + ' sẽ bị hủy.'">
+                                    <i class="bi bi-x-circle"></i>
+                                </button>
                             </div>
                             <div class="mt-1" th:if="${laHomNay and !coHoaDon}">
                                 <th:block th:if="${banChon.luotDatDangGiu != null}">Đang giữ bàn cho khách đặt; gọi món sẽ ghi vào hóa đơn của khách này.</th:block>
@@ -143,7 +202,12 @@
                             </div>
                         </div>
 
-                        <p class="text-muted mb-0" th:unless="${coHoaDon or coDat}"
+                        <div class="alert alert-secondary small py-2" th:if="${banChon.choDonBan}">
+                            <i class="bi bi-check2-circle me-1"></i>Khách đã thanh toán, bàn đang chờ dọn.
+                            Dùng <strong>Sửa bàn</strong> để chuyển về Trống; khách gọi thêm thì mở hóa đơn mới.
+                        </div>
+
+                        <p class="text-muted mb-0" th:unless="${coHoaDon or coDat or banChon.choDonBan}"
                            th:text="${laHomNay} ? 'Bàn chưa có hóa đơn.' : 'Chưa có ai đặt bàn này ngày ' + ${#temporals.format(ngay, 'dd/MM/yyyy')} + '.'">Bàn chưa có hóa đơn.</p>
 
                         <th:block th:if="${coHoaDon}" th:with="hd=${banChon.hoaDon}">
@@ -200,76 +264,6 @@
             </div>
         </div>
 
-        <div class="tile-toolbar mt-3">
-            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#viewModal"
-                    th:disabled="${!coChon}">
-                <i class="bi bi-eye me-1"></i>Xem bàn
-            </button>
-            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#moveModal"
-                    th:disabled="${!coHoaDon and (!coDat or laQuaKhu)}">
-                <i class="bi bi-arrow-left-right me-1"></i>Chuyển bàn
-            </button>
-            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#splitModal"
-                    th:disabled="${!coMon}">
-                <i class="bi bi-scissors me-1"></i>Tách bàn
-            </button>
-            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#mergeModal"
-                    th:disabled="${!coHoaDon}">
-                <i class="bi bi-intersect me-1"></i>Gộp bàn
-            </button>
-            <form method="post" class="d-inline-flex" th:action="${coChon} ? @{/ban-hang/{m}/huy(m=${ma})} : '#'"
-                  data-confirm-title="Hủy bàn" data-confirm-button="Hủy bàn"
-                  th:data-confirm="${coHoaDon} ? 'Hủy ' + ${banChon.ban.tenBan} + '? Hóa đơn đang mở sẽ chuyển sang Đã hủy.' : ''">
-                <button type="submit" class="btn btn-light border text-danger"
-                        th:disabled="${!coHoaDon or coMon}">
-                    <i class="bi bi-x-circle me-1"></i>Hủy bàn
-                </button>
-            </form>
-            <button type="button" class="btn btn-light border" data-bs-toggle="modal" data-bs-target="#bookModal"
-                    th:disabled="${!coChon or laQuaKhu}">
-                <i class="bi bi-calendar-check me-1"></i>Đặt bàn
-            </button>
-        </div>
-
-        <div class="tile-toolbar mt-2">
-            <a class="btn btn-primary" th:classappend="${!coChon or !laHomNay} ? 'disabled'"
-               th:href="${coChon and laHomNay} ? @{/ban-hang/{m}/thuc-don(m=${ma})} : '#'">
-                <i class="bi bi-journal-text me-1"></i>Chọn thực đơn
-            </a>
-            <form method="post" class="d-inline-flex" th:action="${coMon} ? @{/ban-hang/{m}/thanh-toan(m=${ma})} : '#'"
-                  data-confirm-title="Thanh toán" data-confirm-button="Thanh toán" data-confirm-style="btn-success"
-                  th:data-confirm="${coMon} ? 'Thanh toán ' + ${banChon.ban.tenBan} + ' với tổng ' + ${#numbers.formatDecimal(banChon.hoaDon.tongCong(), 0, 'POINT', 0, 'COMMA')} + ' đ?' : ''">
-                <button type="submit" class="btn btn-success" th:disabled="${!coMon}">
-                    <i class="bi bi-cash-coin me-1"></i>Thanh toán
-                </button>
-            </form>
-            <a class="btn btn-outline-dark" target="_blank" th:classappend="${!coHoaDon} ? 'disabled'"
-               th:href="${coHoaDon} ? @{/ban-hang/hoa-don/{m}/in(m=${banChon.hoaDon.hoaDon.maHoaDon})} : '#'">
-                <i class="bi bi-printer me-1"></i>In ấn
-            </a>
-
-            <th:block sec:authorize="hasRole('ADMIN')">
-                <button type="button" class="btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#printSettingsModal">
-                    <i class="bi bi-gear me-1"></i>Cài đặt In ấn...
-                </button>
-                <span class="vr mx-1"></span>
-                <a th:href="@{/admin/ban/new}" class="btn btn-light border">
-                    <i class="bi bi-plus-lg me-1"></i>Thêm bàn
-                </a>
-                <a class="btn btn-light border" th:classappend="${!coChon} ? 'disabled'"
-                   th:href="${coChon} ? @{/admin/ban/{m}/edit(m=${ma})} : '#'">
-                    <i class="bi bi-pencil me-1"></i>Sửa bàn
-                </a>
-                <form method="post" class="d-inline-flex" th:action="${coChon} ? @{/admin/ban/{m}/delete(m=${ma})} : '#'"
-                      data-confirm-title="Xóa bàn" data-confirm-button="Xóa bàn"
-                      th:data-confirm="${coChon} ? 'Bạn có chắc muốn xóa ' + ${banChon.ban.tenBan} + ' (' + ${ma} + ')? Lịch sử hóa đơn vẫn được giữ lại.' : ''">
-                    <button type="submit" class="btn btn-light border text-danger"
-                            th:disabled="${!coChon or coHoaDon or (coDat and !laQuaKhu)}">
-                        <i class="bi bi-trash me-1"></i>Xóa bàn
-                    </button>
-                </form>
-            </th:block>
-        </div>
     </fieldset>
 
     <th:block th:if="${coChon}">
@@ -412,6 +406,9 @@
                             <optgroup label="Bàn có khách (thêm vào hóa đơn)">
                                 <option th:each="b : ${banCoKhach}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 03</option>
                             </optgroup>
+                            <optgroup label="Bàn đã đặt (khách đặt đã đến thì ghi vào hóa đơn đặt)" th:unless="${#lists.isEmpty(banDaDat)}">
+                                <option th:each="b : ${banDaDat}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 04</option>
+                            </optgroup>
                         </select>
                         <table class="table table-sm align-middle">
                             <thead class="table-light">
@@ -454,9 +451,9 @@
                         <label for="mergeTarget" class="form-label">Gộp vào bàn</label>
                         <select id="mergeTarget" name="maBanDich" class="form-select" required>
                             <option value="">-- Chọn bàn có khách --</option>
-                            <option th:each="b : ${banCoKhach}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 03</option>
+                            <option th:each="b : ${banDangPhucVu}" th:value="${b.maBan}" th:text="${b.tenBan} + ' (' + ${b.maBan} + ')'">Bàn 03</option>
                         </select>
-                        <div class="form-text text-danger" th:if="${#lists.isEmpty(banCoKhach)}">Không có bàn nào khác đang có khách.</div>
+                        <div class="form-text text-danger" th:if="${#lists.isEmpty(banDangPhucVu)}">Không có bàn nào khác đang phục vụ.</div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
@@ -500,41 +497,34 @@
         </div>
     </th:block>
 
-    <div class="modal fade" id="printSettingsModal" tabindex="-1" sec:authorize="hasRole('ADMIN')"
-         th:data-auto-open="${moCaiDatIn}">
+    <div class="modal fade" id="cancelModal" tabindex="-1" th:if="${coChon}">
         <div class="modal-dialog">
-            <form class="modal-content" method="post" th:action="@{/admin/cai-dat-in/save}" th:object="${caiDatInForm}">
+            <form class="modal-content" method="post" id="cancelForm" novalidate>
+                <input type="hidden" name="maHoaDon" id="cancelInvoice">
+                <input type="hidden" name="ngay" th:value="${ngayStr}">
                 <div class="modal-header">
-                    <h5 class="modal-title"><i class="bi bi-printer me-2"></i>Cài đặt in ấn hóa đơn</h5>
+                    <h5 class="modal-title" id="cancelTitle">Hủy lượt đặt</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <div class="modal-body">
+                    <p class="small text-muted" id="cancelMessage"></p>
                     <div class="mb-3">
-                        <label for="khoGiay" class="form-label">Khổ giấy (*)</label>
-                        <select class="form-select" th:field="*{khoGiay}" required>
-                            <option th:each="k : ${dsKhoGiay}" th:value="${k}" th:text="${k}">K80</option>
+                        <label for="cancelReason" class="form-label">Lý do hủy (*)</label>
+                        <select id="cancelReason" name="lyDo" class="form-select" th:data-other-reason="${lyDoKhac}">
+                            <option value="">-- Chọn lý do --</option>
+                            <option th:each="ld : ${dsLyDoHuy}" th:value="${ld}" th:text="${ld}">Khách đổi ý</option>
                         </select>
+                        <div class="invalid-feedback">Vui lòng chọn lý do hủy</div>
                     </div>
-                    <div class="mb-3">
-                        <label for="mayIn" class="form-label">Máy in (*)</label>
-                        <input type="text" class="form-control" th:field="*{mayIn}" maxlength="100"
-                               list="printerOptions" required>
-                        <datalist id="printerOptions">
-                            <option value="Máy in mặc định"></option>
-                            <option value="Canon XL22"></option>
-                            <option value="Xprinter XP-80C"></option>
-                            <option value="Epson TM-T82"></option>
-                        </datalist>
-                    </div>
-                    <div class="mb-1">
-                        <label for="gioiHanIn" class="form-label">Giới hạn in (*)</label>
-                        <input type="number" class="form-control" th:field="*{gioiHanIn}" min="1" max="99" required>
-                        <div class="form-text">Số lần in tối đa cho mỗi hóa đơn.</div>
+                    <div class="mb-1 d-none" id="cancelNoteGroup">
+                        <label for="cancelNote" class="form-label">Lý do cụ thể (*)</label>
+                        <textarea id="cancelNote" name="ghiChu" class="form-control" rows="2" maxlength="200"></textarea>
+                        <div class="invalid-feedback">Vui lòng nhập lý do hủy cụ thể</div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Hủy</button>
-                    <button type="submit" class="btn btn-primary">Lưu</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Không</button>
+                    <button type="submit" class="btn btn-danger">Xác nhận hủy</button>
                 </div>
             </form>
         </div>
@@ -543,10 +533,63 @@
 
 <th:block layout:fragment="scripts">
     <script>
-        const printSettingsModal = document.getElementById('printSettingsModal');
+        const cancelModal = document.getElementById('cancelModal');
 
-        if (printSettingsModal && printSettingsModal.dataset.autoOpen === 'true') {
-            bootstrap.Modal.getOrCreateInstance(printSettingsModal).show();
+        if (cancelModal) {
+            const cancelForm = document.getElementById('cancelForm');
+            const cancelReason = document.getElementById('cancelReason');
+            const cancelNoteGroup = document.getElementById('cancelNoteGroup');
+            const cancelNote = document.getElementById('cancelNote');
+
+            function isOtherReason() {
+                return cancelReason.value === cancelReason.dataset.otherReason;
+            }
+
+            function validateCancelForm() {
+                const reasonMissing = cancelReason.value === '';
+                const noteMissing = isOtherReason() && cancelNote.value.trim() === '';
+                cancelReason.classList.toggle('is-invalid', reasonMissing);
+                cancelNote.classList.toggle('is-invalid', noteMissing);
+                return !reasonMissing && !noteMissing;
+            }
+
+            cancelModal.addEventListener('show.bs.modal', function (event) {
+                const sourceButton = event.relatedTarget;
+                cancelForm.action = sourceButton.dataset.cancelAction;
+                document.getElementById('cancelInvoice').value = sourceButton.dataset.cancelInvoice || '';
+                document.getElementById('cancelTitle').textContent = sourceButton.dataset.cancelTitle;
+                document.getElementById('cancelMessage').textContent = sourceButton.dataset.cancelMessage;
+                cancelForm.reset();
+                cancelReason.classList.remove('is-invalid');
+                cancelNote.classList.remove('is-invalid');
+                cancelNoteGroup.classList.add('d-none');
+            });
+
+            cancelModal.addEventListener('shown.bs.modal', function () {
+                cancelReason.focus();
+            });
+
+            cancelReason.addEventListener('change', function () {
+                cancelNoteGroup.classList.toggle('d-none', !isOtherReason());
+                if (cancelReason.classList.contains('is-invalid') || cancelNote.classList.contains('is-invalid')) {
+                    validateCancelForm();
+                }
+                if (isOtherReason()) {
+                    cancelNote.focus();
+                }
+            });
+
+            cancelNote.addEventListener('input', function () {
+                if (cancelNote.classList.contains('is-invalid')) {
+                    validateCancelForm();
+                }
+            });
+
+            cancelForm.addEventListener('submit', function (event) {
+                if (!validateCancelForm()) {
+                    event.preventDefault();
+                }
+            });
         }
 
         const splitForm = document.getElementById('splitForm');

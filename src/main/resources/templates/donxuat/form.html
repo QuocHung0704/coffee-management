@@ -17,7 +17,12 @@
 
     <div class="card border-0 shadow-sm" style="max-width: 620px;">
         <div class="card-body p-4">
-            <h5 class="mb-4" th:text="${editMode} ? 'Sửa phiếu xuất' : 'Lập phiếu xuất kho'">Lập phiếu xuất kho</h5>
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-4">
+                <h5 class="mb-0" th:text="${editMode} ? 'Sửa phiếu xuất' : 'Lập phiếu xuất kho'">Lập phiếu xuất kho</h5>
+                <a th:href="@{/admin/kho/xuat}" class="btn btn-sm btn-outline-secondary text-nowrap">
+                    <i class="bi bi-arrow-left me-1"></i>Quay về
+                </a>
+            </div>
 
             <form id="exportForm" th:action="@{/admin/kho/xuat/save}" th:object="${form}" method="post" novalidate data-autofocus>
                 <input type="hidden" name="editMode" th:value="${editMode}">
@@ -59,14 +64,21 @@
                     </div>
                 </div>
 
-                <div class="alert alert-light border mb-4">
-                    <div class="d-flex justify-content-between">
-                        <span>Đơn giá</span><span id="pricePreview">0 đ</span>
+                <div class="row g-2 mb-3">
+                    <div class="col-md-6">
+                        <label for="giaXuat" class="form-label">Đơn giá xuất / đơn vị (đ) (*)</label>
+                        <input type="number" id="giaXuat" th:field="*{giaXuat}" class="form-control"
+                               th:classappend="${#fields.hasErrors('giaXuat')} ? 'is-invalid'"
+                               min="1" max="1000000000" step="1000" placeholder="VD: 220000"
+                               data-required-message="Vui lòng nhập đơn giá xuất">
+                        <div class="invalid-feedback" th:errors="*{giaXuat}">Vui lòng nhập đơn giá xuất</div>
+                        <div class="form-text" id="currentPriceHint"></div>
                     </div>
-                    <div class="d-flex justify-content-between">
-                        <span>Tổng tiền xuất</span><strong id="totalPreview">0 đ</strong>
-                    </div>
-                    <div class="small text-muted mt-1" th:if="${editMode}">Sửa phiếu giữ nguyên đơn giá cũ nếu không đổi hàng hóa.</div>
+                </div>
+
+                <div class="alert alert-light border d-flex justify-content-between mb-4">
+                    <span>Tổng tiền xuất</span>
+                    <strong id="totalPreview">0 đ</strong>
                 </div>
 
                 <div class="d-flex gap-2">
@@ -86,7 +98,8 @@
         const exportForm = document.getElementById('exportForm');
         const goodsSelect = document.getElementById('maHangHoa');
         const quantityInput = document.getElementById('soLuong');
-        const pricePreview = document.getElementById('pricePreview');
+        const priceInput = document.getElementById('giaXuat');
+        const currentPriceHint = document.getElementById('currentPriceHint');
         const totalPreview = document.getElementById('totalPreview');
         const unitLabel = document.getElementById('unitLabel');
         const stockHint = document.getElementById('stockHint');
@@ -100,11 +113,21 @@
         function updatePreview() {
             const option = selectedOption();
             const hasGoods = option && option.value !== '';
-            const price = hasGoods ? Number(option.dataset.price) : 0;
             unitLabel.textContent = hasGoods ? option.dataset.unit : 'đơn vị';
             stockHint.textContent = hasGoods ? 'Tồn hiện tại: ' + option.dataset.stock + ' ' + option.dataset.unit : '';
-            pricePreview.textContent = moneyFormat.format(price) + ' đ';
-            totalPreview.textContent = moneyFormat.format(price * (Number(quantityInput.value) || 0)) + ' đ';
+            currentPriceHint.textContent = hasGoods
+                ? 'Giá hiện tại của hàng hóa: ' + moneyFormat.format(Number(option.dataset.price)) + ' đ (có thể sửa)'
+                : '';
+            const total = (Number(quantityInput.value) || 0) * (Number(priceInput.value) || 0);
+            totalPreview.textContent = moneyFormat.format(total) + ' đ';
+        }
+
+        function fillCurrentPrice() {
+            const option = selectedOption();
+            priceInput.value = option && option.dataset.price ? option.dataset.price : '';
+            if (priceInput.classList.contains('is-invalid')) {
+                validateInput(priceInput);
+            }
         }
 
         function validateInput(input) {
@@ -115,6 +138,8 @@
                 message = input.dataset.requiredMessage;
             } else if (input === quantityInput && (!Number.isInteger(Number(value)) || Number(value) < 1)) {
                 message = 'Số lượng phải là số nguyên lớn hơn 0';
+            } else if (input === priceInput && Number(value) <= 0) {
+                message = 'Đơn giá xuất phải lớn hơn 0';
             }
             input.classList.toggle('is-invalid', message !== '');
             if (message !== '') {
@@ -123,8 +148,12 @@
             return message === '';
         }
 
-        goodsSelect.addEventListener('change', updatePreview);
+        goodsSelect.addEventListener('change', function () {
+            fillCurrentPrice();
+            updatePreview();
+        });
         quantityInput.addEventListener('input', updatePreview);
+        priceInput.addEventListener('input', updatePreview);
 
         exportForm.addEventListener('submit', function (event) {
             let isFormValid = true;
@@ -146,6 +175,9 @@
             });
         });
 
+        if (priceInput.value.trim() === '' && goodsSelect.value !== '') {
+            fillCurrentPrice();
+        }
         updatePreview();
     </script>
 </th:block>

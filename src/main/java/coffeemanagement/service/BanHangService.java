@@ -27,15 +27,13 @@ public interface BanHangService {
 
     void themMon(String maBan, ThemMonForm form, String tenDangNhap);
 
-    void capNhatSoLuong(String maBan, String maThucDon, int soLuong);
+    boolean capNhatSoLuong(String maBan, String maThucDon, int soLuong);
 
     void apKhuyenMai(String maBan, String maKhuyenMai);
 
     HoaDon thanhToan(String maBan);
 
-    void huyBan(String maBan);
-
-    void huyDatBan(String maBan, String maHoaDon);
+    void huyDatBan(String maBan, String maHoaDon, String lyDo, String ghiChu);
 
     void datBan(String maBan, DatBanForm form, String tenDangNhap);
 
