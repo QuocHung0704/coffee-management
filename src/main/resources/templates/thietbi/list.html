@@ -45,8 +45,6 @@
                         <th>Trạng thái</th>
                         <th>Ngày mua</th>
                         <th class="text-end">Đơn giá mua</th>
-                        <th>Ghi chú</th>
-                        <th class="text-end">Phiếu nhập</th>
                         <th class="text-end">Thao tác</th>
                     </tr>
                     </thead>
@@ -62,9 +60,18 @@
                         </td>
                         <td th:text="${tb.ngayMua != null} ? ${#temporals.format(tb.ngayMua, 'dd/MM/yyyy')} : '—'">01/01/2026</td>
                         <td class="text-end" th:text="${tb.donGiaMua != null} ? ${#numbers.formatDecimal(tb.donGiaMua, 1, 'POINT', 0, 'COMMA')} + ' đ' : '—'">15.000.000 đ</td>
-                        <td class="text-muted small" th:text="${tb.ghiChu}">Bảo hành 12 tháng</td>
-                        <td class="text-end" th:text="${soPhieuNhap[tb.maThietBi]}">0</td>
                         <td class="text-end text-nowrap">
+                            <button type="button" class="btn btn-sm btn-outline-secondary" title="Xem"
+                                    data-bs-toggle="modal" data-bs-target="#detailModal"
+                                    th:data-code="${tb.maThietBi}"
+                                    th:data-name="${tb.tenThietBi}"
+                                    th:data-status="${tb.trangThai}"
+                                    th:data-purchase-date="${tb.ngayMua != null} ? ${#temporals.format(tb.ngayMua, 'dd/MM/yyyy')} : '—'"
+                                    th:data-price="${tb.donGiaMua != null} ? ${#numbers.formatDecimal(tb.donGiaMua, 1, 'POINT', 0, 'COMMA')} + ' đ' : '—'"
+                                    th:data-note="${tb.ghiChu != null} ? ${tb.ghiChu} : '—'"
+                                    th:data-import-count="${soPhieuNhap[tb.maThietBi]} + ' phiếu'">
+                                <i class="bi bi-eye"></i>
+                            </button>
                             <a th:href="@{/admin/thiet-bi/{ma}/edit(ma=${tb.maThietBi})}" class="btn btn-sm btn-outline-primary" title="Sửa">
                                 <i class="bi bi-pencil"></i>
                             </a>
@@ -78,7 +85,7 @@
                         </td>
                     </tr>
                     <tr th:if="${trang.empty}">
-                        <td colspan="9" class="text-center text-muted py-4">Không có thiết bị nào phù hợp.</td>
+                        <td colspan="7" class="text-center text-muted py-4">Không có thiết bị nào phù hợp.</td>
                     </tr>
                     </tbody>
                 </table>
@@ -90,6 +97,46 @@
             </div>
         </div>
     </fieldset>
+
+    <div class="modal fade" id="detailModal" tabindex="-1" aria-labelledby="detailModalTitle">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="detailModalTitle">Chi tiết thiết bị</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                </div>
+                <dl class="modal-body row mb-0">
+                    <dt class="col-5 fw-normal text-muted">Mã thiết bị</dt>
+                    <dd class="col-7" data-field="code"></dd>
+                    <dt class="col-5 fw-normal text-muted">Tên thiết bị</dt>
+                    <dd class="col-7 fw-semibold" data-field="name"></dd>
+                    <dt class="col-5 fw-normal text-muted">Trạng thái</dt>
+                    <dd class="col-7" data-field="status"></dd>
+                    <dt class="col-5 fw-normal text-muted">Ngày mua</dt>
+                    <dd class="col-7" data-field="purchaseDate"></dd>
+                    <dt class="col-5 fw-normal text-muted">Đơn giá mua</dt>
+                    <dd class="col-7" data-field="price"></dd>
+                    <dt class="col-5 fw-normal text-muted">Ghi chú</dt>
+                    <dd class="col-7" data-field="note"></dd>
+                    <dt class="col-5 fw-normal text-muted">Phiếu nhập đang dùng làm nơi bảo quản</dt>
+                    <dd class="col-7" data-field="importCount"></dd>
+                </dl>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Đóng</button>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
+<th:block layout:fragment="scripts">
+    <script>
+        document.getElementById('detailModal').addEventListener('show.bs.modal', function (event) {
+            const sourceButton = event.relatedTarget;
+            this.querySelectorAll('[data-field]').forEach(function (field) {
+                field.textContent = sourceButton.dataset[field.dataset.field] || '';
+            });
+        });
+    </script>
+</th:block>
 </body>
 </html>
