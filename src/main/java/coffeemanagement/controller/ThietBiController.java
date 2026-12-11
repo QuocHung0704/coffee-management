@@ -66,6 +66,8 @@ public class ThietBiController {
     public String createForm(Model model) {
         ThietBiForm form = new ThietBiForm();
         form.setTrangThai(TrangThaiThietBi.DANG_SU_DUNG);
+        form.setMaThietBi(thietBiService.maKeTiep());
+        form.setSoLuong(1);
         model.addAttribute("form", form);
         model.addAttribute("editMode", false);
         return "thietbi/form";
@@ -83,14 +85,15 @@ public class ThietBiController {
                        @RequestParam(defaultValue = "false") boolean editMode,
                        Model model, RedirectAttributes redirectAttributes) {
         model.addAttribute("editMode", editMode);
+        if (!editMode && form.getSoLuong() == null) {
+            bindingResult.rejectValue("soLuong", "required", "Vui lòng nhập số lượng");
+        }
         if (bindingResult.hasErrors()) {
             return "thietbi/form";
         }
         try {
-            ThietBi thietBi = editMode ? thietBiService.update(form) : thietBiService.create(form);
-            redirectAttributes.addFlashAttribute("success",
-                    (editMode ? "Đã cập nhật thiết bị " : "Đã thêm thiết bị ") + thietBi.getTenThietBi()
-                            + " (" + thietBi.getMaThietBi() + ").");
+            redirectAttributes.addFlashAttribute("success", editMode ? thongBaoCapNhat(thietBiService.update(form))
+                    : thongBaoThem(thietBiService.create(form)));
         } catch (BusinessException ex) {
             model.addAttribute("error", ex.getMessage());
             return "thietbi/form";
@@ -103,5 +106,18 @@ public class ThietBiController {
         String tenThietBi = thietBiService.delete(maThietBi);
         redirectAttributes.addFlashAttribute("success", "Đã xóa thiết bị " + tenThietBi + ".");
         return "redirect:/admin/thiet-bi";
+    }
+
+    private String thongBaoCapNhat(ThietBi thietBi) {
+        return "Đã cập nhật thiết bị " + thietBi.getTenThietBi() + " (" + thietBi.getMaThietBi() + ").";
+    }
+
+    private String thongBaoThem(List<ThietBi> dsThietBi) {
+        ThietBi dau = dsThietBi.getFirst();
+        if (dsThietBi.size() == 1) {
+            return "Đã thêm thiết bị " + dau.getTenThietBi() + " (" + dau.getMaThietBi() + ").";
+        }
+        return "Đã thêm " + dsThietBi.size() + " thiết bị " + dau.getTenThietBi() + " (" + dau.getMaThietBi()
+                + " – " + dsThietBi.getLast().getMaThietBi() + ").";
     }
 }

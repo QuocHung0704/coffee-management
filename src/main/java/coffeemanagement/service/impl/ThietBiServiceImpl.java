@@ -13,13 +13,21 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
 public class ThietBiServiceImpl implements ThietBiService {
+
+    private static final String TIEN_TO_MA = "TB";
+    private static final int DO_DAI_MA_TOI_DA = 20;
+    private static final Pattern MA_THEO_SO = Pattern.compile("^" + TIEN_TO_MA + "(\\d+)$");
+    private static final Pattern DUOI_LA_SO = Pattern.compile("^(.*?)(\\d+)$");
 
     private final ThietBiRepository thietBiRepository;
     private final DonNhapRepository donNhapRepository;
@@ -46,16 +54,35 @@ public class ThietBiServiceImpl implements ThietBiService {
     }
 
     @Override
+    @Transactional(readOnly = true)
+    public String maKeTiep() {
+        long soLonNhat = thietBiRepository.findAll().stream()
+                .map(thietBi -> MA_THEO_SO.matcher(thietBi.getMaThietBi()))
+                .filter(Matcher::matches)
+                .mapToLong(maTheoSo -> Long.parseLong(maTheoSo.group(1)))
+                .max()
+                .orElse(0);
+        return String.format("%s%02d", TIEN_TO_MA, soLonNhat + 1);
+    }
+
+    @Override
     @Transactional
-    public ThietBi create(ThietBiForm form) {
-        String maThietBi = form.getMaThietBi().trim().toUpperCase();
-        if (thietBiRepository.existsById(maThietBi)) {
-            throw new BusinessException("Mã thiết bị " + maThietBi + " đã tồn tại.");
+    public List<ThietBi> create(ThietBiForm form) {
+        int soLuong = form.getSoLuong() == null ? 1 : form.getSoLuong();
+        List<String> dsMa = dayMaLienTiep(form.getMaThietBi().trim().toUpperCase(), soLuong);
+        for (String maThietBi : dsMa) {
+            if (thietBiRepository.existsById(maThietBi)) {
+                throw new BusinessException("Mã thiết bị " + maThietBi + " đã tồn tại.");
+            }
         }
-        ThietBi thietBi = new ThietBi();
-        thietBi.setMaThietBi(maThietBi);
-        ganDuLieu(thietBi, form);
-        return thietBiRepository.save(thietBi);
+        List<ThietBi> dsThietBi = new ArrayList<>();
+        for (String maThietBi : dsMa) {
+            ThietBi thietBi = new ThietBi();
+            thietBi.setMaThietBi(maThietBi);
+            ganDuLieu(thietBi, form);
+            dsThietBi.add(thietBiRepository.save(thietBi));
+        }
+        return dsThietBi;
     }
 
     @Override
@@ -78,6 +105,29 @@ public class ThietBiServiceImpl implements ThietBiService {
         }
         thietBiRepository.delete(thietBi);
         return thietBi.getTenThietBi();
+    }
+
+    private List<String> dayMaLienTiep(String maDau, int soLuong) {
+        if (soLuong == 1) {
+            return List.of(maDau);
+        }
+        Matcher maCoSo = DUOI_LA_SO.matcher(maDau);
+        if (!maCoSo.matches()) {
+            throw new BusinessException("Thêm nhiều chiếc cùng lúc thì mã phải kết thúc bằng số, ví dụ "
+                    + TIEN_TO_MA + "13.");
+        }
+        String tienTo = maCoSo.group(1);
+        String phanSo = maCoSo.group(2);
+        long soDau = Long.parseLong(phanSo);
+        List<String> dsMa = new ArrayList<>();
+        for (int i = 0; i < soLuong; i++) {
+            String ma = tienTo + String.format("%0" + phanSo.length() + "d", soDau + i);
+            if (ma.length() > DO_DAI_MA_TOI_DA) {
+                throw new BusinessException("Mã " + ma + " vượt quá " + DO_DAI_MA_TOI_DA + " ký tự.");
+            }
+            dsMa.add(ma);
+        }
+        return dsMa;
     }
 
     private void ganDuLieu(ThietBi thietBi, ThietBiForm form) {

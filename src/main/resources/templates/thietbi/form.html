@@ -48,6 +48,19 @@
                     </div>
                 </div>
 
+                <div class="row g-2 mb-3" th:unless="${editMode}">
+                    <div class="col-md-5">
+                        <label for="soLuong" class="form-label">Số lượng chiếc (*)</label>
+                        <input type="number" id="soLuong" th:field="*{soLuong}" class="form-control"
+                               th:classappend="${#fields.hasErrors('soLuong')} ? 'is-invalid'"
+                               min="1" max="50" step="1" data-required-message="Vui lòng nhập số lượng">
+                        <div class="invalid-feedback" th:errors="*{soLuong}">Vui lòng nhập số lượng</div>
+                    </div>
+                    <div class="col-md-7 d-flex align-items-end">
+                        <div class="form-text mb-2" id="codeRangeHint">Mỗi chiếc một mã, tăng dần từ mã đã nhập.</div>
+                    </div>
+                </div>
+
                 <div class="mb-3">
                     <label for="tenThietBi" class="form-label">Tên thiết bị (*)</label>
                     <input type="text" id="tenThietBi" th:field="*{tenThietBi}" class="form-control"
@@ -100,7 +113,34 @@
         const nameInput = document.getElementById('tenThietBi');
         const codeInput = document.getElementById('maThietBi');
         const priceInput = document.getElementById('donGiaMua');
-        const checkedInputs = [codeInput, nameInput, priceInput];
+        const quantityInput = document.getElementById('soLuong');
+        const codeRangeHint = document.getElementById('codeRangeHint');
+        const checkedInputs = [codeInput, nameInput, priceInput].concat(quantityInput ? [quantityInput] : []);
+
+        function buildCodeRange(firstCode, quantity) {
+            const match = firstCode.match(/^(.*?)(\d+)$/);
+            if (!match) {
+                return null;
+            }
+            const lastNumber = String(Number(match[2]) + quantity - 1).padStart(match[2].length, '0');
+            return match[1] + match[2] + ' – ' + match[1] + lastNumber;
+        }
+
+        function updateCodeRangeHint() {
+            if (!quantityInput) {
+                return;
+            }
+            const firstCode = codeInput.value.trim().toUpperCase();
+            const quantity = Number(quantityInput.value);
+            if (firstCode === '' || !Number.isInteger(quantity) || quantity < 2) {
+                codeRangeHint.textContent = 'Mỗi chiếc một mã, tăng dần từ mã đã nhập.';
+                return;
+            }
+            const codeRange = buildCodeRange(firstCode, quantity);
+            codeRangeHint.textContent = codeRange
+                ? 'Sẽ tạo ' + quantity + ' chiếc: ' + codeRange
+                : 'Thêm nhiều chiếc thì mã phải kết thúc bằng số, ví dụ TB13';
+        }
 
         function validateInput(input) {
             const feedback = input.parentElement.querySelector('.invalid-feedback');
@@ -110,6 +150,8 @@
                 message = input.dataset.requiredMessage;
             } else if (input === codeInput && !/^[A-Za-z0-9_-]+$/.test(value)) {
                 message = 'Mã thiết bị chỉ gồm chữ không dấu, số, dấu _ và dấu -';
+            } else if (input === quantityInput && (!Number.isInteger(Number(value)) || Number(value) < 1 || Number(value) > 50)) {
+                message = 'Số lượng từ 1 đến 50 chiếc';
             } else if (input === priceInput && value !== '' && Number(value) <= 0) {
                 message = 'Đơn giá mua phải lớn hơn 0';
             }
@@ -139,6 +181,12 @@
                 }
             });
         });
+
+        if (quantityInput) {
+            codeInput.addEventListener('input', updateCodeRangeHint);
+            quantityInput.addEventListener('input', updateCodeRangeHint);
+            updateCodeRangeHint();
+        }
     </script>
 </th:block>
 </body>

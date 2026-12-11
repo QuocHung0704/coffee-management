@@ -14,7 +14,9 @@ public interface ThietBiService {
 
     ThietBi findById(String maThietBi);
 
-    ThietBi create(ThietBiForm form);
+    String maKeTiep();
+
+    List<ThietBi> create(ThietBiForm form);
 
     ThietBi update(ThietBiForm form);
 
