@@ -1,6 +1,7 @@
 package coffeemanagement.service.impl;
 
 import coffeemanagement.constant.QuyDinhDatBan;
+import coffeemanagement.constant.LyDoHuy;
 import coffeemanagement.constant.TrangThaiBan;
 import coffeemanagement.constant.TrangThaiHoaDon;
 import coffeemanagement.constant.TrangThaiKhuyenMai;
@@ -38,7 +39,6 @@ import org.springframework.util.StringUtils;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -50,8 +50,6 @@ import java.util.Set;
 @Service
 @RequiredArgsConstructor
 public class BanHangServiceImpl implements BanHangService {
-
-    private static final DateTimeFormatter DINH_DANG_GIO = DateTimeFormatter.ofPattern("HH:mm");
 
     private final BanRepository banRepository;
     private final HoaDonRepository hoaDonRepository;
@@ -69,7 +67,8 @@ public class BanHangServiceImpl implements BanHangService {
         return banRepository.search(tuKhoa, null).stream()
                 .map(ban -> {
                     LichBan lichBan = lich.getOrDefault(ban.getMaBan(), new LichBan());
-                    return new BanTheoNgay(ban, trangThaiTheoNgay(lichBan, ngay), lichBan.dsLuotDatNgay(ngay));
+                    return new BanTheoNgay(ban, trangThaiTheoNgay(ban, lichBan, ngay), lichBan.dsLuotDatNgay(ngay),
+                            laHomNay(ngay) && lichBan.phien != null);
                 })
                 .filter(b -> !StringUtils.hasText(trangThai) || b.trangThai().equals(trangThai))
                 .toList();
@@ -83,8 +82,9 @@ public class BanHangServiceImpl implements BanHangService {
         boolean homNay = laHomNay(ngay);
         HoaDonView phien = homNay && lich.phien != null
                 ? taoHoaDonView(lich.phien.getHoaDon(), maBan) : null;
-        return new BanView(ban, trangThaiTheoNgay(lich, ngay), phien, lich.dsLuotDatNgay(ngay),
-                homNay ? luotDatDangGiu(lich) : null, homNay ? gioBatDauGiuBanTiepTheo(lich) : null);
+        boolean choDonBan = homNay && phien == null && TrangThaiBan.CO_KHACH.equals(ban.getTrangThai());
+        return new BanView(ban, trangThaiTheoNgay(ban, lich, ngay), phien, lich.dsLuotDatNgay(ngay),
+                homNay ? luotDatDangGiu(lich) : null, homNay ? gioBatDauGiuBanTiepTheo(lich) : null, choDonBan);
     }
 
     @Override
@@ -124,8 +124,9 @@ public class BanHangServiceImpl implements BanHangService {
 
     @Override
     @Transactional
-    public void capNhatSoLuong(String maBan, String maThucDon, int soLuong) {
-        HoaDon hoaDon = batBuocHoaDonPhucVu(maBan);
+    public boolean capNhatSoLuong(String maBan, String maThucDon, int soLuong) {
+        ChiTietDatBan phien = batBuocPhienPhucVu(maBan);
+        HoaDon hoaDon = phien.getHoaDon();
         ChiTietHoaDon dong = chiTietHoaDonRepository.findById(new ChiTietHoaDon.Id(maThucDon, hoaDon.getMaHoaDon()))
                 .orElseThrow(() -> new BusinessException("Món không có trong hóa đơn."));
         if (soLuong > 99) {
@@ -138,7 +139,12 @@ public class BanHangServiceImpl implements BanHangService {
             dong.setThanhTien(dong.getGiaTaiThoiDiemBan().multiply(BigDecimal.valueOf(soLuong)));
         }
         tinhLaiTien(hoaDon);
+        boolean huyHoaDonTrong = phien.getTenKhachHang() == null && dsMon(hoaDon).isEmpty();
+        if (huyHoaDonTrong) {
+            huyHoaDon(hoaDon, LyDoHuy.BO_HET_MON);
+        }
         dongBoTrangThai(timBan(maBan));
+        return huyHoaDonTrong;
     }
 
     @Override
@@ -168,27 +174,14 @@ public class BanHangServiceImpl implements BanHangService {
         tinhLaiTien(hoaDon);
         hoaDon.setTrangThai(TrangThaiHoaDon.DA_THANH_TOAN);
         hoaDon.setNgayGio(LocalDateTime.now());
-        dongBoTrangThai(ban);
+        ban.setTrangThai(TrangThaiBan.CO_KHACH);
         return hoaDon;
     }
 
     @Override
     @Transactional
-    public void huyBan(String maBan) {
-        Ban ban = timBan(maBan);
-        HoaDon phien = batBuocHoaDonPhucVu(maBan);
-        if (chiTietHoaDonRepository.existsByHoaDonMaHoaDon(phien.getMaHoaDon())) {
-            throw new BusinessException("Không thể hủy " + ban.getTenBan()
-                    + " vì bàn đã gọi món. Hãy thanh toán hoặc bỏ hết món trước khi hủy.");
-        }
-        phien.setTrangThai(TrangThaiHoaDon.DA_HUY);
-        dongBoTrangThai(ban);
-    }
-
-    @Override
-    @Transactional
-    public void huyDatBan(String maBan, String maHoaDon) {
-        timLuotDat(lichCuaBan(maBan), maHoaDon).getHoaDon().setTrangThai(TrangThaiHoaDon.DA_HUY);
+    public void huyDatBan(String maBan, String maHoaDon, String lyDo, String ghiChu) {
+        huyHoaDon(timLuotDat(lichCuaBan(maBan), maHoaDon).getHoaDon(), lyDoHuyChonTay(lyDo, ghiChu));
     }
 
     @Override
@@ -216,7 +209,8 @@ public class BanHangServiceImpl implements BanHangService {
                 throw new BusinessException(nguon.getTenBan() + " chưa có hóa đơn đang phục vụ để chuyển.");
             }
             LichBan lichDich = lichCuaBan(maBanDich);
-            if (lichDich.phien != null || luotDatDangGiu(lichDich) != null) {
+            if (lichDich.phien != null || luotDatDangGiu(lichDich) != null
+                    || TrangThaiBan.CO_KHACH.equals(dich.getTrangThai())) {
                 throw new BusinessException("Chỉ chuyển được sang bàn đang trống.");
             }
             hoaDon = lichNguon.phien.getHoaDon();
@@ -260,16 +254,7 @@ public class BanHangServiceImpl implements BanHangService {
         if (!coMonTach) {
             throw new BusinessException("Vui lòng nhập số lượng món cần tách.");
         }
-        LichBan lichDich = lichCuaBan(dich.getMaBan());
-        HoaDon hoaDonDich;
-        if (lichDich.phien != null) {
-            hoaDonDich = lichDich.phien.getHoaDon();
-        } else if (luotDatDangGiu(lichDich) != null) {
-            throw new BusinessException("Không thể tách sang " + dich.getTenBan() + " vì bàn đang giữ cho khách đặt lúc "
-                    + luotDatDangGiu(lichDich).getNgayGioDatBan().format(DINH_DANG_GIO) + ".");
-        } else {
-            hoaDonDich = taoHoaDon(dich, timNhanVien(tenDangNhap), null, null, LocalDateTime.now());
-        }
+        HoaDon hoaDonDich = hoaDonPhucVuHoacMoMoi(dich, timNhanVien(tenDangNhap));
         for (ChiTietHoaDon dong : monNguon) {
             Integer sl = soLuongTach.get(dong.getThucDon().getMaThucDon());
             if (sl == null || sl == 0) {
@@ -288,7 +273,7 @@ public class BanHangServiceImpl implements BanHangService {
         tinhLaiTien(hoaDonDich);
         if (dsMon(hoaDonNguon).isEmpty()) {
             hoaDonNguon.setTongGiaTien(BigDecimal.ZERO);
-            hoaDonNguon.setTrangThai(TrangThaiHoaDon.DA_HUY);
+            huyHoaDon(hoaDonNguon, LyDoHuy.TACH_BAN);
             dongBoTrangThai(nguon);
         } else {
             tinhLaiTien(hoaDonNguon);
@@ -311,7 +296,7 @@ public class BanHangServiceImpl implements BanHangService {
             chiTietHoaDonRepository.delete(dong);
         }
         hoaDonNguon.setTongGiaTien(BigDecimal.ZERO);
-        hoaDonNguon.setTrangThai(TrangThaiHoaDon.DA_HUY);
+        huyHoaDon(hoaDonNguon, LyDoHuy.GOP_BAN);
         tinhLaiTien(hoaDonDich);
         dongBoTrangThai(nguon);
         dich.setTrangThai(TrangThaiBan.CO_KHACH);
@@ -359,8 +344,8 @@ public class BanHangServiceImpl implements BanHangService {
         return LocalDate.now().equals(ngay);
     }
 
-    private String trangThaiTheoNgay(LichBan lich, LocalDate ngay) {
-        if (laHomNay(ngay) && lich.phien != null) {
+    private String trangThaiTheoNgay(Ban ban, LichBan lich, LocalDate ngay) {
+        if (laHomNay(ngay) && (lich.phien != null || TrangThaiBan.CO_KHACH.equals(ban.getTrangThai()))) {
             return TrangThaiBan.CO_KHACH;
         }
         return lich.dsLuotDatNgay(ngay).isEmpty() ? TrangThaiBan.TRONG : TrangThaiBan.DA_DAT;
@@ -406,12 +391,41 @@ public class BanHangServiceImpl implements BanHangService {
         return taoHoaDon(ban, nhanVien, null, null, LocalDateTime.now());
     }
 
-    private HoaDon batBuocHoaDonPhucVu(String maBan) {
+    private ChiTietDatBan batBuocPhienPhucVu(String maBan) {
         LichBan lich = lichCuaBan(maBan);
         if (lich.phien == null) {
             throw new BusinessException("Bàn " + maBan + " chưa có hóa đơn đang phục vụ.");
         }
-        return lich.phien.getHoaDon();
+        return lich.phien;
+    }
+
+    private HoaDon batBuocHoaDonPhucVu(String maBan) {
+        return batBuocPhienPhucVu(maBan).getHoaDon();
+    }
+
+    private void huyHoaDon(HoaDon hoaDon, String lyDo) {
+        hoaDon.setTrangThai(TrangThaiHoaDon.DA_HUY);
+        hoaDon.setLyDoHuy(lyDo);
+    }
+
+    private String lyDoHuyChonTay(String lyDo, String ghiChu) {
+        if (!StringUtils.hasText(lyDo)) {
+            throw new BusinessException("Vui lòng chọn lý do hủy.");
+        }
+        if (!LyDoHuy.CHON_TAY.contains(lyDo)) {
+            throw new BusinessException("Lý do hủy không hợp lệ.");
+        }
+        if (!LyDoHuy.KHAC.equals(lyDo)) {
+            return lyDo;
+        }
+        if (!StringUtils.hasText(ghiChu)) {
+            throw new BusinessException("Vui lòng nhập lý do hủy cụ thể.");
+        }
+        String chiTiet = ghiChu.trim();
+        if (chiTiet.length() > 200) {
+            throw new BusinessException("Lý do hủy tối đa 200 ký tự.");
+        }
+        return LyDoHuy.KHAC + ": " + chiTiet;
     }
 
     private void dongBoTrangThai(Ban ban) {

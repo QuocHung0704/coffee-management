@@ -26,6 +26,7 @@
                           th:classappend="${h.trangThai == daThanhToan} ? 'text-bg-success' : (${h.trangThai == chuaThanhToan} ? 'text-bg-warning' : 'text-bg-secondary')"
                           th:text="${h.trangThai}">Đã thanh toán</span>
                 </div>
+                <div th:if="${h.lyDoHuy != null}"><strong>Lý do hủy:</strong> <span th:text="${h.lyDoHuy}">Khách đổi ý</span></div>
                 <div th:if="${h.khuyenMai != null}"><strong>Khuyến mãi:</strong>
                     <span th:text="${h.khuyenMai.tenKhuyenMai}">KM</span></div>
             </div>

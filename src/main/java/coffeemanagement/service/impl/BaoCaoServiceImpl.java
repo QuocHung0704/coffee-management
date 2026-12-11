@@ -3,7 +3,6 @@ package coffeemanagement.service.impl;
 import coffeemanagement.constant.DinhDangFile;
 import coffeemanagement.constant.MucBaoCao;
 import coffeemanagement.constant.TrangThaiHoaDon;
-import coffeemanagement.constant.TrangThaiTaiKhoan;
 import coffeemanagement.dto.BaoCaoView;
 import coffeemanagement.dto.CotBaoCao;
 import coffeemanagement.dto.FileBaoCao;
@@ -22,7 +21,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -87,13 +85,6 @@ public class BaoCaoServiceImpl implements BaoCaoService {
                         ngay -> List.of(nhap.tien(ngay), xuat.tien(ngay)),
                         "Chi xuất kho = giá trị hàng xuất kho theo đơn giá lúc xuất.");
             }
-            case LUONG -> {
-                BigDecimal luongThang = tongLuongThang();
-                yield bangTheoNgay(muc, tuNgay, denNgay,
-                        List.of(CotBaoCao.tien("Chi lương", "ChiLuong")),
-                        ngay -> List.of(luongNgay(luongThang, ngay)),
-                        "Chi lương mỗi ngày = tổng lương tháng theo chức vụ của nhân viên đang hoạt động ÷ số ngày trong tháng.");
-            }
             case PHI_KHAC -> {
                 SoLieuNgay phiKhac = gom(chiTieuRepository.findNgayVaSoTien(tuNgay, denNgay));
                 yield bangTheoNgay(muc, tuNgay, denNgay,
@@ -121,12 +112,14 @@ public class BaoCaoServiceImpl implements BaoCaoService {
         SoLieuNgay banHang = banHang(tuNgay, denNgay);
         SoLieuNgay nhap = gom(donNhapRepository.findNgayVaTongTien(tuNgay, denNgay));
         SoLieuNgay phiKhac = gom(chiTieuRepository.findNgayVaSoTien(tuNgay, denNgay));
-        BigDecimal luongThang = tongLuongThang();
         return bangTheoNgay(MucBaoCao.TAT_CA, tuNgay, denNgay,
-                List.of(CotBaoCao.tien("Thu", "Thu"), CotBaoCao.tien("Chi", "Chi")),
-                ngay -> List.of(banHang.tien(ngay),
-                        nhap.tien(ngay).add(phiKhac.tien(ngay)).add(luongNgay(luongThang, ngay))),
-                "Thu = bán hàng. Chi = nhập hàng + lương + phí khác (không gồm xuất kho để tránh tính trùng tiền nhập).");
+                List.of(CotBaoCao.tien("Thu bán hàng", "ThuBanHang"),
+                        CotBaoCao.tien("Chi nhập hàng", "ChiNhapHang"),
+                        CotBaoCao.tien("Phí khác", "PhiKhac"),
+                        CotBaoCao.tien("Tổng chi", "TongChi")),
+                ngay -> List.of(banHang.tien(ngay), nhap.tien(ngay), phiKhac.tien(ngay),
+                        nhap.tien(ngay).add(phiKhac.tien(ngay))),
+                "Tổng chi = chi nhập hàng + phí khác (không gồm xuất kho để tránh tính trùng tiền nhập).");
     }
 
     private BaoCaoView baoCaoNhanVien(LocalDate tuNgay, LocalDate denNgay) {
@@ -208,18 +201,6 @@ public class BaoCaoServiceImpl implements BaoCaoService {
             soLieu.cong((LocalDate) d[0], (BigDecimal) d[1]);
         }
         return soLieu;
-    }
-
-    private BigDecimal tongLuongThang() {
-        return nhanVienRepository.findAll().stream()
-                .filter(nv -> nv.getChucVu() != null)
-                .filter(nv -> TrangThaiTaiKhoan.HOAT_DONG.equals(nv.getTaiKhoan().getTrangThai()))
-                .map(nv -> nv.getChucVu().getLuong())
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-    }
-
-    private BigDecimal luongNgay(BigDecimal luongThang, LocalDate ngay) {
-        return luongThang.divide(BigDecimal.valueOf(ngay.lengthOfMonth()), 0, RoundingMode.HALF_UP);
     }
 
     private static final class SoLieuNgay {

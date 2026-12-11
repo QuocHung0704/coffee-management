@@ -31,8 +31,6 @@ import java.util.List;
 @RequiredArgsConstructor
 public class NhanVienController {
 
-    private static final int SO_DONG_MOI_TRANG = 5;
-
     private final NhanVienService nhanVienService;
 
     @ModelAttribute
@@ -58,7 +56,7 @@ public class NhanVienController {
         if (trangThai == null) {
             trangThai = TrangThaiTaiKhoan.HOAT_DONG;
         }
-        model.addAttribute("trang", PhanTrang.cat(nhanVienService.search(keyword, maChucVu, trangThai), page, SO_DONG_MOI_TRANG));
+        model.addAttribute("trang", PhanTrang.cat(nhanVienService.search(keyword, maChucVu, trangThai), page));
         model.addAttribute("keyword", keyword);
         model.addAttribute("maChucVu", maChucVu);
         model.addAttribute("trangThai", trangThai);

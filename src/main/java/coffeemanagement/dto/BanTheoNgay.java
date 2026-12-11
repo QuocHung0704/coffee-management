@@ -5,7 +5,7 @@ import coffeemanagement.entity.ChiTietDatBan;
 
 import java.util.List;
 
-public record BanTheoNgay(Ban ban, String trangThai, List<ChiTietDatBan> dsLuotDat) {
+public record BanTheoNgay(Ban ban, String trangThai, List<ChiTietDatBan> dsLuotDat, boolean dangPhucVu) {
 
     public ChiTietDatBan luotDatDauTien() {
         return dsLuotDat.isEmpty() ? null : dsLuotDat.getFirst();

@@ -114,9 +114,11 @@ public final class GhiFileBaoCao {
             oTieuDe.setCellValue(baoCao.tieuDe().toUpperCase());
             oTieuDe.setCellStyle(kieuTieuDe);
             sheet.createRow(soDong++).createCell(0).setCellValue(baoCao.khoangNgay());
+            sheet.createRow(soDong++).createCell(0).setCellValue("Lập lúc: " + LocalDateTime.now().format(LUC_LAP));
             if (cot.size() > 1) {
                 sheet.addMergedRegion(new CellRangeAddress(0, 0, 0, cot.size() - 1));
                 sheet.addMergedRegion(new CellRangeAddress(1, 1, 0, cot.size() - 1));
+                sheet.addMergedRegion(new CellRangeAddress(2, 2, 0, cot.size() - 1));
             }
             soDong++;
 

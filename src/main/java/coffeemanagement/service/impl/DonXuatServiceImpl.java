@@ -17,7 +17,6 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
-import java.math.RoundingMode;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -55,7 +54,7 @@ public class DonXuatServiceImpl implements DonXuatService {
         donXuat.setHangHoa(hangHoa);
         donXuat.setNgayXuat(form.getNgayXuat());
         donXuat.setSoLuong(form.getSoLuong());
-        donXuat.setTongTienXuat(hangHoa.getDonGia().multiply(BigDecimal.valueOf(form.getSoLuong())));
+        donXuat.setTongTienXuat(form.getGiaXuat().multiply(BigDecimal.valueOf(form.getSoLuong())));
         return donXuatRepository.save(donXuat);
     }
 
@@ -67,13 +66,10 @@ public class DonXuatServiceImpl implements DonXuatService {
         hangHoaCu.setSoLuongTon(hangHoaCu.getSoLuongTon() + donXuat.getSoLuong());
         HangHoa hangHoa = timHangHoa(form.getMaHangHoa());
         truTon(hangHoa, form.getSoLuong());
-        BigDecimal donGiaXuat = hangHoa.getMaHangHoa().equals(hangHoaCu.getMaHangHoa())
-                ? donXuat.getTongTienXuat().divide(BigDecimal.valueOf(donXuat.getSoLuong()), 2, RoundingMode.HALF_UP)
-                : hangHoa.getDonGia();
         donXuat.setHangHoa(hangHoa);
         donXuat.setNgayXuat(form.getNgayXuat());
         donXuat.setSoLuong(form.getSoLuong());
-        donXuat.setTongTienXuat(donGiaXuat.multiply(BigDecimal.valueOf(form.getSoLuong())));
+        donXuat.setTongTienXuat(form.getGiaXuat().multiply(BigDecimal.valueOf(form.getSoLuong())));
         return donXuat;
     }
 

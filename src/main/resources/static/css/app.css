@@ -440,3 +440,29 @@ body {
 .form-select:disabled {
     background-color: var(--bs-secondary-bg);
 }
+
+.menu-scroll {
+    max-height: calc(100vh - 260px);
+    min-height: 240px;
+    overflow-y: auto;
+}
+
+@media (min-width: 992px) {
+    .order-panel {
+        position: sticky;
+        top: 72px;
+    }
+}
+
+.row-just-added > td {
+    animation: row-just-added 2.5s ease-out;
+}
+
+@keyframes row-just-added {
+    from {
+        background-color: #d1e7dd;
+    }
+    to {
+        background-color: transparent;
+    }
+}

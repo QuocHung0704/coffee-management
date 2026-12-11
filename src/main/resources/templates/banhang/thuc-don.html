@@ -7,7 +7,7 @@
     <title>Chọn thực đơn</title>
 </head>
 <body>
-<div layout:fragment="content"
+<div layout:fragment="content" data-keep-scroll
      th:with="ma=${banChon.ban.maBan}, hd=${banChon.hoaDon}, coMon=${banChon.coMon()}">
     <nav aria-label="breadcrumb">
         <ol class="breadcrumb">
@@ -18,12 +18,13 @@
 
     <div class="row g-3">
         <div class="col-lg-7">
-            <fieldset class="section-box h-100">
+            <fieldset class="section-box">
                 <legend>Thực đơn</legend>
-                <input type="search" id="menuSearch" class="form-control mb-3" placeholder="Tìm món...">
-                <div class="table-responsive bg-white rounded border">
+                <input type="search" id="menuSearch" class="form-control mb-3" placeholder="Tìm món..."
+                       th:data-storage-key="'menuSearch-' + ${ma}">
+                <div class="menu-scroll bg-white rounded border" data-scroll-area="menu">
                     <table class="table table-hover align-middle mb-0">
-                        <thead class="table-light">
+                        <thead class="table-light sticky-top">
                         <tr>
                             <th>Món</th>
                             <th class="text-end">Giá</th>
@@ -55,7 +56,7 @@
         </div>
 
         <div class="col-lg-5">
-            <fieldset class="section-box h-100">
+            <fieldset class="section-box order-panel">
                 <legend th:text="'Hóa đơn - ' + ${banChon.ban.tenBan}">Hóa đơn</legend>
 
                 <p class="text-muted" th:if="${hd == null}">Bàn chưa có hóa đơn. Thêm món đầu tiên để mở bàn.</p>
@@ -78,7 +79,8 @@
                             </tr>
                             </thead>
                             <tbody>
-                            <tr th:each="ct : ${hd.chiTiet}">
+                            <tr th:each="ct : ${hd.chiTiet}"
+                                th:classappend="${monVuaThem != null and monVuaThem == ct.thucDon.maThucDon} ? 'row-just-added'">
                                 <td>
                                     <div th:text="${ct.thucDon.tenMon}">Cà phê</div>
                                     <div class="small text-muted" th:text="${#numbers.formatDecimal(ct.giaTaiThoiDiemBan, 0, 'POINT', 0, 'COMMA')} + ' đ'">25.000 đ</div>
@@ -139,17 +141,6 @@
                     <a class="btn btn-outline-secondary" th:href="@{/ban-hang(ban=${ma})}">
                         <i class="bi bi-arrow-left me-1"></i>Quay lại
                     </a>
-                    <a class="btn btn-outline-dark ms-auto" target="_blank" th:if="${hd != null}"
-                       th:href="@{/ban-hang/hoa-don/{h}/in(h=${hd.hoaDon.maHoaDon})}">
-                        <i class="bi bi-printer me-1"></i>In
-                    </a>
-                    <form method="post" th:if="${coMon}" th:action="@{/ban-hang/{m}/thanh-toan(m=${ma})}"
-                          data-confirm-title="Thanh toán" data-confirm-button="Thanh toán" data-confirm-style="btn-success"
-                          th:data-confirm="'Thanh toán ' + ${banChon.ban.tenBan} + ' với tổng ' + ${#numbers.formatDecimal(hd.tongCong(), 0, 'POINT', 0, 'COMMA')} + ' đ?'">
-                        <button type="submit" class="btn btn-success">
-                            <i class="bi bi-cash-coin me-1"></i>Thanh toán
-                        </button>
-                    </form>
                 </div>
             </fieldset>
         </div>
@@ -160,13 +151,25 @@
     <script>
         const menuSearch = document.getElementById('menuSearch');
         const menuRows = document.querySelectorAll('.menu-row');
+        const searchStorageKey = menuSearch.dataset.storageKey;
 
-        menuSearch.addEventListener('input', function () {
+        function filterMenu() {
             const keyword = menuSearch.value.trim().toLowerCase();
             menuRows.forEach(function (row) {
                 row.classList.toggle('d-none', !row.dataset.name.includes(keyword));
             });
-        });
+            try {
+                sessionStorage.setItem(searchStorageKey, menuSearch.value);
+            } catch (error) {
+            }
+        }
+
+        try {
+            menuSearch.value = sessionStorage.getItem(searchStorageKey) || '';
+        } catch (error) {
+        }
+        menuSearch.addEventListener('input', filterMenu);
+        filterMenu();
     </script>
 </th:block>
 </body>

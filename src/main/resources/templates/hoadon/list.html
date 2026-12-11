@@ -69,6 +69,7 @@
                             <span class="badge"
                                   th:classappend="${h.trangThai == daThanhToan} ? 'text-bg-success' : (${h.trangThai == chuaThanhToan} ? 'text-bg-warning' : 'text-bg-secondary')"
                                   th:text="${h.trangThai}">Đã thanh toán</span>
+                            <div class="small text-muted" th:if="${h.lyDoHuy != null}" th:text="${h.lyDoHuy}">Khách đổi ý</div>
                         </td>
                         <td class="text-end text-nowrap">
                             <a class="btn btn-sm btn-outline-primary" title="Xem chi tiết"

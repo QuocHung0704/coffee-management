@@ -2,16 +2,15 @@ package coffeemanagement.controller;
 
 import coffeemanagement.constant.KhoGiay;
 import coffeemanagement.constant.LoaiKhuyenMai;
+import coffeemanagement.constant.LyDoHuy;
 import coffeemanagement.constant.QuyDinhDatBan;
 import coffeemanagement.constant.TrangThaiBan;
 import coffeemanagement.dto.BanTheoNgay;
 import coffeemanagement.dto.BanView;
-import coffeemanagement.dto.CaiDatInForm;
 import coffeemanagement.dto.DatBanForm;
+import coffeemanagement.dto.HoaDonView;
 import coffeemanagement.dto.TachBanForm;
 import coffeemanagement.dto.ThemMonForm;
-import coffeemanagement.entity.Ban;
-import coffeemanagement.entity.CaiDatIn;
 import coffeemanagement.entity.HoaDon;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.BanHangService;
@@ -56,15 +55,9 @@ public class BanHangController {
                         @RequestParam(required = false) String trangThai,
                         @RequestParam(required = false) String ban,
                         @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ngay,
-                        @RequestParam(defaultValue = "false") boolean caiDatIn,
                         Model model) {
         LocalDate homNay = LocalDate.now();
         LocalDate ngayXem = ngay == null ? homNay : ngay;
-        if (!model.containsAttribute("caiDatInForm")) {
-            model.addAttribute("caiDatInForm", CaiDatInForm.from(caiDatInService.layCaiDat()));
-        }
-        model.addAttribute("dsKhoGiay", KhoGiay.ALL);
-        model.addAttribute("moCaiDatIn", caiDatIn);
         model.addAttribute("danhSach", banHangService.danhSachBan(keyword, trangThai, ngayXem));
         model.addAttribute("keyword", keyword);
         model.addAttribute("trangThai", trangThai);
@@ -81,10 +74,21 @@ public class BanHangController {
         if (StringUtils.hasText(ban)) {
             BanView banChon = banHangService.xemBan(ban, ngayXem);
             model.addAttribute("banChon", banChon);
-            model.addAttribute("banTrong", banKhac(homNay, TrangThaiBan.TRONG, ban));
             model.addAttribute("banKhac", banHangService.danhSachBan(null, null, ngayXem).stream()
                     .map(BanTheoNgay::ban).filter(b -> !b.getMaBan().equals(ban)).toList());
-            model.addAttribute("banCoKhach", banKhac(homNay, TrangThaiBan.CO_KHACH, ban));
+            List<BanTheoNgay> banHomNay = banHangService.danhSachBan(null, null, homNay).stream()
+                    .filter(b -> !b.ban().getMaBan().equals(ban))
+                    .toList();
+            model.addAttribute("banTrong", banHomNay.stream()
+                    .filter(b -> TrangThaiBan.TRONG.equals(b.trangThai())).map(BanTheoNgay::ban).toList());
+            model.addAttribute("banCoKhach", banHomNay.stream()
+                    .filter(b -> TrangThaiBan.CO_KHACH.equals(b.trangThai())).map(BanTheoNgay::ban).toList());
+            model.addAttribute("banDaDat", banHomNay.stream()
+                    .filter(b -> TrangThaiBan.DA_DAT.equals(b.trangThai())).map(BanTheoNgay::ban).toList());
+            model.addAttribute("banDangPhucVu", banHomNay.stream()
+                    .filter(BanTheoNgay::dangPhucVu).map(BanTheoNgay::ban).toList());
+            model.addAttribute("dsLyDoHuy", LyDoHuy.CHON_TAY);
+            model.addAttribute("lyDoKhac", LyDoHuy.KHAC);
             DatBanForm datBanForm = new DatBanForm();
             datBanForm.setGioDen(gioDenGoiY(ngayXem));
             model.addAttribute("datBanForm", datBanForm);
@@ -107,7 +111,7 @@ public class BanHangController {
                           RedirectAttributes redirectAttributes) {
         if (!baoLoi(bindingResult, redirectAttributes)) {
             banHangService.themMon(maBan, form, authentication.getName());
-            redirectAttributes.addFlashAttribute("success", "Đã thêm món vào hóa đơn.");
+            redirectAttributes.addFlashAttribute("monVuaThem", form.getMaThucDon());
         }
         return "redirect:/ban-hang/{maBan}/thuc-don";
     }
@@ -116,8 +120,13 @@ public class BanHangController {
     public String capNhatMon(@PathVariable String maBan, @RequestParam String maThucDon,
                              @RequestParam(defaultValue = "0") int soLuong,
                              RedirectAttributes redirectAttributes) {
-        banHangService.capNhatSoLuong(maBan, maThucDon, soLuong);
-        redirectAttributes.addFlashAttribute("success", soLuong <= 0 ? "Đã xóa món khỏi hóa đơn." : "Đã cập nhật số lượng.");
+        boolean daHuyHoaDonTrong = banHangService.capNhatSoLuong(maBan, maThucDon, soLuong);
+        if (daHuyHoaDonTrong) {
+            redirectAttributes.addFlashAttribute("success",
+                    "Đã bỏ hết món: hóa đơn trống được hủy và bàn " + maBan + " trở về Trống.");
+        } else if (soLuong > 0) {
+            redirectAttributes.addFlashAttribute("monVuaThem", maThucDon);
+        }
         return "redirect:/ban-hang/{maBan}/thuc-don";
     }
 
@@ -138,18 +147,12 @@ public class BanHangController {
         return chonBan(maBan, redirectAttributes);
     }
 
-    @PostMapping("/{maBan}/huy")
-    public String huy(@PathVariable String maBan, RedirectAttributes redirectAttributes) {
-        banHangService.huyBan(maBan);
-        redirectAttributes.addFlashAttribute("success", "Đã hủy bàn " + maBan + ".");
-        return chonBan(maBan, redirectAttributes);
-    }
-
     @PostMapping("/{maBan}/huy-dat")
     public String huyDat(@PathVariable String maBan, @RequestParam String maHoaDon,
                          @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ngay,
+                         @RequestParam(required = false) String lyDo, @RequestParam(required = false) String ghiChu,
                          RedirectAttributes redirectAttributes) {
-        banHangService.huyDatBan(maBan, maHoaDon);
+        banHangService.huyDatBan(maBan, maHoaDon, lyDo, ghiChu);
         redirectAttributes.addFlashAttribute("success", "Đã hủy lượt đặt " + maHoaDon + ".");
         return chonBan(maBan, ngay == null ? LocalDate.now() : ngay, redirectAttributes);
     }
@@ -198,15 +201,29 @@ public class BanHangController {
     }
 
     @GetMapping("/hoa-don/{maHoaDon}/in")
-    public String inHoaDon(@PathVariable String maHoaDon, Model model) {
-        model.addAttribute("hd", banHangService.xemHoaDon(maHoaDon));
-        CaiDatIn caiDat = caiDatInService.layCaiDat();
-        model.addAttribute("caiDatIn", caiDat);
-        try {
-            model.addAttribute("soLanIn", caiDatInService.ghiNhanLanIn(maHoaDon));
-        } catch (BusinessException ex) {
-            model.addAttribute("loiIn", ex.getMessage());
+    public String inHoaDon(@PathVariable String maHoaDon, @RequestParam(required = false) String khoGiay,
+                           Model model) {
+        HoaDonView hd = banHangService.xemHoaDon(maHoaDon);
+        boolean inNgay = khoGiay != null;
+        boolean khoHopLe = inNgay && KhoGiay.ALL.contains(khoGiay);
+        int soLanIn = hd.hoaDon().getSoLanIn() == null ? 0 : hd.hoaDon().getSoLanIn();
+        if (inNgay && !khoHopLe) {
+            model.addAttribute("loiIn", "Khổ giấy không hợp lệ.");
+            inNgay = false;
+        } else if (inNgay) {
+            try {
+                soLanIn = caiDatInService.ghiNhanLanIn(maHoaDon);
+            } catch (BusinessException ex) {
+                model.addAttribute("loiIn", ex.getMessage());
+                inNgay = false;
+            }
         }
+        model.addAttribute("hd", hd);
+        model.addAttribute("dsKhoGiay", KhoGiay.ALL);
+        model.addAttribute("khoGiay", khoHopLe ? khoGiay : KhoGiay.K80);
+        model.addAttribute("inNgay", inNgay);
+        model.addAttribute("soLanIn", soLanIn);
+        model.addAttribute("gioiHanIn", caiDatInService.layCaiDat().getGioiHanIn());
         return "banhang/in-hoa-don";
     }
 
@@ -228,13 +245,6 @@ public class BanHangController {
         }
         redirectAttributes.addFlashAttribute("error", bindingResult.getAllErrors().getFirst().getDefaultMessage());
         return true;
-    }
-
-    private List<Ban> banKhac(LocalDate ngay, String trangThai, String maBan) {
-        return banHangService.danhSachBan(null, trangThai, ngay).stream()
-                .map(BanTheoNgay::ban)
-                .filter(b -> !b.getMaBan().equals(maBan))
-                .toList();
     }
 
     private LocalDateTime gioDenGoiY(LocalDate ngay) {

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="vi"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layout/base}">
+<head>
+    <title>Cài đặt in</title>
+</head>
+<body>
+<div layout:fragment="content">
+    <fieldset class="section-box" style="max-width: 560px;">
+        <legend><i class="bi bi-printer me-1"></i>Cài đặt in ấn hóa đơn</legend>
+
+        <form id="printSettingsForm" th:action="@{/admin/cai-dat-in/save}" th:object="${form}" method="post"
+              novalidate data-autofocus>
+            <div class="mb-3">
+                <label for="gioiHanIn" class="form-label">Giới hạn in (*)</label>
+                <input type="number" id="gioiHanIn" th:field="*{gioiHanIn}" class="form-control" min="1" max="99" step="1"
+                       th:classappend="${#fields.hasErrors('gioiHanIn')} ? 'is-invalid'"
+                       data-required-message="Vui lòng nhập giới hạn in">
+                <div class="invalid-feedback" th:errors="*{gioiHanIn}">Vui lòng nhập giới hạn in</div>
+                <div class="form-text">Số lần in tối đa cho mỗi hóa đơn (1–99). Khổ giấy được chọn ngay trên trang in.</div>
+            </div>
+
+            <div class="d-flex gap-2">
+                <button type="submit" class="btn btn-brand">
+                    <i class="bi bi-save me-1"></i>Lưu
+                </button>
+            </div>
+            <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
+        </form>
+    </fieldset>
+</div>
+
+<th:block layout:fragment="scripts">
+    <script>
+        const printSettingsForm = document.getElementById('printSettingsForm');
+        const requiredInputs = printSettingsForm.querySelectorAll('[data-required-message]');
+
+        function validateInput(input) {
+            const value = input.value.trim();
+            let message = '';
+            if (value === '') {
+                message = input.dataset.requiredMessage;
+            } else if (input.id === 'gioiHanIn' && (Number(value) < 1 || Number(value) > 99)) {
+                message = 'Giới hạn in từ 1 đến 99 lần';
+            }
+            input.classList.toggle('is-invalid', message !== '');
+            if (message !== '') {
+                input.parentElement.querySelector('.invalid-feedback').textContent = message;
+            }
+            return message === '';
+        }
+
+        printSettingsForm.addEventListener('submit', function (event) {
+            let isFormValid = true;
+            requiredInputs.forEach(function (input) {
+                if (!validateInput(input)) {
+                    isFormValid = false;
+                }
+            });
+            if (!isFormValid) {
+                event.preventDefault();
+            }
+        });
+
+        requiredInputs.forEach(function (input) {
+            input.addEventListener('input', function () {
+                if (input.classList.contains('is-invalid')) {
+                    validateInput(input);
+                }
+            });
+        });
+    </script>
+</th:block>
+</body>
+</html>

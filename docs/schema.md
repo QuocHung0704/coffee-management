@@ -25,7 +25,7 @@ Ký hiệu: `PK` khóa chính · `→BANG` khóa ngoại · `!` NOT NULL · `nv`
 | Bảng → Entity | Cột |
 |---|---|
 | THUCDON → `ThucDon` | MaThucDon v20 PK · MaNhanVien →NHANVIEN! (người tạo) · TenMon nv150! · GiaTien dec! · TrangThai nv50 |
-| HOADON → `HoaDon` | MaHoaDon v20 PK · MaKhuyenMai →KHUYENMAI · TongGiaTien dec! (đã trừ KM) · NgayGio datetime! · TrangThai nv50 · SoLanIn int! (mặc định 0, migration 004) |
+| HOADON → `HoaDon` | MaHoaDon v20 PK · MaKhuyenMai →KHUYENMAI · TongGiaTien dec! (đã trừ KM) · NgayGio datetime! · TrangThai nv50 · SoLanIn int! (mặc định 0, migration 004) · LyDoHuy nv255 (lý do khi `Đã hủy`, migration 005) |
 | CHITIETHOADON → `ChiTietHoaDon` | PK(MaThucDon →THUCDON, MaHoaDon →HOADON) · SoLuong int! · GiaTaiThoiDiemBan dec! · ThanhTien dec! |
 | CHITIETDATBAN → `ChiTietDatBan` | PK(MaBan →BAN, MaNhanVien →NHANVIEN, MaHoaDon →HOADON) · TenKhachHang nv100 · SdtKhachHang v15 · NgayGioDatBan datetime! |
 
