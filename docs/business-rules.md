@@ -17,6 +17,7 @@ Quản lý-only (`/admin/...`): thêm/xóa bàn, thực đơn, hàng hóa, đơn
 | KHUYENMAI.TrangThai | `Đang áp dụng` · `Ngừng áp dụng` |
 | KHUYENMAI.LoaiKhuyenMai | `Phần trăm` · `Tiền mặt` |
 | TAIKHOAN.TrangThai | `Hoạt động` · `Đã khóa` |
+| THIETBI.TrangThai | `Đang sử dụng` · `Đang sửa chữa` · `Hỏng` · `Đã thanh lý` |
 
 ## Nhân viên & tài khoản
 - Không có tự đăng ký. Quản lý tạo nhân viên tại `/admin/nhan-vien`: mỗi NHANVIEN đi kèm đúng 1 TAIKHOAN.
@@ -78,7 +79,7 @@ Quản lý-only (`/admin/...`): thêm/xóa bàn, thực đơn, hàng hóa, đơn
 - Đơn nhập: `HANGHOA.SoLuongTon += SoLuong`. Đơn xuất: `SoLuongTon -= SoLuong`, không cho âm.
 - Sửa/xóa đơn nhập/xuất phải hoàn tác số lượng tồn tương ứng (trong cùng transaction).
 - Màn hình `/admin/kho/nhap` và `/admin/kho/xuat` (Quản lý). Mã tự sinh `DN`/`DX`; người lập = nhân viên đang đăng nhập; ngày không được sau hôm nay; số lượng 1–1.000.000.
-- Phiếu nhập: bắt buộc chọn nơi bảo quản (THIETBI); nhập giá nhập/đơn vị (mặc định = đơn giá hàng hóa), `TongTien = SoLuong × giá nhập`; không tự đổi `HANGHOA.DonGia`.
+- Phiếu nhập: bắt buộc chọn nơi bảo quản (THIETBI, chỉ thiết bị `Đang sử dụng`; sửa phiếu cũ vẫn giữ được thiết bị đã gán dù nay đã đổi trạng thái; hiển thị kèm mã); nhập giá nhập/đơn vị (mặc định = đơn giá hàng hóa), `TongTien = SoLuong × giá nhập`; không tự đổi `HANGHOA.DonGia`.
 - Phiếu xuất: nhập **đơn giá xuất/đơn vị** (chọn hàng hóa thì tự điền `HANGHOA.DonGia`, cho phép sửa vì giá xuất có thể khác giá nhập), `TongTienXuat = SoLuong × đơn giá xuất`; sửa phiếu hiện lại đơn giá đã lưu (`TongTienXuat ÷ SoLuong`). Không tự đổi `HANGHOA.DonGia`.
 - Sửa/xóa phiếu nhập bị chặn nếu làm tồn kho âm (hàng đã được xuất bớt); kiểm tra trên kết quả cuối (sửa ngày/giá không bị chặn oan).
 
@@ -87,7 +88,7 @@ Quản lý-only (`/admin/...`): thêm/xóa bàn, thực đơn, hàng hóa, đơn
 - **Thực đơn**: mã tự sinh `TD`, người tạo = nhân viên đang đăng nhập, tên món không trùng (không phân biệt hoa thường), giá 1.000–10.000.000 đ. Xóa món: chặn nếu món đang có trong hóa đơn `Chưa thanh toán`; món đã có trong hóa đơn khác thì xóa mềm (TrangThai = `Đã xóa`, ẩn khỏi thực đơn và bán hàng, hóa đơn cũ giữ nguyên); món chưa từng bán thì xóa hẳn. Xóa món (kể cả xóa mềm) thì xóa luôn công thức (CHITIETTHUCDON). Tên món chỉ cần không trùng với món chưa xóa.
 - **Hàng hóa** (`/admin/hang-hoa`): mã tự sinh `HH`, tên không trùng (không phân biệt hoa thường), đơn giá > 0. Số lượng tồn chỉ nhập khi thêm mới (tồn ban đầu); sau đó chỉ đổi qua phiếu nhập/xuất kho. Tồn ≤ 10 → nhãn `Sắp hết`, = 0 → `Hết hàng`. Không xóa hàng hóa đã có phiếu nhập/xuất hoặc đang nằm trong công thức món (báo tên các món).
 - **Đơn vị tính** (`/admin/hang-hoa/don-vi-tinh`): mã tự sinh `DVT`, tên không trùng (không phân biệt hoa thường). Không xóa đơn vị đang có hàng hóa sử dụng.
-- **Thiết bị** (`/admin/thiet-bi`): mã tự sinh `TB`, tên không trùng (không phân biệt hoa thường), số lượng ≥ 0, ngày mua không sau hôm nay, đơn giá mua tùy chọn (> 0 nếu nhập). Thiết bị là nơi bảo quản của phiếu nhập kho → không xóa được khi đã có phiếu nhập dùng nó.
+- **Thiết bị** (`/admin/thiet-bi`): **mỗi dòng là 1 chiếc** (cột `SoLuong` luôn = 1). Mã do quản lý tự nhập (chữ không dấu, số, `_`, `-`; ≤ 20 ký tự; tự viết hoa; không trùng; không đổi sau khi tạo). Tên được trùng (nhiều chiếc cùng loại). Trạng thái (`TrangThaiThietBi`): `Đang sử dụng` · `Đang sửa chữa` · `Hỏng` · `Đã thanh lý`. Ngày mua không sau hôm nay, đơn giá mua tùy chọn (> 0 nếu nhập); tổng giá trị = Σ đơn giá mua. Thiết bị là nơi bảo quản của phiếu nhập kho → không xóa được khi đã có phiếu nhập dùng nó (chuyển `Đã thanh lý` thay vì xóa). Migration 006 tách dữ liệu cũ có số lượng N thành N dòng (mã gốc + `-2`, `-3`…).
 - **Chức vụ** (`/admin/nhan-vien/chuc-vu`): mã tự sinh `CV`, tên không trùng (không phân biệt hoa thường), lương > 0 và ≤ 1.000.000.000 đ (lương gắn theo chức vụ, đổi là áp cho mọi nhân viên giữ chức vụ đó). Không xóa chức vụ đang có nhân viên.
 - **Chi tiêu** (`/admin/chi-tieu`): mã tự sinh `CT`, người ghi = tài khoản đang đăng nhập (`MaTaiKhoan`). `KhoanChi` = nội dung, `TaiKhoanChi` = nguồn tiền (Tiền mặt, Chuyển khoản, tên ngân hàng…; gợi ý từ dữ liệu đã có). Form bắt buộc nội dung, số tiền > 0, ngày chi (không sau hôm nay), nguồn tiền; dữ liệu cũ thiếu nội dung hiển thị "Chưa ghi nội dung". Xóa khoản chi không bị chặn.
 - **Công thức món** (`/admin/thuc-don/{ma}/cong-thuc`): mỗi nguyên liệu (HANGHOA) chỉ xuất hiện 1 lần trong công thức của 1 món; khối lượng > 0 và ≤ 100.000; đơn vị tính nhập tự do (gram, ml…), không bắt buộc trùng đơn vị của hàng hóa. Sửa dòng thì không đổi được nguyên liệu (xóa rồi thêm lại).

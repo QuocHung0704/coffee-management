@@ -26,7 +26,27 @@
 
             <form id="deviceForm" th:action="@{/admin/thiet-bi/save}" th:object="${form}" method="post" novalidate data-autofocus>
                 <input type="hidden" name="editMode" th:value="${editMode}">
-                <input type="hidden" th:field="*{maThietBi}">
+
+                <div class="row g-2 mb-3">
+                    <div class="col-md-5">
+                        <label for="maThietBi" class="form-label">Mã thiết bị (*)</label>
+                        <input type="text" id="maThietBi" th:field="*{maThietBi}" class="form-control text-uppercase"
+                               th:classappend="${#fields.hasErrors('maThietBi')} ? 'is-invalid'"
+                               th:readonly="${editMode}" maxlength="20" placeholder="VD: TD01"
+                               data-required-message="Vui lòng nhập mã thiết bị">
+                        <div class="invalid-feedback" th:errors="*{maThietBi}">Vui lòng nhập mã thiết bị</div>
+                        <div class="form-text" th:text="${editMode} ? 'Không thể đổi mã thiết bị.' : 'Mã dán trên thiết bị, không trùng.'">Mã dán trên thiết bị, không trùng.</div>
+                    </div>
+                    <div class="col-md-7">
+                        <label for="trangThai" class="form-label">Trạng thái (*)</label>
+                        <select id="trangThai" th:field="*{trangThai}" class="form-select"
+                                th:classappend="${#fields.hasErrors('trangThai')} ? 'is-invalid'">
+                            <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}">Đang sử dụng</option>
+                        </select>
+                        <div class="invalid-feedback" th:errors="*{trangThai}">Vui lòng chọn trạng thái</div>
+                        <div class="form-text">Chỉ thiết bị Đang sử dụng mới chọn làm nơi bảo quản khi nhập kho.</div>
+                    </div>
+                </div>
 
                 <div class="mb-3">
                     <label for="tenThietBi" class="form-label">Tên thiết bị (*)</label>
@@ -38,22 +58,14 @@
                 </div>
 
                 <div class="row g-2 mb-3">
-                    <div class="col-md-4">
-                        <label for="soLuong" class="form-label">Số lượng (*)</label>
-                        <input type="number" id="soLuong" th:field="*{soLuong}" class="form-control"
-                               th:classappend="${#fields.hasErrors('soLuong')} ? 'is-invalid'"
-                               min="0" max="10000" step="1"
-                               data-required-message="Vui lòng nhập số lượng">
-                        <div class="invalid-feedback" th:errors="*{soLuong}">Vui lòng nhập số lượng</div>
-                    </div>
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <label for="ngayMua" class="form-label">Ngày mua</label>
                         <input type="date" id="ngayMua" th:field="*{ngayMua}" class="form-control"
                                th:classappend="${#fields.hasErrors('ngayMua')} ? 'is-invalid'"
                                th:max="${#temporals.format(#temporals.createToday(), 'yyyy-MM-dd')}">
                         <div class="invalid-feedback" th:errors="*{ngayMua}">Ngày mua không hợp lệ</div>
                     </div>
-                    <div class="col-md-4">
+                    <div class="col-md-6">
                         <label for="donGiaMua" class="form-label">Đơn giá mua (đ)</label>
                         <input type="number" id="donGiaMua" th:field="*{donGiaMua}" class="form-control"
                                th:classappend="${#fields.hasErrors('donGiaMua')} ? 'is-invalid'"
@@ -86,9 +98,9 @@
     <script>
         const deviceForm = document.getElementById('deviceForm');
         const nameInput = document.getElementById('tenThietBi');
-        const quantityInput = document.getElementById('soLuong');
+        const codeInput = document.getElementById('maThietBi');
         const priceInput = document.getElementById('donGiaMua');
-        const checkedInputs = [nameInput, quantityInput, priceInput];
+        const checkedInputs = [codeInput, nameInput, priceInput];
 
         function validateInput(input) {
             const feedback = input.parentElement.querySelector('.invalid-feedback');
@@ -96,8 +108,8 @@
             let message = '';
             if (input.dataset.requiredMessage && value === '') {
                 message = input.dataset.requiredMessage;
-            } else if (input === quantityInput && (!Number.isInteger(Number(value)) || Number(value) < 0)) {
-                message = 'Số lượng phải là số nguyên không âm';
+            } else if (input === codeInput && !/^[A-Za-z0-9_-]+$/.test(value)) {
+                message = 'Mã thiết bị chỉ gồm chữ không dấu, số, dấu _ và dấu -';
             } else if (input === priceInput && value !== '' && Number(value) <= 0) {
                 message = 'Đơn giá mua phải lớn hơn 0';
             }

@@ -1,5 +1,6 @@
 package coffeemanagement.controller;
 
+import coffeemanagement.constant.TrangThaiThietBi;
 import coffeemanagement.dto.ThietBiForm;
 import coffeemanagement.entity.ThietBi;
 import coffeemanagement.exception.BusinessException;
@@ -33,24 +34,38 @@ public class ThietBiController {
         return "thiet-bi";
     }
 
+    @ModelAttribute("dsTrangThai")
+    public List<String> dsTrangThai() {
+        return TrangThaiThietBi.ALL;
+    }
+
+    @ModelAttribute
+    public void trangThaiThietBi(Model model) {
+        model.addAttribute("dangSuDung", TrangThaiThietBi.DANG_SU_DUNG);
+        model.addAttribute("dangSuaChua", TrangThaiThietBi.DANG_SUA_CHUA);
+        model.addAttribute("hong", TrangThaiThietBi.HONG);
+    }
+
     @GetMapping
     public String list(@RequestParam(required = false) String keyword,
+                       @RequestParam(required = false) String trangThai,
                        @RequestParam(defaultValue = "0") int page, Model model) {
-        List<ThietBi> danhSach = thietBiService.search(keyword);
+        List<ThietBi> danhSach = thietBiService.search(keyword, trangThai);
         model.addAttribute("trang", PhanTrang.cat(danhSach, page));
         model.addAttribute("soPhieuNhap", thietBiService.demPhieuNhapTheoThietBi(danhSach));
         model.addAttribute("tongGiaTri", danhSach.stream()
                 .filter(tb -> tb.getDonGiaMua() != null)
-                .map(tb -> tb.getDonGiaMua().multiply(BigDecimal.valueOf(tb.getSoLuong())))
+                .map(ThietBi::getDonGiaMua)
                 .reduce(BigDecimal.ZERO, BigDecimal::add));
         model.addAttribute("keyword", keyword);
+        model.addAttribute("trangThai", trangThai);
         return "thietbi/list";
     }
 
     @GetMapping("/new")
     public String createForm(Model model) {
         ThietBiForm form = new ThietBiForm();
-        form.setSoLuong(1);
+        form.setTrangThai(TrangThaiThietBi.DANG_SU_DUNG);
         model.addAttribute("form", form);
         model.addAttribute("editMode", false);
         return "thietbi/form";
@@ -74,7 +89,8 @@ public class ThietBiController {
         try {
             ThietBi thietBi = editMode ? thietBiService.update(form) : thietBiService.create(form);
             redirectAttributes.addFlashAttribute("success",
-                    (editMode ? "Đã cập nhật thiết bị " : "Đã thêm thiết bị ") + thietBi.getTenThietBi() + ".");
+                    (editMode ? "Đã cập nhật thiết bị " : "Đã thêm thiết bị ") + thietBi.getTenThietBi()
+                            + " (" + thietBi.getMaThietBi() + ").");
         } catch (BusinessException ex) {
             model.addAttribute("error", ex.getMessage());
             return "thietbi/form";

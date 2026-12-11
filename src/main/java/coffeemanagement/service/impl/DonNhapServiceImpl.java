@@ -1,5 +1,6 @@
 package coffeemanagement.service.impl;
 
+import coffeemanagement.constant.TrangThaiThietBi;
 import coffeemanagement.dto.DonNhapForm;
 import coffeemanagement.entity.DonNhap;
 import coffeemanagement.entity.HangHoa;
@@ -20,6 +21,7 @@ import org.springframework.util.StringUtils;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -46,8 +48,15 @@ public class DonNhapServiceImpl implements DonNhapService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ThietBi> findAllThietBi() {
-        return thietBiRepository.findAllByOrderByTenThietBiAsc();
+    public List<ThietBi> dsNoiBaoQuan(String maThietBiDangChon) {
+        List<ThietBi> dsDangSuDung = new ArrayList<>(
+                thietBiRepository.findByTrangThaiOrderByTenThietBiAscMaThietBiAsc(TrangThaiThietBi.DANG_SU_DUNG));
+        boolean thieuThietBiDangChon = StringUtils.hasText(maThietBiDangChon)
+                && dsDangSuDung.stream().noneMatch(tb -> tb.getMaThietBi().equals(maThietBiDangChon));
+        if (thieuThietBiDangChon) {
+            thietBiRepository.findById(maThietBiDangChon).ifPresent(dsDangSuDung::add);
+        }
+        return dsDangSuDung;
     }
 
     @Override
@@ -59,7 +68,7 @@ public class DonNhapServiceImpl implements DonNhapService {
         DonNhap donNhap = new DonNhap();
         donNhap.setMaDonNhap(CodeGenerator.generate("DN"));
         donNhap.setNhanVien(nguoiNhap);
-        ganDuLieu(donNhap, form, hangHoa);
+        ganDuLieu(donNhap, form, hangHoa, null);
         hangHoa.setSoLuongTon(hangHoa.getSoLuongTon() + form.getSoLuong());
         return donNhapRepository.save(donNhap);
     }
@@ -74,7 +83,7 @@ public class DonNhapServiceImpl implements DonNhapService {
         HangHoa hangHoa = timHangHoa(form.getMaHangHoa());
         hangHoa.setSoLuongTon(hangHoa.getSoLuongTon() + form.getSoLuong());
         kiemTraTonKhongAm(hangHoaCu, "sửa", donNhap.getMaDonNhap(), soLuongCu);
-        ganDuLieu(donNhap, form, hangHoa);
+        ganDuLieu(donNhap, form, hangHoa, donNhap.getThietBi().getMaThietBi());
         return donNhap;
     }
 
@@ -97,9 +106,14 @@ public class DonNhapServiceImpl implements DonNhapService {
         }
     }
 
-    private void ganDuLieu(DonNhap donNhap, DonNhapForm form, HangHoa hangHoa) {
+    private void ganDuLieu(DonNhap donNhap, DonNhapForm form, HangHoa hangHoa, String maThietBiCu) {
         ThietBi noiBaoQuan = thietBiRepository.findById(form.getMaThietBi())
                 .orElseThrow(() -> new BusinessException("Nơi bảo quản không tồn tại."));
+        boolean giuNguyenNoiBaoQuan = noiBaoQuan.getMaThietBi().equals(maThietBiCu);
+        if (!giuNguyenNoiBaoQuan && !TrangThaiThietBi.DANG_SU_DUNG.equals(noiBaoQuan.getTrangThai())) {
+            throw new BusinessException(noiBaoQuan.getTenThietBi() + " (" + noiBaoQuan.getMaThietBi() + ") đang ở trạng thái "
+                    + noiBaoQuan.getTrangThai() + ", không dùng làm nơi bảo quản được.");
+        }
         donNhap.setHangHoa(hangHoa);
         donNhap.setThietBi(noiBaoQuan);
         donNhap.setNgayNhap(form.getNgayNhap());

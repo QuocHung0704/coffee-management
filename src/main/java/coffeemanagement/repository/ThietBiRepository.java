@@ -8,19 +8,13 @@ import org.springframework.data.repository.query.Param;
 import java.util.List;
 
 public interface ThietBiRepository extends JpaRepository<ThietBi, String> {
-    List<ThietBi> findAllByOrderByTenThietBiAsc();
+    List<ThietBi> findByTrangThaiOrderByTenThietBiAscMaThietBiAsc(String trangThai);
 
     @Query("""
             select t from ThietBi t
             where (:keyword is null or t.maThietBi like %:keyword% or t.tenThietBi like %:keyword% or t.ghiChu like %:keyword%)
-            order by t.tenThietBi
+              and (:trangThai is null or t.trangThai = :trangThai)
+            order by t.tenThietBi, t.maThietBi
             """)
-    List<ThietBi> search(@Param("keyword") String keyword);
-
-    @Query("""
-            select count(t) > 0 from ThietBi t
-            where lower(t.tenThietBi) = lower(:tenThietBi)
-              and (:boQuaMa is null or t.maThietBi <> :boQuaMa)
-            """)
-    boolean existsTenThietBi(@Param("tenThietBi") String tenThietBi, @Param("boQuaMa") String boQuaMa);
+    List<ThietBi> search(@Param("keyword") String keyword, @Param("trangThai") String trangThai);
 }

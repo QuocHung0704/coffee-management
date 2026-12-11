@@ -1,5 +1,6 @@
 package coffeemanagement.service.impl;
 
+import coffeemanagement.constant.TrangThaiThietBi;
 import coffeemanagement.dto.ThietBiForm;
 import coffeemanagement.entity.ThietBi;
 import coffeemanagement.exception.BusinessException;
@@ -7,7 +8,6 @@ import coffeemanagement.exception.NotFoundException;
 import coffeemanagement.repository.DonNhapRepository;
 import coffeemanagement.repository.ThietBiRepository;
 import coffeemanagement.service.ThietBiService;
-import coffeemanagement.util.CodeGenerator;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,8 +26,9 @@ public class ThietBiServiceImpl implements ThietBiService {
 
     @Override
     @Transactional(readOnly = true)
-    public List<ThietBi> search(String keyword) {
-        return thietBiRepository.search(StringUtils.hasText(keyword) ? keyword.trim() : null);
+    public List<ThietBi> search(String keyword, String trangThai) {
+        return thietBiRepository.search(StringUtils.hasText(keyword) ? keyword.trim() : null,
+                StringUtils.hasText(trangThai) ? trangThai : null);
     }
 
     @Override
@@ -47,11 +48,13 @@ public class ThietBiServiceImpl implements ThietBiService {
     @Override
     @Transactional
     public ThietBi create(ThietBiForm form) {
-        String tenThietBi = form.getTenThietBi().trim();
-        kiemTraTrungTen(tenThietBi, null);
+        String maThietBi = form.getMaThietBi().trim().toUpperCase();
+        if (thietBiRepository.existsById(maThietBi)) {
+            throw new BusinessException("Mã thiết bị " + maThietBi + " đã tồn tại.");
+        }
         ThietBi thietBi = new ThietBi();
-        thietBi.setMaThietBi(CodeGenerator.generate("TB"));
-        ganDuLieu(thietBi, form, tenThietBi);
+        thietBi.setMaThietBi(maThietBi);
+        ganDuLieu(thietBi, form);
         return thietBiRepository.save(thietBi);
     }
 
@@ -59,9 +62,7 @@ public class ThietBiServiceImpl implements ThietBiService {
     @Transactional
     public ThietBi update(ThietBiForm form) {
         ThietBi thietBi = findById(form.getMaThietBi());
-        String tenThietBi = form.getTenThietBi().trim();
-        kiemTraTrungTen(tenThietBi, thietBi.getMaThietBi());
-        ganDuLieu(thietBi, form, tenThietBi);
+        ganDuLieu(thietBi, form);
         return thietBi;
     }
 
@@ -71,24 +72,22 @@ public class ThietBiServiceImpl implements ThietBiService {
         ThietBi thietBi = findById(maThietBi);
         long soPhieuNhap = donNhapRepository.countByThietBiMaThietBi(maThietBi);
         if (soPhieuNhap > 0) {
-            throw new BusinessException("Không thể xóa " + thietBi.getTenThietBi() + " vì đang là nơi bảo quản của "
-                    + soPhieuNhap + " phiếu nhập kho. Hãy đổi nơi bảo quản của các phiếu đó trước.");
+            throw new BusinessException("Không thể xóa " + thietBi.getTenThietBi() + " (" + maThietBi
+                    + ") vì đang là nơi bảo quản của " + soPhieuNhap
+                    + " phiếu nhập kho. Hãy chuyển trạng thái sang " + TrangThaiThietBi.DA_THANH_LY + " thay vì xóa.");
         }
         thietBiRepository.delete(thietBi);
         return thietBi.getTenThietBi();
     }
 
-    private void ganDuLieu(ThietBi thietBi, ThietBiForm form, String tenThietBi) {
-        thietBi.setTenThietBi(tenThietBi);
-        thietBi.setSoLuong(form.getSoLuong());
+    private void ganDuLieu(ThietBi thietBi, ThietBiForm form) {
+        if (!TrangThaiThietBi.ALL.contains(form.getTrangThai())) {
+            throw new BusinessException("Trạng thái thiết bị không hợp lệ.");
+        }
+        thietBi.setTenThietBi(form.getTenThietBi().trim());
+        thietBi.setTrangThai(form.getTrangThai());
         thietBi.setNgayMua(form.getNgayMua());
         thietBi.setDonGiaMua(form.getDonGiaMua());
         thietBi.setGhiChu(StringUtils.hasText(form.getGhiChu()) ? form.getGhiChu().trim() : null);
-    }
-
-    private void kiemTraTrungTen(String tenThietBi, String boQuaMa) {
-        if (thietBiRepository.existsTenThietBi(tenThietBi, boQuaMa)) {
-            throw new BusinessException("Thiết bị " + tenThietBi + " đã tồn tại.");
-        }
     }
 }
