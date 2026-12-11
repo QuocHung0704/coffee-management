@@ -4,6 +4,8 @@ import coffeemanagement.entity.ThietBi;
 import jakarta.validation.constraints.DecimalMax;
 import jakarta.validation.constraints.DecimalMin;
 import jakarta.validation.constraints.Digits;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.PastOrPresent;
 import jakarta.validation.constraints.Pattern;
@@ -29,6 +31,10 @@ public class ThietBiForm {
 
     @NotBlank(message = "Vui lòng chọn trạng thái")
     private String trangThai;
+
+    @Min(value = 1, message = "Số lượng tối thiểu là 1")
+    @Max(value = 50, message = "Mỗi lần thêm tối đa 50 chiếc")
+    private Integer soLuong;
 
     @PastOrPresent(message = "Ngày mua không được sau hôm nay")
     @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
