@@ -13,7 +13,7 @@ public interface DonNhapService {
 
     DonNhap findById(String maDonNhap);
 
-    List<ThietBi> findAllThietBi();
+    List<ThietBi> dsNoiBaoQuan(String maThietBiDangChon);
 
     DonNhap create(DonNhapForm form, String tenDangNhap);
 

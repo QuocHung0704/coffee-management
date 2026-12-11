@@ -48,7 +48,8 @@
                                 th:classappend="${#fields.hasErrors('maThietBi')} ? 'is-invalid'"
                                 data-required-message="Vui lòng chọn nơi bảo quản">
                             <option value="">-- Chọn thiết bị --</option>
-                            <option th:each="tb : ${dsThietBi}" th:value="${tb.maThietBi}" th:text="${tb.tenThietBi}">Tủ lạnh</option>
+                            <option th:each="tb : ${dsThietBi}" th:value="${tb.maThietBi}"
+                                    th:text="${tb.tenThietBi} + ' (' + ${tb.maThietBi} + ')' + (${tb.trangThai == dangSuDung} ? '' : ' — ' + ${tb.trangThai})">Tủ lạnh (TL01)</option>
                         </select>
                         <div class="invalid-feedback" th:errors="*{maThietBi}">Vui lòng chọn nơi bảo quản</div>
                     </div>

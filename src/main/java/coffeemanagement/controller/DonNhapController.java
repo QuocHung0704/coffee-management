@@ -1,9 +1,9 @@
 package coffeemanagement.controller;
 
+import coffeemanagement.constant.TrangThaiThietBi;
 import coffeemanagement.dto.DonNhapForm;
 import coffeemanagement.entity.DonNhap;
 import coffeemanagement.entity.HangHoa;
-import coffeemanagement.entity.ThietBi;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.DonNhapService;
 import coffeemanagement.service.HangHoaService;
@@ -45,11 +45,6 @@ public class DonNhapController {
         return hangHoaService.search(null, null, false);
     }
 
-    @ModelAttribute("dsThietBi")
-    public List<ThietBi> dsThietBi() {
-        return donNhapService.findAllThietBi();
-    }
-
     @GetMapping
     public String list(@RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuNgay,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate denNgay,
@@ -70,24 +65,22 @@ public class DonNhapController {
         DonNhapForm form = new DonNhapForm();
         form.setNgayNhap(LocalDate.now());
         model.addAttribute("form", form);
-        model.addAttribute("editMode", false);
-        return "donnhap/form";
+        return hienThiForm(form, false, model);
     }
 
     @GetMapping("/{maDonNhap}/edit")
     public String editForm(@PathVariable String maDonNhap, Model model) {
-        model.addAttribute("form", DonNhapForm.from(donNhapService.findById(maDonNhap)));
-        model.addAttribute("editMode", true);
-        return "donnhap/form";
+        DonNhapForm form = DonNhapForm.from(donNhapService.findById(maDonNhap));
+        model.addAttribute("form", form);
+        return hienThiForm(form, true, model);
     }
 
     @PostMapping("/save")
     public String save(@Valid @ModelAttribute("form") DonNhapForm form, BindingResult bindingResult,
                        @RequestParam(defaultValue = "false") boolean editMode,
                        Authentication authentication, Model model, RedirectAttributes redirectAttributes) {
-        model.addAttribute("editMode", editMode);
         if (bindingResult.hasErrors()) {
-            return "donnhap/form";
+            return hienThiForm(form, editMode, model);
         }
         try {
             DonNhap donNhap = editMode ? donNhapService.update(form) : donNhapService.create(form, authentication.getName());
@@ -96,7 +89,7 @@ public class DonNhapController {
                             + donNhap.getHangHoa().getDonViTinh().getTenDonVi() + " " + donNhap.getHangHoa().getTenHangHoa() + ".");
         } catch (BusinessException ex) {
             model.addAttribute("error", ex.getMessage());
-            return "donnhap/form";
+            return hienThiForm(form, editMode, model);
         }
         return "redirect:/admin/kho/nhap";
     }
@@ -107,5 +100,12 @@ public class DonNhapController {
         redirectAttributes.addFlashAttribute("success", "Đã xóa phiếu nhập và trừ " + donNhap.getSoLuong() + " "
                 + donNhap.getHangHoa().getTenHangHoa() + " khỏi tồn kho.");
         return "redirect:/admin/kho/nhap";
+    }
+
+    private String hienThiForm(DonNhapForm form, boolean editMode, Model model) {
+        model.addAttribute("editMode", editMode);
+        model.addAttribute("dsThietBi", donNhapService.dsNoiBaoQuan(form.getMaThietBi()));
+        model.addAttribute("dangSuDung", TrangThaiThietBi.DANG_SU_DUNG);
+        return "donnhap/form";
     }
 }

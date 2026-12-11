@@ -74,7 +74,7 @@
                                     th:data-quantity="${#numbers.formatInteger(dn.soLuong, 1, 'POINT')} + ' ' + ${dn.hangHoa.donViTinh.tenDonVi}"
                                     th:data-price="${#numbers.formatDecimal(dn.tongTien / dn.soLuong, 1, 'POINT', 0, 'COMMA')} + ' đ'"
                                     th:data-total="${#numbers.formatDecimal(dn.tongTien, 1, 'POINT', 0, 'COMMA')} + ' đ'"
-                                    th:data-storage="${dn.thietBi.tenThietBi}"
+                                    th:data-storage="${dn.thietBi.tenThietBi} + ' (' + ${dn.thietBi.maThietBi} + ')'"
                                     th:data-staff="${dn.nhanVien.hoVaTen}">
                                 <i class="bi bi-eye"></i>
                             </button>

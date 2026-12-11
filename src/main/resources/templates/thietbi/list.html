@@ -13,9 +13,16 @@
 
         <div class="d-flex flex-wrap gap-2 mb-3">
             <form th:action="@{/admin/thiet-bi}" method="get" class="row g-2 flex-grow-1">
-                <div class="col-md-5">
+                <div class="col-md-3">
                     <input type="text" name="keyword" th:value="${keyword}" class="form-control"
                            placeholder="Tìm theo mã, tên hoặc ghi chú">
+                </div>
+                <div class="col-md-3">
+                    <select name="trangThai" class="form-select">
+                        <option value="">Tất cả trạng thái</option>
+                        <option th:each="tt : ${dsTrangThai}" th:value="${tt}" th:text="${tt}"
+                                th:selected="${tt == trangThai}">Đang sử dụng</option>
+                    </select>
                 </div>
                 <div class="col-md-auto d-flex gap-2">
                     <button type="submit" class="btn btn-outline-primary"><i class="bi bi-funnel me-1"></i>Lọc</button>
@@ -33,11 +40,11 @@
                     <thead class="table-light">
                     <tr>
                         <th class="text-center" style="width: 70px;">STT</th>
+                        <th>Mã</th>
                         <th>Tên thiết bị</th>
-                        <th class="text-end">Số lượng</th>
+                        <th>Trạng thái</th>
                         <th>Ngày mua</th>
                         <th class="text-end">Đơn giá mua</th>
-                        <th class="text-end">Thành tiền</th>
                         <th>Ghi chú</th>
                         <th class="text-end">Phiếu nhập</th>
                         <th class="text-end">Thao tác</th>
@@ -46,11 +53,15 @@
                     <tbody>
                     <tr th:each="tb, stat : ${trang.content}">
                         <td class="text-center" th:text="${trang.number * trang.size + stat.count}">1</td>
+                        <td class="text-nowrap" th:text="${tb.maThietBi}">TD01</td>
                         <td class="fw-semibold" th:text="${tb.tenThietBi}">Tủ lạnh</td>
-                        <td class="text-end" th:text="${tb.soLuong}">1</td>
+                        <td>
+                            <span class="badge"
+                                  th:classappend="${tb.trangThai == dangSuDung} ? 'text-bg-success' : (${tb.trangThai == dangSuaChua} ? 'text-bg-warning' : (${tb.trangThai == hong} ? 'text-bg-danger' : 'text-bg-secondary'))"
+                                  th:text="${tb.trangThai}">Đang sử dụng</span>
+                        </td>
                         <td th:text="${tb.ngayMua != null} ? ${#temporals.format(tb.ngayMua, 'dd/MM/yyyy')} : '—'">01/01/2026</td>
                         <td class="text-end" th:text="${tb.donGiaMua != null} ? ${#numbers.formatDecimal(tb.donGiaMua, 1, 'POINT', 0, 'COMMA')} + ' đ' : '—'">15.000.000 đ</td>
-                        <td class="text-end fw-semibold" th:text="${tb.donGiaMua != null} ? ${#numbers.formatDecimal(tb.donGiaMua * tb.soLuong, 1, 'POINT', 0, 'COMMA')} + ' đ' : '—'">15.000.000 đ</td>
                         <td class="text-muted small" th:text="${tb.ghiChu}">Bảo hành 12 tháng</td>
                         <td class="text-end" th:text="${soPhieuNhap[tb.maThietBi]}">0</td>
                         <td class="text-end text-nowrap">
@@ -59,7 +70,7 @@
                             </a>
                             <form th:action="@{/admin/thiet-bi/{ma}/delete(ma=${tb.maThietBi})}" method="post" class="d-inline"
                                   data-confirm-title="Xóa thiết bị" data-confirm-button="Xóa"
-                                  th:data-confirm="'Bạn có chắc muốn xóa ' + ${tb.tenThietBi} + '?'">
+                                  th:data-confirm="'Bạn có chắc muốn xóa ' + ${tb.tenThietBi} + ' (' + ${tb.maThietBi} + ')?'">
                                 <button type="submit" class="btn btn-sm btn-outline-danger" title="Xóa">
                                     <i class="bi bi-trash"></i>
                                 </button>

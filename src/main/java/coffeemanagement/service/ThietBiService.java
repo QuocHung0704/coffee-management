@@ -8,7 +8,7 @@ import java.util.Map;
 
 public interface ThietBiService {
 
-    List<ThietBi> search(String keyword);
+    List<ThietBi> search(String keyword, String trangThai);
 
     Map<String, Long> demPhieuNhapTheoThietBi(List<ThietBi> dsThietBi);
 

@@ -20,7 +20,11 @@ public class ThietBi {
     private String tenThietBi;
 
     @Column(name = "SoLuong", nullable = false)
-    private Integer soLuong;
+    private Integer soLuong = 1;
+
+    @Nationalized
+    @Column(name = "TrangThai", length = 50, nullable = false)
+    private String trangThai;
 
     @Nationalized
     @Column(name = "GhiChu", length = 255)

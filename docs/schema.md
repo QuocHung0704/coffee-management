@@ -11,7 +11,7 @@ Ký hiệu: `PK` khóa chính · `→BANG` khóa ngoại · `!` NOT NULL · `nv`
 | DONVITINH → `DonViTinh` | MaDonViTinh v20 PK · TenDonVi nv50! |
 | CHUCVU → `ChucVu` | MaChucVu v20 PK · TenChucVu nv100! · Luong dec! |
 | KHUYENMAI → `KhuyenMai` | MaKhuyenMai v20 PK · TenKhuyenMai nv150! · NgayBatDau date · NgayKetThuc date · LoaiKhuyenMai nv50 · GiaTriGiam dec · TrangThai nv50 · MoTa nv255 |
-| THIETBI → `ThietBi` | MaThietBi v20 PK · TenThietBi nv150! · SoLuong int! · GhiChu nv255 · NgayMua date · DonGiaMua dec |
+| THIETBI → `ThietBi` | MaThietBi v20 PK (quản lý tự nhập) · TenThietBi nv150! · SoLuong int! (luôn 1, mỗi dòng 1 chiếc, migration 006) · GhiChu nv255 · NgayMua date · DonGiaMua dec · TrangThai nv50! (mặc định `Đang sử dụng`, migration 006) |
 | CAIDATINAN → `CaiDatIn` | MaCaiDat v20 PK · KhoGiay v20! · MayIn nv100! · GioiHanIn int! |
 
 ## Nhân sự
