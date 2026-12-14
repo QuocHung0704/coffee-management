@@ -97,7 +97,9 @@ public class BanServiceImpl implements BanService {
     }
 
     private boolean dangPhucVu(String maBan) {
+        LocalDate homNay = LocalDate.now();
         return chiTietDatBanRepository.findByBanMaBanAndHoaDonTrangThai(maBan, TrangThaiHoaDon.CHUA_THANH_TOAN).stream()
+                .filter(dong -> dong.getNgayGioDatBan().toLocalDate().equals(homNay))
                 .anyMatch(dong -> dong.getTenKhachHang() == null
                         || chiTietHoaDonRepository.existsByHoaDonMaHoaDon(dong.getHoaDon().getMaHoaDon()));
     }

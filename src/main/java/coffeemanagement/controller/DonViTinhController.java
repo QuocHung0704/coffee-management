@@ -5,6 +5,8 @@ import coffeemanagement.entity.DonViTinh;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.DonViTinhService;
 import coffeemanagement.util.PhanTrang;
+import coffeemanagement.util.TrangTruoc;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
@@ -30,6 +32,11 @@ public class DonViTinhController {
     @ModelAttribute("activeMenu")
     public String activeMenu() {
         return "hang-hoa";
+    }
+
+    @ModelAttribute("quayVe")
+    public String quayVe(HttpServletRequest request) {
+        return TrangTruoc.ghiNho(request, "/admin/hang-hoa/don-vi-tinh");
     }
 
     @GetMapping

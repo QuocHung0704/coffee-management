@@ -19,9 +19,6 @@
         <div class="card-body p-4">
             <div class="d-flex justify-content-between align-items-start gap-2 mb-4">
                 <h5 class="mb-0" th:text="${editMode} ? 'Sửa phiếu xuất' : 'Lập phiếu xuất kho'">Lập phiếu xuất kho</h5>
-                <a th:href="@{/admin/kho/xuat}" class="btn btn-sm btn-outline-secondary text-nowrap">
-                    <i class="bi bi-arrow-left me-1"></i>Quay về
-                </a>
             </div>
 
             <form id="exportForm" th:action="@{/admin/kho/xuat/save}" th:object="${form}" method="post" novalidate data-autofocus>

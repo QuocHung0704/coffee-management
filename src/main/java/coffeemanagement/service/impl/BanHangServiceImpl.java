@@ -68,7 +68,7 @@ public class BanHangServiceImpl implements BanHangService {
                 .map(ban -> {
                     LichBan lichBan = lich.getOrDefault(ban.getMaBan(), new LichBan());
                     return new BanTheoNgay(ban, trangThaiTheoNgay(ban, lichBan, ngay), lichBan.dsLuotDatNgay(ngay),
-                            laHomNay(ngay) && lichBan.phien != null);
+                            laHomNay(ngay) && lichBan.phien(ngay) != null);
                 })
                 .filter(b -> !StringUtils.hasText(trangThai) || b.trangThai().equals(trangThai))
                 .toList();
@@ -80,8 +80,8 @@ public class BanHangServiceImpl implements BanHangService {
         Ban ban = timBan(maBan);
         LichBan lich = lichCuaBan(maBan);
         boolean homNay = laHomNay(ngay);
-        HoaDonView phien = homNay && lich.phien != null
-                ? taoHoaDonView(lich.phien.getHoaDon(), maBan) : null;
+        ChiTietDatBan phienNgay = lich.phien(ngay);
+        HoaDonView phien = phienNgay != null ? taoHoaDonView(phienNgay.getHoaDon(), maBan) : null;
         boolean choDonBan = homNay && phien == null && TrangThaiBan.CO_KHACH.equals(ban.getTrangThai());
         return new BanView(ban, trangThaiTheoNgay(ban, lich, ngay), phien, lich.dsLuotDatNgay(ngay),
                 homNay ? luotDatDangGiu(lich) : null, homNay ? gioBatDauGiuBanTiepTheo(lich) : null, choDonBan);
@@ -151,9 +151,11 @@ public class BanHangServiceImpl implements BanHangService {
     @Transactional
     public void apKhuyenMai(String maBan, String maKhuyenMai) {
         HoaDon hoaDon = batBuocHoaDonPhucVu(maBan);
+        boolean giuKhuyenMaiDangChon = hoaDon.getKhuyenMai() != null
+                && hoaDon.getKhuyenMai().getMaKhuyenMai().equals(maKhuyenMai);
         if (!StringUtils.hasText(maKhuyenMai)) {
             hoaDon.setKhuyenMai(null);
-        } else {
+        } else if (!giuKhuyenMaiDangChon) {
             KhuyenMai khuyenMai = danhSachKhuyenMaiHieuLuc().stream()
                     .filter(km -> km.getMaKhuyenMai().equals(maKhuyenMai))
                     .findFirst()
@@ -165,16 +167,18 @@ public class BanHangServiceImpl implements BanHangService {
 
     @Override
     @Transactional
-    public HoaDon thanhToan(String maBan) {
+    public HoaDon thanhToan(String maBan, LocalDate ngay) {
         Ban ban = timBan(maBan);
-        HoaDon hoaDon = batBuocHoaDonPhucVu(maBan);
+        HoaDon hoaDon = batBuocPhienPhucVu(maBan, ngay).getHoaDon();
         if (dsMon(hoaDon).isEmpty()) {
             throw new BusinessException("Hóa đơn chưa có món nào, không thể thanh toán.");
         }
         tinhLaiTien(hoaDon);
         hoaDon.setTrangThai(TrangThaiHoaDon.DA_THANH_TOAN);
         hoaDon.setNgayGio(LocalDateTime.now());
-        ban.setTrangThai(TrangThaiBan.CO_KHACH);
+        if (laHomNay(ngay)) {
+            ban.setTrangThai(TrangThaiBan.CO_KHACH);
+        }
         return hoaDon;
     }
 
@@ -205,15 +209,15 @@ public class BanHangServiceImpl implements BanHangService {
         if (StringUtils.hasText(maHoaDonDat)) {
             hoaDon = timLuotDat(lichNguon, maHoaDonDat).getHoaDon();
         } else {
-            if (lichNguon.phien == null) {
+            if (lichNguon.phienHomNay() == null) {
                 throw new BusinessException(nguon.getTenBan() + " chưa có hóa đơn đang phục vụ để chuyển.");
             }
             LichBan lichDich = lichCuaBan(maBanDich);
-            if (lichDich.phien != null || luotDatDangGiu(lichDich) != null
+            if (lichDich.phienHomNay() != null || luotDatDangGiu(lichDich) != null
                     || TrangThaiBan.CO_KHACH.equals(dich.getTrangThai())) {
                 throw new BusinessException("Chỉ chuyển được sang bàn đang trống.");
             }
-            hoaDon = lichNguon.phien.getHoaDon();
+            hoaDon = lichNguon.phienHomNay().getHoaDon();
         }
         for (ChiTietDatBan cu : chiTietDatBanRepository.findByBanMaBanAndHoaDonMaHoaDon(maBan, hoaDon.getMaHoaDon())) {
             ChiTietDatBan moi = new ChiTietDatBan();
@@ -287,10 +291,10 @@ public class BanHangServiceImpl implements BanHangService {
         Ban dich = timBanDich(maBan, maBanDich);
         HoaDon hoaDonNguon = batBuocHoaDonPhucVu(maBan);
         LichBan lichDich = lichCuaBan(maBanDich);
-        if (lichDich.phien == null) {
+        if (lichDich.phienHomNay() == null) {
             throw new BusinessException("Chỉ gộp được vào bàn đang có khách.");
         }
-        HoaDon hoaDonDich = lichDich.phien.getHoaDon();
+        HoaDon hoaDonDich = lichDich.phienHomNay().getHoaDon();
         for (ChiTietHoaDon dong : dsMon(hoaDonNguon)) {
             congMon(hoaDonDich, dong.getThucDon(), dong.getSoLuong(), dong.getGiaTaiThoiDiemBan());
             chiTietHoaDonRepository.delete(dong);
@@ -302,9 +306,32 @@ public class BanHangServiceImpl implements BanHangService {
         dich.setTrangThai(TrangThaiBan.CO_KHACH);
     }
 
+    @Override
+    @Transactional
+    public void donBanQuaNgay() {
+        LocalDateTime dauNgay = LocalDate.now().atStartOfDay();
+        Map<String, LichBan> lich = lichTatCaBan();
+        for (Ban ban : banRepository.findAll()) {
+            boolean coPhienHomNay = lich.containsKey(ban.getMaBan()) && lich.get(ban.getMaBan()).phienHomNay() != null;
+            if (TrangThaiBan.CO_KHACH.equals(ban.getTrangThai()) && !coPhienHomNay
+                    && !chiTietDatBanRepository.existsByBanMaBanAndHoaDonTrangThaiAndHoaDonNgayGioGreaterThanEqual(
+                    ban.getMaBan(), TrangThaiHoaDon.DA_THANH_TOAN, dauNgay)) {
+                ban.setTrangThai(TrangThaiBan.TRONG);
+            }
+        }
+    }
+
     private static final class LichBan {
-        private ChiTietDatBan phien;
+        private final Map<LocalDate, ChiTietDatBan> phienTheoNgay = new HashMap<>();
         private final List<ChiTietDatBan> dsLuotDat = new ArrayList<>();
+
+        private ChiTietDatBan phien(LocalDate ngay) {
+            return phienTheoNgay.get(ngay);
+        }
+
+        private ChiTietDatBan phienHomNay() {
+            return phien(LocalDate.now());
+        }
 
         private List<ChiTietDatBan> dsLuotDatNgay(LocalDate ngay) {
             return dsLuotDat.stream()
@@ -316,8 +343,8 @@ public class BanHangServiceImpl implements BanHangService {
         private void them(ChiTietDatBan dong, boolean coMon) {
             if (!coMon && dong.getTenKhachHang() != null) {
                 dsLuotDat.add(dong);
-            } else if (phien == null) {
-                phien = dong;
+            } else {
+                phienTheoNgay.putIfAbsent(dong.getNgayGioDatBan().toLocalDate(), dong);
             }
         }
     }
@@ -345,7 +372,7 @@ public class BanHangServiceImpl implements BanHangService {
     }
 
     private String trangThaiTheoNgay(Ban ban, LichBan lich, LocalDate ngay) {
-        if (laHomNay(ngay) && (lich.phien != null || TrangThaiBan.CO_KHACH.equals(ban.getTrangThai()))) {
+        if (lich.phien(ngay) != null || (laHomNay(ngay) && TrangThaiBan.CO_KHACH.equals(ban.getTrangThai()))) {
             return TrangThaiBan.CO_KHACH;
         }
         return lich.dsLuotDatNgay(ngay).isEmpty() ? TrangThaiBan.TRONG : TrangThaiBan.DA_DAT;
@@ -381,8 +408,8 @@ public class BanHangServiceImpl implements BanHangService {
 
     private HoaDon hoaDonPhucVuHoacMoMoi(Ban ban, NhanVien nhanVien) {
         LichBan lich = lichCuaBan(ban.getMaBan());
-        if (lich.phien != null) {
-            return lich.phien.getHoaDon();
+        if (lich.phienHomNay() != null) {
+            return lich.phienHomNay().getHoaDon();
         }
         ChiTietDatBan dangGiu = luotDatDangGiu(lich);
         if (dangGiu != null) {
@@ -392,11 +419,15 @@ public class BanHangServiceImpl implements BanHangService {
     }
 
     private ChiTietDatBan batBuocPhienPhucVu(String maBan) {
-        LichBan lich = lichCuaBan(maBan);
-        if (lich.phien == null) {
+        return batBuocPhienPhucVu(maBan, LocalDate.now());
+    }
+
+    private ChiTietDatBan batBuocPhienPhucVu(String maBan, LocalDate ngay) {
+        ChiTietDatBan phien = lichCuaBan(maBan).phien(ngay);
+        if (phien == null) {
             throw new BusinessException("Bàn " + maBan + " chưa có hóa đơn đang phục vụ.");
         }
-        return lich.phien;
+        return phien;
     }
 
     private HoaDon batBuocHoaDonPhucVu(String maBan) {
@@ -429,7 +460,7 @@ public class BanHangServiceImpl implements BanHangService {
     }
 
     private void dongBoTrangThai(Ban ban) {
-        ban.setTrangThai(lichCuaBan(ban.getMaBan()).phien != null ? TrangThaiBan.CO_KHACH : TrangThaiBan.TRONG);
+        ban.setTrangThai(lichCuaBan(ban.getMaBan()).phienHomNay() != null ? TrangThaiBan.CO_KHACH : TrangThaiBan.TRONG);
     }
 
     private Ban timBan(String maBan) {

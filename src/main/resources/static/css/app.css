@@ -466,3 +466,7 @@ body {
         background-color: transparent;
     }
 }
+
+input[type="number"] {
+    text-align: right;
+}

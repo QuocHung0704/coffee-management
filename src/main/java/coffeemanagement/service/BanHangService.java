@@ -31,7 +31,9 @@ public interface BanHangService {
 
     void apKhuyenMai(String maBan, String maKhuyenMai);
 
-    HoaDon thanhToan(String maBan);
+    HoaDon thanhToan(String maBan, LocalDate ngay);
+
+    void donBanQuaNgay();
 
     void huyDatBan(String maBan, String maHoaDon, String lyDo, String ghiChu);
 

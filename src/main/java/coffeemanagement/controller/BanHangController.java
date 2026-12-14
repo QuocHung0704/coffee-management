@@ -12,6 +12,7 @@ import coffeemanagement.dto.HoaDonView;
 import coffeemanagement.dto.TachBanForm;
 import coffeemanagement.dto.ThemMonForm;
 import coffeemanagement.entity.HoaDon;
+import coffeemanagement.entity.KhuyenMai;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.BanHangService;
 import coffeemanagement.service.CaiDatInService;
@@ -35,6 +36,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
 
 @Controller
@@ -98,9 +100,17 @@ public class BanHangController {
 
     @GetMapping("/{maBan}/thuc-don")
     public String thucDon(@PathVariable String maBan, Model model) {
-        model.addAttribute("banChon", banHangService.xemBan(maBan, LocalDate.now()));
+        BanView banChon = banHangService.xemBan(maBan, LocalDate.now());
+        List<KhuyenMai> dsKhuyenMai = new ArrayList<>(banHangService.danhSachKhuyenMaiHieuLuc());
+        KhuyenMai kmDangChon = banChon.coHoaDon() ? banChon.hoaDon().hoaDon().getKhuyenMai() : null;
+        if (kmDangChon != null && dsKhuyenMai.stream()
+                .noneMatch(km -> km.getMaKhuyenMai().equals(kmDangChon.getMaKhuyenMai()))) {
+            dsKhuyenMai.addFirst(kmDangChon);
+            model.addAttribute("kmHetHieuLuc", kmDangChon.getMaKhuyenMai());
+        }
+        model.addAttribute("banChon", banChon);
         model.addAttribute("dsMon", banHangService.danhSachMonDangBan());
-        model.addAttribute("dsKhuyenMai", banHangService.danhSachKhuyenMaiHieuLuc());
+        model.addAttribute("dsKhuyenMai", dsKhuyenMai);
         model.addAttribute("phanTram", LoaiKhuyenMai.PHAN_TRAM);
         return "banhang/thuc-don";
     }
@@ -140,11 +150,14 @@ public class BanHangController {
     }
 
     @PostMapping("/{maBan}/thanh-toan")
-    public String thanhToan(@PathVariable String maBan, RedirectAttributes redirectAttributes) {
-        HoaDon hoaDon = banHangService.thanhToan(maBan);
+    public String thanhToan(@PathVariable String maBan,
+                            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate ngay,
+                            RedirectAttributes redirectAttributes) {
+        LocalDate ngayThanhToan = ngay == null ? LocalDate.now() : ngay;
+        HoaDon hoaDon = banHangService.thanhToan(maBan, ngayThanhToan);
         redirectAttributes.addFlashAttribute("success", "Đã thanh toán hóa đơn " + hoaDon.getMaHoaDon() + ".");
         redirectAttributes.addFlashAttribute("hoaDonVuaThanhToan", hoaDon.getMaHoaDon());
-        return chonBan(maBan, redirectAttributes);
+        return chonBan(maBan, ngayThanhToan, redirectAttributes);
     }
 
     @PostMapping("/{maBan}/huy-dat")
