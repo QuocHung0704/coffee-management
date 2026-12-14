@@ -12,6 +12,7 @@ public final class LyDoHuy {
     public static final String KHAC = "Khác";
 
     public static final List<String> CHON_TAY = List.of(KHACH_KHONG_DEN, KHACH_DOI_Y, NHAP_NHAM, KHAC);
+    public static final List<String> DA_PHUC_VU = List.of(TACH_BAN, GOP_BAN, BO_HET_MON);
 
     private LyDoHuy() {}
 }

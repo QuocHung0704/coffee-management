@@ -142,6 +142,8 @@ public class BanHangServiceImpl implements BanHangService {
         boolean huyHoaDonTrong = phien.getTenKhachHang() == null && dsMon(hoaDon).isEmpty();
         if (huyHoaDonTrong) {
             huyHoaDon(hoaDon, LyDoHuy.BO_HET_MON);
+        } else if (dsMon(hoaDon).isEmpty()) {
+            hoaDon.setNgayGio(phien.getNgayGioDatBan());
         }
         dongBoTrangThai(timBan(maBan));
         return huyHoaDonTrong;
@@ -413,6 +415,7 @@ public class BanHangServiceImpl implements BanHangService {
         }
         ChiTietDatBan dangGiu = luotDatDangGiu(lich);
         if (dangGiu != null) {
+            dangGiu.getHoaDon().setNgayGio(LocalDateTime.now());
             return dangGiu.getHoaDon();
         }
         return taoHoaDon(ban, nhanVien, null, null, LocalDateTime.now());
@@ -488,7 +491,7 @@ public class BanHangServiceImpl implements BanHangService {
         HoaDon moi = new HoaDon();
         moi.setMaHoaDon(CodeGenerator.generate("HD"));
         moi.setTongGiaTien(BigDecimal.ZERO);
-        moi.setNgayGio(LocalDateTime.now());
+        moi.setNgayGio(ngayGioDat);
         moi.setTrangThai(TrangThaiHoaDon.CHUA_THANH_TOAN);
         HoaDon hoaDon = hoaDonRepository.save(moi);
 
