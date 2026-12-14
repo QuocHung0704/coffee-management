@@ -32,7 +32,7 @@ Quản lý-only (`/admin/...`): thêm/xóa bàn, thực đơn, hàng hóa, đơn
 ## Luồng bán hàng
 1. **Mở bàn**: chọn bàn → tạo HOADON (`Chưa thanh toán`, TongGiaTien = 0, NgayGio = now) + 1 dòng CHITIETDATBAN (bàn, nhân viên đang đăng nhập, tên/SĐT khách tùy chọn) → BAN = `Có khách`. Nếu bàn đã có hóa đơn `Chưa thanh toán` thì mở hóa đơn đó, không tạo mới.
 2. **Gọi món**: chỉ món `Còn món`. Món đã có trong hóa đơn → cộng dồn số lượng. Lưu `GiaTaiThoiDiemBan` = giá hiện tại của món (snapshot, không đổi khi sửa giá sau này). `ThanhTien = SoLuong × GiaTaiThoiDiemBan`. Số lượng ≤ 0 → xóa dòng.
-3. **Khuyến mãi**: chỉ chọn KM `Đang áp dụng` và hôm nay nằm trong [NgayBatDau, NgayKetThuc] (NULL = không giới hạn). Mỗi hóa đơn tối đa 1 KM.
+3. **Khuyến mãi**: chỉ chọn KM `Đang áp dụng` và hôm nay nằm trong [NgayBatDau, NgayKetThuc] (NULL = không giới hạn). Mỗi hóa đơn tối đa 1 KM. KM đã áp vào hóa đơn trước khi bị ngừng/hết hạn vẫn giữ nguyên (vẫn giảm giá, vẫn hiện trong ô chọn kèm chữ "đã ngừng áp dụng"); bỏ KM đó thì không chọn lại được.
 4. **Tính tiền** (tính lại sau mỗi thay đổi):
    - `tamTinh = Σ ThanhTien`
    - `Phần trăm`: `giam = tamTinh × GiaTriGiam / 100`; `Tiền mặt`: `giam = GiaTriGiam`
@@ -43,8 +43,10 @@ Quản lý-only (`/admin/...`): thêm/xóa bàn, thực đơn, hàng hóa, đơn
    - Mọi lần hủy ghi `HOADON.LyDoHuy` (hằng `LyDoHuy`): hủy tay bắt buộc chọn `Khách không đến` / `Khách đổi ý` / `Nhập nhầm` / `Khác` (Khác phải ghi chi tiết ≤ 200 ký tự, lưu `Khác: …`); tách bàn làm nguồn hết món → `Tách bàn`; gộp bàn → `Gộp bàn`; bỏ hết món → `Bỏ hết món`. Lý do hiện ở danh sách và chi tiết hóa đơn.
 7. Hóa đơn `Đã thanh toán`/`Đã hủy` không được sửa.
 8. **Đặt bàn theo ngày**: tạo HOADON `Chưa thanh toán` chưa có món + CHITIETDATBAN (tên, SĐT khách, `NgayGioDatBan` = giờ khách đến). Một bàn nhận **nhiều lượt đặt trong cùng ngày**, hệ thống không kiểm tra trùng hay khoảng cách giờ (quản lý tự quyết khi nhận đặt); chỉ bắt giờ đến phải sau hiện tại. Đặt bàn không đổi `BAN.TrangThai`.
-   - **Lượt đặt** = hóa đơn mở chưa có món và có tên khách. **Phiên phục vụ** = hóa đơn mở còn lại (đã có món, hoặc khách vãng lai).
-   - Trạng thái hiển thị ở `/ban-hang?ngay=yyyy-MM-dd` (mặc định hôm nay) được tính: hôm nay có phiên phục vụ hoặc `BAN.TrangThai = Có khách` (đã thanh toán, chờ dọn) → `Có khách`; có lượt đặt ngày đó → `Đã đặt`; còn lại `Trống`. Ô bàn hiện giờ đặt sớm nhất và số lượt còn lại (vd `Đặt 10:00 (+2)`).
+   - **Lượt đặt** = hóa đơn mở chưa có món và có tên khách. **Phiên phục vụ** = hóa đơn mở còn lại (đã có món, hoặc khách vãng lai); phiên thuộc về ngày của `NgayGioDatBan` (khách vãng lai = lúc mở bàn).
+   - **Qua ngày mới mọi bàn trống**: phiên của ngày cũ chưa thanh toán không chiếm bàn hôm nay; chọn đúng ngày đó mới thấy (bàn hiện `Có khách`, chỉ Thanh toán/In được, không gọi món/chuyển/tách/gộp). Thanh toán hóa đơn ngày cũ không đổi `BAN.TrangThai`.
+   - Lúc 0h mỗi ngày và khi app khởi động, bàn `Có khách` không có phiên hôm nay và chưa có hóa đơn thanh toán hôm nay được đưa về `Trống` (`DonBanQuaNgayScheduler`).
+   - Trạng thái hiển thị ở `/ban-hang?ngay=yyyy-MM-dd` (mặc định hôm nay) được tính: ngày đó có phiên phục vụ, hoặc là hôm nay và `BAN.TrangThai = Có khách` (đã thanh toán, chờ dọn) → `Có khách`; có lượt đặt ngày đó → `Đã đặt`; còn lại `Trống`. Ô bàn hiện giờ đặt sớm nhất và số lượt còn lại (vd `Đặt 10:00 (+2)`).
    - **Giữ bàn** (`QuyDinhDatBan.SO_GIO_GIU_BAN` = 2 giờ): từ 2 giờ trước giờ đến, bàn chưa có phiên phục vụ thì gọi món sẽ ghi vào hóa đơn của lượt đặt sớm nhất đang trong khung giữ (khách đặt đã đến); ngoài khung giữ gọi món = khách vãng lai, mở hóa đơn mới, các lượt đặt vẫn giữ.
    - Ngày khác hôm nay chỉ xem, đặt, chuyển hoặc hủy lượt đặt; gọi món/thanh toán/tách/gộp chỉ làm ở hôm nay. Ngày quá khứ không đặt mới (lượt đặt khách không đến vẫn hiện để hủy).
    - `BAN.TrangThai` phản ánh hiện tại: `Có khách` khi có phiên phục vụ hoặc đã thanh toán chờ dọn; về `Trống` khi hủy/chuyển/gộp hết hoặc nhân viên sửa bàn (dashboard đếm bàn có khách theo cột này). Sửa bàn chỉ chọn `Trống`/`Có khách`, bị chặn khi bàn còn phiên phục vụ.

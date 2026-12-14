@@ -4,8 +4,10 @@ import coffeemanagement.dto.ChucVuForm;
 import coffeemanagement.entity.ChucVu;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.ChucVuService;
-import jakarta.validation.Valid;
 import coffeemanagement.util.PhanTrang;
+import coffeemanagement.util.TrangTruoc;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -30,6 +32,11 @@ public class ChucVuController {
     @ModelAttribute("activeMenu")
     public String activeMenu() {
         return "nhan-vien";
+    }
+
+    @ModelAttribute("quayVe")
+    public String quayVe(HttpServletRequest request) {
+        return TrangTruoc.ghiNho(request, "/admin/nhan-vien/chuc-vu");
     }
 
     @GetMapping

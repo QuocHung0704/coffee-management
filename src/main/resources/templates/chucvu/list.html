@@ -15,7 +15,7 @@
                 <li class="breadcrumb-item active">Chức vụ</li>
             </ol>
         </nav>
-        <a th:href="@{/admin/nhan-vien}" class="btn btn-outline-secondary">
+        <a th:href="${quayVe} ?: @{/admin/nhan-vien}" class="btn btn-outline-secondary">
             <i class="bi bi-arrow-left me-1"></i>Quay về
         </a>
     </div>

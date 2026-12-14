@@ -118,7 +118,7 @@
                             <option value="">-- Không áp dụng khuyến mãi --</option>
                             <option th:each="km : ${dsKhuyenMai}" th:value="${km.maKhuyenMai}"
                                     th:selected="${hd.hoaDon.khuyenMai != null and hd.hoaDon.khuyenMai.maKhuyenMai == km.maKhuyenMai}"
-                                    th:text="${km.tenKhuyenMai} + ' (' + (${km.loaiKhuyenMai == phanTram} ? ${#numbers.formatDecimal(km.giaTriGiam, 0, 0)} + '%' : ${#numbers.formatDecimal(km.giaTriGiam, 0, 'POINT', 0, 'COMMA')} + ' đ') + ')'">KM</option>
+                                    th:text="${km.tenKhuyenMai} + ' (' + (${km.loaiKhuyenMai == phanTram} ? ${#numbers.formatDecimal(km.giaTriGiam, 0, 0)} + '%' : ${#numbers.formatDecimal(km.giaTriGiam, 0, 'POINT', 0, 'COMMA')} + ' đ') + ')' + (${km.maKhuyenMai == kmHetHieuLuc} ? ' - đã ngừng áp dụng' : '')">KM</option>
                         </select>
                         <button type="submit" class="btn btn-sm btn-outline-primary text-nowrap">Áp dụng</button>
                     </form>

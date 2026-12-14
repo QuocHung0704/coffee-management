@@ -23,6 +23,9 @@ public interface ChiTietDatBanRepository extends JpaRepository<ChiTietDatBan, Ch
 
     boolean existsByNhanVienMaNhanVien(String maNhanVien);
 
+    boolean existsByBanMaBanAndHoaDonTrangThaiAndHoaDonNgayGioGreaterThanEqual(String maBan, String trangThai,
+                                                                             LocalDateTime tuLuc);
+
     @Query("""
             select ct.nhanVien.maNhanVien, count(distinct ct.hoaDon.maHoaDon) from ChiTietDatBan ct
             where ct.hoaDon.trangThai = :trangThai and ct.hoaDon.ngayGio >= :tu and ct.hoaDon.ngayGio < :den
