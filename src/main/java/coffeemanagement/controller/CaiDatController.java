@@ -1,7 +1,9 @@
 package coffeemanagement.controller;
 
 import coffeemanagement.dto.CaiDatInForm;
+import coffeemanagement.entity.Ban;
 import coffeemanagement.exception.BusinessException;
+import coffeemanagement.service.BanService;
 import coffeemanagement.service.CaiDatInService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -14,37 +16,45 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.List;
+
 @Controller
-@RequestMapping("/admin/cai-dat-in")
+@RequestMapping("/admin/cai-dat")
 @RequiredArgsConstructor
-public class CaiDatInController {
+public class CaiDatController {
 
     private final CaiDatInService caiDatInService;
+    private final BanService banService;
 
     @ModelAttribute("activeMenu")
     public String activeMenu() {
-        return "cai-dat-in";
+        return "cai-dat";
+    }
+
+    @ModelAttribute("dsBan")
+    public List<Ban> dsBan() {
+        return banService.search(null, null);
     }
 
     @GetMapping
-    public String form(Model model) {
+    public String index(Model model) {
         model.addAttribute("form", CaiDatInForm.from(caiDatInService.layCaiDat()));
-        return "caidatin/form";
+        return "caidat/index";
     }
 
-    @PostMapping("/save")
-    public String save(@Valid @ModelAttribute("form") CaiDatInForm form, BindingResult bindingResult,
-                       Model model, RedirectAttributes redirectAttributes) {
+    @PostMapping("/in/save")
+    public String luuCaiDatIn(@Valid @ModelAttribute("form") CaiDatInForm form, BindingResult bindingResult,
+                              Model model, RedirectAttributes redirectAttributes) {
         if (bindingResult.hasErrors()) {
-            return "caidatin/form";
+            return "caidat/index";
         }
         try {
             caiDatInService.luu(form);
         } catch (BusinessException ex) {
             model.addAttribute("error", ex.getMessage());
-            return "caidatin/form";
+            return "caidat/index";
         }
         redirectAttributes.addFlashAttribute("success", "Đã lưu cài đặt in ấn.");
-        return "redirect:/admin/cai-dat-in";
+        return "redirect:/admin/cai-dat";
     }
 }

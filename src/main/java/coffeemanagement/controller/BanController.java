@@ -26,11 +26,6 @@ public class BanController {
 
     private final BanService banService;
 
-    @ModelAttribute("activeMenu")
-    public String activeMenu() {
-        return "ban-hang";
-    }
-
     @ModelAttribute("dsTrangThai")
     public List<String> dsTrangThai() {
         return TrangThaiBan.CHON_TAY;
@@ -38,7 +33,7 @@ public class BanController {
 
     @GetMapping("/admin/ban")
     public String list() {
-        return "redirect:/ban-hang";
+        return "redirect:/admin/cai-dat";
     }
 
     @GetMapping("/admin/ban/new")
@@ -56,12 +51,11 @@ public class BanController {
         try {
             Ban ban = banService.create(form);
             redirectAttributes.addFlashAttribute("success", "Đã thêm bàn " + ban.getMaBan() + ".");
-            redirectAttributes.addAttribute("ban", ban.getMaBan());
         } catch (BusinessException ex) {
             model.addAttribute("error", ex.getMessage());
             return hienThiForm(false, true, model);
         }
-        return "redirect:/ban-hang";
+        return "redirect:/admin/cai-dat";
     }
 
     @GetMapping("/ban-hang/{maBan}/sua")
@@ -97,10 +91,11 @@ public class BanController {
     public String delete(@PathVariable String maBan, RedirectAttributes redirectAttributes) {
         banService.delete(maBan);
         redirectAttributes.addFlashAttribute("success", "Đã xóa bàn " + maBan + ".");
-        return "redirect:/ban-hang";
+        return "redirect:/admin/cai-dat";
     }
 
     private String hienThiForm(boolean editMode, boolean quanLy, Model model) {
+        model.addAttribute("activeMenu", editMode ? "ban-hang" : "cai-dat");
         model.addAttribute("editMode", editMode);
         model.addAttribute("laQuanLy", quanLy);
         return "ban/form";

@@ -3,6 +3,8 @@ package coffeemanagement.controller;
 import coffeemanagement.constant.TrangThaiHoaDon;
 import coffeemanagement.entity.HoaDon;
 import coffeemanagement.service.HoaDonService;
+import coffeemanagement.util.NgayLoc;
+import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -44,7 +46,9 @@ public class HoaDonController {
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate tuNgay,
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate denNgay,
                        @RequestParam(defaultValue = "0") int page,
-                       Model model) {
+                       HttpServletRequest request, Model model) {
+        tuNgay = NgayLoc.homNayNeuChuaChon(request, "tuNgay", tuNgay);
+        denNgay = NgayLoc.homNayNeuChuaChon(request, "denNgay", denNgay);
         if (tuNgay != null && denNgay != null && tuNgay.isAfter(denNgay)) {
             model.addAttribute("error", "Từ ngày phải trước hoặc bằng đến ngày.");
             LocalDate tam = tuNgay;

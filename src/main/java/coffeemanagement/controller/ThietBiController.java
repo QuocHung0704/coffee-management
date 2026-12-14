@@ -20,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Controller
@@ -68,6 +69,7 @@ public class ThietBiController {
         form.setTrangThai(TrangThaiThietBi.DANG_SU_DUNG);
         form.setMaThietBi(thietBiService.maKeTiep());
         form.setSoLuong(1);
+        form.setNgayMua(LocalDate.now());
         model.addAttribute("form", form);
         model.addAttribute("editMode", false);
         return "thietbi/form";
