@@ -171,17 +171,27 @@ public class BanHangServiceImpl implements BanHangService {
     @Transactional
     public HoaDon thanhToan(String maBan, LocalDate ngay) {
         Ban ban = timBan(maBan);
-        HoaDon hoaDon = batBuocPhienPhucVu(maBan, ngay).getHoaDon();
-        if (dsMon(hoaDon).isEmpty()) {
-            throw new BusinessException("Hóa đơn chưa có món nào, không thể thanh toán.");
-        }
-        tinhLaiTien(hoaDon);
-        hoaDon.setTrangThai(TrangThaiHoaDon.DA_THANH_TOAN);
-        hoaDon.setNgayGio(LocalDateTime.now());
+        HoaDon hoaDon = chotThanhToan(batBuocPhienPhucVu(maBan, ngay).getHoaDon());
         if (laHomNay(ngay)) {
             ban.setTrangThai(TrangThaiBan.CO_KHACH);
         }
         return hoaDon;
+    }
+
+    @Override
+    @Transactional
+    public HoaDon thanhToanHoaDonCu(String maHoaDon) {
+        HoaDon hoaDon = hoaDonRepository.findById(maHoaDon)
+                .orElseThrow(() -> new NotFoundException("Không tìm thấy hóa đơn " + maHoaDon));
+        if (!TrangThaiHoaDon.CHUA_THANH_TOAN.equals(hoaDon.getTrangThai())) {
+            throw new BusinessException("Hóa đơn " + maHoaDon + " không còn chờ thanh toán.");
+        }
+        boolean laHoaDonHomNay = chiTietDatBanRepository.findByHoaDonMaHoaDonOrderByNgayGioDatBanAsc(maHoaDon).stream()
+                .anyMatch(dong -> !dong.getNgayGioDatBan().toLocalDate().isBefore(LocalDate.now()));
+        if (laHoaDonHomNay) {
+            throw new BusinessException("Hóa đơn của hôm nay, vui lòng thanh toán ở màn Bán hàng.");
+        }
+        return chotThanhToan(hoaDon);
     }
 
     @Override
@@ -435,6 +445,16 @@ public class BanHangServiceImpl implements BanHangService {
 
     private HoaDon batBuocHoaDonPhucVu(String maBan) {
         return batBuocPhienPhucVu(maBan).getHoaDon();
+    }
+
+    private HoaDon chotThanhToan(HoaDon hoaDon) {
+        if (dsMon(hoaDon).isEmpty()) {
+            throw new BusinessException("Hóa đơn chưa có món nào, không thể thanh toán.");
+        }
+        tinhLaiTien(hoaDon);
+        hoaDon.setTrangThai(TrangThaiHoaDon.DA_THANH_TOAN);
+        hoaDon.setNgayGio(LocalDateTime.now());
+        return hoaDon;
     }
 
     private void huyHoaDon(HoaDon hoaDon, String lyDo) {
