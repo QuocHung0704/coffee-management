@@ -1,5 +1,6 @@
 package coffeemanagement.service.impl;
 
+import coffeemanagement.constant.LyDoHuy;
 import coffeemanagement.constant.TrangThaiHoaDon;
 import coffeemanagement.dto.HoaDonView;
 import coffeemanagement.entity.ChiTietDatBan;
@@ -39,7 +40,7 @@ public class HoaDonServiceImpl implements HoaDonService {
     @Transactional(readOnly = true)
     public Page<HoaDon> search(String keyword, String trangThai, LocalDate tuNgay, LocalDate denNgay, int trang) {
         return hoaDonRepository.search(tuKhoa(keyword), loc(trangThai), batDau(tuNgay), ketThuc(denNgay),
-                PageRequest.of(Math.max(trang, 0), SO_DONG_MOI_TRANG));
+                LyDoHuy.DA_PHUC_VU, PageRequest.of(Math.max(trang, 0), SO_DONG_MOI_TRANG));
     }
 
     @Override
