@@ -33,6 +33,8 @@ public interface BanHangService {
 
     HoaDon thanhToan(String maBan, LocalDate ngay);
 
+    HoaDon thanhToanHoaDonCu(String maHoaDon);
+
     void donBanQuaNgay();
 
     void huyDatBan(String maBan, String maHoaDon, String lyDo, String ghiChu);

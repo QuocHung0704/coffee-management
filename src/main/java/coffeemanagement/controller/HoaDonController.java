@@ -1,7 +1,9 @@
 package coffeemanagement.controller;
 
 import coffeemanagement.constant.TrangThaiHoaDon;
+import coffeemanagement.dto.HoaDonView;
 import coffeemanagement.entity.HoaDon;
+import coffeemanagement.service.BanHangService;
 import coffeemanagement.service.HoaDonService;
 import coffeemanagement.util.NgayLoc;
 import jakarta.servlet.http.HttpServletRequest;
@@ -13,8 +15,10 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import java.time.LocalDate;
 
@@ -24,6 +28,7 @@ import java.time.LocalDate;
 public class HoaDonController {
 
     private final HoaDonService hoaDonService;
+    private final BanHangService banHangService;
 
     @ModelAttribute("activeMenu")
     public String activeMenu() {
@@ -69,7 +74,18 @@ public class HoaDonController {
 
     @GetMapping("/{maHoaDon}")
     public String detail(@PathVariable String maHoaDon, Model model) {
-        model.addAttribute("hd", hoaDonService.chiTiet(maHoaDon));
+        HoaDonView hd = hoaDonService.chiTiet(maHoaDon);
+        LocalDate ngayPhien = hd.datBan() == null ? null : hd.datBan().getNgayGioDatBan().toLocalDate();
+        model.addAttribute("hd", hd);
+        model.addAttribute("ngayPhien", ngayPhien);
+        model.addAttribute("laHoaDonCu", ngayPhien != null && ngayPhien.isBefore(LocalDate.now()));
         return "hoadon/detail";
+    }
+
+    @PostMapping("/{maHoaDon}/thanh-toan")
+    public String thanhToan(@PathVariable String maHoaDon, RedirectAttributes redirectAttributes) {
+        banHangService.thanhToanHoaDonCu(maHoaDon);
+        redirectAttributes.addFlashAttribute("success", "Đã thanh toán hóa đơn " + maHoaDon + ".");
+        return "redirect:/hoa-don/{maHoaDon}";
     }
 }
