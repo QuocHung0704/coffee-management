@@ -6,6 +6,7 @@ import coffeemanagement.entity.HoaDon;
 import coffeemanagement.service.BanHangService;
 import coffeemanagement.service.HoaDonService;
 import coffeemanagement.util.NgayLoc;
+import coffeemanagement.util.TrangTruoc;
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -73,7 +74,8 @@ public class HoaDonController {
     }
 
     @GetMapping("/{maHoaDon}")
-    public String detail(@PathVariable String maHoaDon, Model model) {
+    public String detail(@PathVariable String maHoaDon, HttpServletRequest request, Model model) {
+        model.addAttribute("quayVe", TrangTruoc.ghiNho(request, "/hoa-don/"));
         HoaDonView hd = hoaDonService.chiTiet(maHoaDon);
         LocalDate ngayPhien = hd.datBan() == null ? null : hd.datBan().getNgayGioDatBan().toLocalDate();
         model.addAttribute("hd", hd);
