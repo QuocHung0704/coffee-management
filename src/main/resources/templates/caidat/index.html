@@ -4,16 +4,16 @@
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
       layout:decorate="~{layout/base}">
 <head>
-    <title>Cài đặt in</title>
+    <title>Cài đặt</title>
 </head>
 <body>
 <div layout:fragment="content">
-    <fieldset class="section-box" style="max-width: 560px;">
+    <fieldset class="section-box" style="max-width: 760px;">
         <legend><i class="bi bi-printer me-1"></i>Cài đặt in ấn hóa đơn</legend>
 
-        <form id="printSettingsForm" th:action="@{/admin/cai-dat-in/save}" th:object="${form}" method="post"
+        <form id="printSettingsForm" th:action="@{/admin/cai-dat/in/save}" th:object="${form}" method="post"
               novalidate data-autofocus>
-            <div class="mb-3">
+            <div class="mb-3" style="max-width: 520px;">
                 <label for="gioiHanIn" class="form-label">Giới hạn in (*)</label>
                 <input type="number" id="gioiHanIn" th:field="*{gioiHanIn}" class="form-control" min="1" max="99" step="1"
                        th:classappend="${#fields.hasErrors('gioiHanIn')} ? 'is-invalid'"
@@ -29,6 +29,49 @@
             </div>
             <div class="form-text mt-3">(*) : Các trường bắt buộc nhập</div>
         </form>
+    </fieldset>
+
+    <fieldset class="section-box mt-4" style="max-width: 760px;">
+        <legend><i class="bi bi-grid-3x3-gap me-1"></i>Quản lý bàn</legend>
+
+        <div class="d-flex align-items-center mb-3">
+            <span class="text-muted" th:text="'Tổng: ' + ${#lists.size(dsBan)} + ' bàn'">Tổng: 0 bàn</span>
+            <a th:href="@{/admin/ban/new}" class="btn btn-brand ms-auto">
+                <i class="bi bi-plus-lg me-1"></i>Thêm bàn
+            </a>
+        </div>
+
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                    <tr>
+                        <th>Mã bàn</th>
+                        <th>Tên bàn</th>
+                        <th class="text-end">Thao tác</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="ban : ${dsBan}">
+                        <td th:text="${ban.maBan}">B01</td>
+                        <td th:text="${ban.tenBan}">Bàn 01</td>
+                        <td class="text-end">
+                            <form method="post" class="d-inline" th:action="@{/admin/ban/{m}/delete(m=${ban.maBan})}"
+                                  data-confirm-title="Xóa bàn" data-confirm-button="Xóa bàn"
+                                  th:data-confirm="'Bạn có chắc muốn xóa ' + ${ban.tenBan} + ' (' + ${ban.maBan} + ')? Lịch sử hóa đơn vẫn được giữ lại.'">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash me-1"></i>Xóa bàn
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    <tr th:if="${#lists.isEmpty(dsBan)}">
+                        <td colspan="3" class="text-center text-muted py-4">Chưa có bàn nào.</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </fieldset>
 </div>
 

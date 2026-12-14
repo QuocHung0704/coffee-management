@@ -51,12 +51,15 @@ Quản lý-only (`/admin/...`): thêm/xóa bàn, thực đơn, hàng hóa, đơn
 9. **Chuyển bàn**: hôm nay có phiên phục vụ → chuyển hóa đơn sang bàn không có khách (kể cả bàn chờ dọn) và không đang giữ cho khách đặt; còn lại → chọn một lượt đặt của ngày đang xem và chuyển sang bàn bất kỳ (không kiểm tra trùng). Dòng CHITIETDATBAN được xóa và tạo lại với bàn mới (MaBan nằm trong PK).
 10. **Tách bàn**: chọn món + số lượng chuyển từ bàn A sang bàn B (B có phiên phục vụ → cộng vào; B đang giữ cho khách đặt → ghi vào hóa đơn của lượt đặt đó, coi như khách đặt đã đến; còn lại → mở hóa đơn mới, lượt đặt giữ nguyên). Giữ nguyên giá snapshot. Nếu A hết món → hóa đơn A `Đã hủy`.
 11. **Gộp bàn**: chỉ vào bàn đang có phiên phục vụ. Toàn bộ món của A cộng vào hóa đơn B; hóa đơn A `Đã hủy` (TongGiaTien = 0).
-12. Màn `/ban-hang` dùng chung cho cả 2 quyền; Sửa bàn cho cả 2 quyền, Quản lý thấy thêm nút Thêm/Xóa bàn (`/admin/ban/**`). Thêm bàn không chọn trạng thái (luôn `Trống`).
+12. Màn `/ban-hang` dùng chung cho cả 2 quyền; Sửa bàn cho cả 2 quyền. Thêm/Xóa bàn (`/admin/ban/**`) nằm ở trang Cài đặt, chỉ Quản lý. Thêm bàn không chọn trạng thái (luôn `Trống`).
 13. **Chọn thực đơn**: thêm/sửa/xóa món không hiện thông báo thành công (món vừa thêm được tô sáng), chỉ báo lỗi; danh sách món cuộn trong khung riêng; thanh toán chỉ làm ở màn Bán hàng.
 
-## Cài đặt in ấn
+## Cài đặt
 - Một bản ghi CAIDATINAN dùng chung (lấy dòng có `MaCaiDat` nhỏ nhất; chưa có thì mặc định giới hạn in 3, lưu lần đầu sinh mã `CD`).
-- Trang riêng `/admin/cai-dat-in` (mục "Cài đặt in" ở menu trái, dưới Thống kê), chỉ Quản lý; chỉ còn **Giới hạn in** (1–99), lưu bằng POST `/admin/cai-dat-in/save`. Cột `KhoGiay`/`MayIn` vẫn còn trong DB nhưng không dùng nữa.
+- Trang `/admin/cai-dat` (mục "Cài đặt" ở menu trái, dưới Thống kê), chỉ Quản lý, gồm 2 phần:
+  - **Cài đặt in ấn**: chỉ còn **Giới hạn in** (1–99), lưu bằng POST `/admin/cai-dat/in/save`.
+  - **Quản lý bàn**: danh sách bàn, nút Thêm bàn (`/admin/ban/new`) và Xóa bàn từng dòng; thêm/xóa xong quay về trang Cài đặt.
+- Cột `KhoGiay`/`MayIn` vẫn còn trong DB nhưng không dùng nữa.
 - Khổ giấy (`A4`, `A5`, `K80`, `K58`, hằng `KhoGiay`) chọn ngay trên trang in, quyết định `@page size` và bề rộng; không còn ô máy in (máy thật chọn trong hộp thoại in của trình duyệt).
 - In hóa đơn `/ban-hang/hoa-don/{ma}/in`: mở trang chỉ xem trước + chọn khổ (mặc định K80), **không** tính lần in. Bấm **In** → `?khoGiay=…` → tăng `HOADON.SoLanIn` rồi mở hộp thoại in; bấm In lần nữa tính thêm một lần. Đạt `GioiHanIn` thì chặn in và báo lỗi; Quản lý tăng giới hạn để in thêm.
 

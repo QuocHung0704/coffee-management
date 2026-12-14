@@ -4,8 +4,10 @@ import coffeemanagement.dto.ChiTieuForm;
 import coffeemanagement.entity.ChiTieu;
 import coffeemanagement.exception.BusinessException;
 import coffeemanagement.service.ChiTieuService;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import coffeemanagement.util.PhanTrang;
+import coffeemanagement.util.NgayLoc;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.security.core.Authentication;
@@ -47,7 +49,9 @@ public class ChiTieuController {
                        @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate denNgay,
                        @RequestParam(required = false) String nguonTien,
                        @RequestParam(defaultValue = "0") int page,
-                       Model model) {
+                       HttpServletRequest request, Model model) {
+        tuNgay = NgayLoc.homNayNeuChuaChon(request, "tuNgay", tuNgay);
+        denNgay = NgayLoc.homNayNeuChuaChon(request, "denNgay", denNgay);
         List<ChiTieu> danhSach = chiTieuService.search(keyword, tuNgay, denNgay, nguonTien);
         model.addAttribute("trang", PhanTrang.cat(danhSach, page));
         model.addAttribute("tongTien", danhSach.stream().map(ChiTieu::getSoTien).reduce(BigDecimal.ZERO, BigDecimal::add));

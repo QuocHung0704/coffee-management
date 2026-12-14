@@ -2,7 +2,6 @@
 <html lang="vi"
       xmlns:th="http://www.thymeleaf.org"
       xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
-      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
       layout:decorate="~{layout/base}">
 <head>
     <title>Quản lý bán hàng</title>
@@ -134,21 +133,6 @@
                        th:href="${coHoaDon} ? @{/ban-hang/hoa-don/{m}/in(m=${banChon.hoaDon.hoaDon.maHoaDon})} : '#'">
                         <i class="bi bi-printer me-1"></i>In ấn
                     </a>
-
-                    <th:block sec:authorize="hasRole('ADMIN')">
-                        <span class="vr mx-1"></span>
-                        <a th:href="@{/admin/ban/new}" class="btn btn-light border">
-                            <i class="bi bi-plus-lg me-1"></i>Thêm bàn
-                        </a>
-                        <form method="post" class="d-inline-flex" th:action="${coChon} ? @{/admin/ban/{m}/delete(m=${ma})} : '#'"
-                              data-confirm-title="Xóa bàn" data-confirm-button="Xóa bàn"
-                              th:data-confirm="${coChon} ? 'Bạn có chắc muốn xóa ' + ${banChon.ban.tenBan} + ' (' + ${ma} + ')? Lịch sử hóa đơn vẫn được giữ lại.' : ''">
-                            <button type="submit" class="btn btn-light border text-danger"
-                                    th:disabled="${!coChon or coHoaDon or (coDat and !laQuaKhu)}">
-                                <i class="bi bi-trash me-1"></i>Xóa bàn
-                            </button>
-                        </form>
-                    </th:block>
                 </div>
             </div>
 
@@ -499,7 +483,7 @@
 
     <div class="modal fade" id="cancelModal" tabindex="-1" th:if="${coChon}">
         <div class="modal-dialog">
-            <form class="modal-content" method="post" id="cancelForm" novalidate>
+            <form class="modal-content" method="post" id="cancelForm" th:action="@{/ban-hang}" novalidate>
                 <input type="hidden" name="maHoaDon" id="cancelInvoice">
                 <input type="hidden" name="ngay" th:value="${ngayStr}">
                 <div class="modal-header">
