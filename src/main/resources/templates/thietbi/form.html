@@ -77,9 +77,8 @@
                     </div>
                     <div class="col-md-6">
                         <label for="donGiaMua" class="form-label">Đơn giá mua (đ)</label>
-                        <input type="number" id="donGiaMua" th:field="*{donGiaMua}" class="form-control"
-                               th:classappend="${#fields.hasErrors('donGiaMua')} ? 'is-invalid'"
-                               min="1" step="1000" placeholder="VD: 15000000">
+                        <input type="text" id="donGiaMua" data-money th:field="*{donGiaMua}" class="form-control"
+                               th:classappend="${#fields.hasErrors('donGiaMua')} ? 'is-invalid'" placeholder="VD: 15.000.000">
                         <div class="invalid-feedback" th:errors="*{donGiaMua}">Đơn giá mua không hợp lệ</div>
                     </div>
                 </div>
@@ -141,7 +140,7 @@
 
         function validateInput(input) {
             const feedback = input.parentElement.querySelector('.invalid-feedback');
-            const value = input.value.trim();
+            const value = MoneyInput.rawValue(input);
             let message = '';
             if (input.dataset.requiredMessage && value === '') {
                 message = input.dataset.requiredMessage;

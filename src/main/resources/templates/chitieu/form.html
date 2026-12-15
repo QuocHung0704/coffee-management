@@ -37,9 +37,8 @@
                 <div class="row g-2 mb-3">
                     <div class="col-md-6">
                         <label for="soTien" class="form-label">Số tiền (đ) (*)</label>
-                        <input type="number" id="soTien" th:field="*{soTien}" class="form-control"
-                               th:classappend="${#fields.hasErrors('soTien')} ? 'is-invalid'"
-                               min="1" step="1000" placeholder="VD: 350000"
+                        <input type="text" id="soTien" data-money th:field="*{soTien}" class="form-control"
+                               th:classappend="${#fields.hasErrors('soTien')} ? 'is-invalid'" placeholder="VD: 350.000"
                                data-required-message="Vui lòng nhập số tiền">
                         <div class="invalid-feedback" th:errors="*{soTien}">Vui lòng nhập số tiền</div>
                     </div>
@@ -85,7 +84,7 @@
 
         function validateInput(input) {
             const feedback = input.parentElement.querySelector('.invalid-feedback');
-            const value = input.value.trim();
+            const value = MoneyInput.rawValue(input);
             let message = '';
             if (value === '') {
                 message = input.dataset.requiredMessage;
