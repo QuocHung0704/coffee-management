@@ -186,7 +186,7 @@
     })();
 
     (function () {
-        const numericSelector = 'input[type="number"], input[type="tel"]';
+        const numericSelector = 'input[type="number"], input[type="tel"], input[data-money]';
         const controlKeys = ['Backspace', 'Delete', 'Tab', 'Enter', 'Escape',
             'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
 
@@ -229,7 +229,7 @@
             }
             event.preventDefault();
             const pastedText = keepNumericCharacters(event.clipboardData.getData('text'), allowsDecimal(input));
-            if (input.type === 'tel') {
+            if (input.type !== 'number') {
                 input.setRangeText(pastedText, input.selectionStart, input.selectionEnd, 'end');
             } else {
                 input.value = pastedText;
@@ -239,7 +239,7 @@
 
         document.addEventListener('input', function (event) {
             const input = event.target;
-            if (!isNumericInput(input) || input.type !== 'tel') {
+            if (!isNumericInput(input) || input.type === 'number') {
                 return;
             }
             const cleaned = keepNumericCharacters(input.value, false);
@@ -247,6 +247,38 @@
                 input.value = cleaned;
             }
         });
+    })();
+
+    window.MoneyInput = (function () {
+        const formatter = new Intl.NumberFormat('vi-VN', {maximumFractionDigits: 0});
+
+        function rawValue(input) {
+            return input.hasAttribute('data-money') ? input.value.replace(/\D/g, '') : input.value.trim();
+        }
+
+        function format(value) {
+            const text = String(value).trim();
+            const number = Number(text);
+            return text === '' || Number.isNaN(number) ? '' : formatter.format(Math.round(number));
+        }
+
+        document.querySelectorAll('input[data-money]').forEach(function (input) {
+            input.value = format(input.value);
+            input.addEventListener('focus', function () {
+                input.value = rawValue(input);
+            });
+            input.addEventListener('blur', function () {
+                input.value = format(rawValue(input));
+            });
+        });
+
+        document.addEventListener('formdata', function (event) {
+            event.target.querySelectorAll('input[data-money][name]').forEach(function (input) {
+                event.formData.set(input.name, rawValue(input));
+            });
+        }, true);
+
+        return {rawValue: rawValue, format: format};
     })();
 
     (function () {

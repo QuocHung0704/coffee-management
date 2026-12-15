@@ -74,9 +74,8 @@
                     </div>
                     <div class="col-md-6">
                         <label for="giaNhap" class="form-label">Giá nhập / đơn vị (đ) (*)</label>
-                        <input type="number" id="giaNhap" th:field="*{giaNhap}" class="form-control"
-                               th:classappend="${#fields.hasErrors('giaNhap')} ? 'is-invalid'"
-                               min="1" max="1000000000" step="1000" placeholder="VD: 220000"
+                        <input type="text" id="giaNhap" data-money th:field="*{giaNhap}" class="form-control"
+                               th:classappend="${#fields.hasErrors('giaNhap')} ? 'is-invalid'" placeholder="VD: 220.000"
                                data-required-message="Vui lòng nhập giá nhập">
                         <div class="invalid-feedback" th:errors="*{giaNhap}">Vui lòng nhập giá nhập</div>
                     </div>
@@ -117,13 +116,13 @@
         function updatePreview() {
             const option = selectedOption();
             unitLabel.textContent = option && option.dataset.unit ? option.dataset.unit : 'đơn vị';
-            const total = (Number(quantityInput.value) || 0) * (Number(priceInput.value) || 0);
+            const total = (Number(quantityInput.value) || 0) * (Number(MoneyInput.rawValue(priceInput)) || 0);
             totalPreview.textContent = moneyFormat.format(total) + ' đ';
         }
 
         function validateInput(input) {
             const feedback = input.closest('.mb-3 > div, .mb-3').querySelector('.invalid-feedback');
-            const value = input.value.trim();
+            const value = MoneyInput.rawValue(input);
             let message = '';
             if (value === '') {
                 message = input.dataset.requiredMessage;
@@ -141,7 +140,7 @@
 
         goodsSelect.addEventListener('change', function () {
             const option = selectedOption();
-            priceInput.value = option && option.dataset.price ? option.dataset.price : '';
+            priceInput.value = option && option.dataset.price ? MoneyInput.format(option.dataset.price) : '';
             if (priceInput.classList.contains('is-invalid')) {
                 validateInput(priceInput);
             }

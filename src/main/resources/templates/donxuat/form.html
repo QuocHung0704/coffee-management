@@ -64,9 +64,8 @@
                 <div class="row g-2 mb-3">
                     <div class="col-md-6">
                         <label for="giaXuat" class="form-label">Đơn giá xuất / đơn vị (đ) (*)</label>
-                        <input type="number" id="giaXuat" th:field="*{giaXuat}" class="form-control"
-                               th:classappend="${#fields.hasErrors('giaXuat')} ? 'is-invalid'"
-                               min="1" max="1000000000" step="1000" placeholder="VD: 220000"
+                        <input type="text" id="giaXuat" data-money th:field="*{giaXuat}" class="form-control"
+                               th:classappend="${#fields.hasErrors('giaXuat')} ? 'is-invalid'" placeholder="VD: 220.000"
                                data-required-message="Vui lòng nhập đơn giá xuất">
                         <div class="invalid-feedback" th:errors="*{giaXuat}">Vui lòng nhập đơn giá xuất</div>
                         <div class="form-text" id="currentPriceHint"></div>
@@ -115,13 +114,13 @@
             currentPriceHint.textContent = hasGoods
                 ? 'Giá hiện tại của hàng hóa: ' + moneyFormat.format(Number(option.dataset.price)) + ' đ (có thể sửa)'
                 : '';
-            const total = (Number(quantityInput.value) || 0) * (Number(priceInput.value) || 0);
+            const total = (Number(quantityInput.value) || 0) * (Number(MoneyInput.rawValue(priceInput)) || 0);
             totalPreview.textContent = moneyFormat.format(total) + ' đ';
         }
 
         function fillCurrentPrice() {
             const option = selectedOption();
-            priceInput.value = option && option.dataset.price ? option.dataset.price : '';
+            priceInput.value = option && option.dataset.price ? MoneyInput.format(option.dataset.price) : '';
             if (priceInput.classList.contains('is-invalid')) {
                 validateInput(priceInput);
             }
@@ -129,7 +128,7 @@
 
         function validateInput(input) {
             const feedback = input.closest('.mb-3 > div, .mb-3').querySelector('.invalid-feedback');
-            const value = input.value.trim();
+            const value = MoneyInput.rawValue(input);
             let message = '';
             if (value === '') {
                 message = input.dataset.requiredMessage;

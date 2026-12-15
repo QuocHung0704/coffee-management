@@ -46,9 +46,8 @@
                     </div>
                     <div class="col-md-6">
                         <label for="giaTriGiam" class="form-label">Giá trị giảm (*) <span id="valueUnit" class="text-muted">(%)</span></label>
-                        <input type="number" id="giaTriGiam" th:field="*{giaTriGiam}" class="form-control"
-                               th:classappend="${#fields.hasErrors('giaTriGiam')} ? 'is-invalid'"
-                               min="1" step="1" data-required-message="Vui lòng nhập giá trị giảm">
+                        <input type="text" id="giaTriGiam" data-money th:field="*{giaTriGiam}" class="form-control"
+                               th:classappend="${#fields.hasErrors('giaTriGiam')} ? 'is-invalid'" data-required-message="Vui lòng nhập giá trị giảm">
                         <div class="invalid-feedback" th:errors="*{giaTriGiam}">Vui lòng nhập giá trị giảm</div>
                     </div>
                 </div>
@@ -125,7 +124,7 @@
         }
 
         function validateInput(input) {
-            const value = input.value.trim();
+            const value = MoneyInput.rawValue(input);
             let message = '';
             if (value === '') {
                 message = input.dataset.requiredMessage;
