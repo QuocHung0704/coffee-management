@@ -112,8 +112,8 @@
                             th:disabled="${!coChon or laQuaKhu}">
                         <i class="bi bi-calendar-check me-1"></i>Đặt bàn
                     </button>
-                    <a class="btn btn-light border" th:classappend="${!coChon} ? 'disabled'"
-                       th:href="${coChon} ? @{/ban-hang/{m}/sua(m=${ma})} : '#'">
+                    <a class="btn btn-light border" th:classappend="${!coChon or !laHomNay} ? 'disabled'"
+                       th:href="${coChon and laHomNay} ? @{/ban-hang/{m}/sua(m=${ma})} : '#'">
                         <i class="bi bi-pencil me-1"></i>Sửa bàn
                     </a>
                 </div>
